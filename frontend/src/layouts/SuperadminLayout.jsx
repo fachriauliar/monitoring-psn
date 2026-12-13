@@ -17,6 +17,7 @@ import {
   UserCog,
   Users,
   ClipboardList,
+  Newspaper,
 } from "lucide-react";
 
 import { useAuth } from "../contexts/AuthContext";
@@ -50,28 +51,13 @@ export const superadminMenus = [
   },
   {
     label: "Monitoring Pemeriksaan PSN",
-    path: "/superadmin/monitoring-pemeriksaan",
+    path: "/superadmin/data-pemeriksaan",
     icon: ClipboardList,
   },
   {
-    label: "Rekapitulasi Pemeriksaan",
-    path: "/superadmin/rekapitulasi",
-    icon: ChartNoAxesCombined,
-  },
-  {
-    label: "Evaluasi Tindak Lanjut",
-    path: "/superadmin/evaluasi",
-    icon: ClipboardCheck,
-  },
-  {
-    label: "Wilayah Perhatian",
-    path: "/superadmin/wilayah-perhatian",
-    icon: AlertTriangle,
-  },
-  {
-    label: "Laporan",
-    path: "/superadmin/laporan",
-    icon: FileBarChart,
+    label: "Kelola Konten",
+    path: "/superadmin/kelola-konten",
+    icon: Newspaper,
   },
 ];
 
@@ -156,7 +142,7 @@ export default function SuperadminLayout() {
 
           <div>
             <strong>Monitoring PSN</strong>
-            <span>Superadmin Kesra</span>
+            <span>Superadmin</span>
           </div>
 
           {/* TOMBOL TUTUP MOBILE */}

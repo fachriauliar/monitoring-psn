@@ -4,14 +4,23 @@ const API_URL = (
 
 const TOKEN_KEY = "token";
 
+// =========================================================
+// API ERROR
+// =========================================================
+
 class ApiError extends Error {
   constructor(message, status, data = null) {
     super(message);
+
     this.name = "ApiError";
     this.status = status;
     this.data = data;
   }
 }
+
+// =========================================================
+// API REQUEST
+// =========================================================
 
 export async function apiRequest(path, options = {}) {
   const { auth = true, token, headers = {}, body, ...restOptions } = options;
@@ -26,6 +35,7 @@ export async function apiRequest(path, options = {}) {
 
   let requestBody = body;
 
+  // Mengatur format body request
   if (body !== undefined && body !== null && !isFormData) {
     requestHeaders["Content-Type"] = "application/json";
 
@@ -34,18 +44,21 @@ export async function apiRequest(path, options = {}) {
     }
   }
 
+  // Mengambil token autentikasi
   const accessToken =
     token ??
     (typeof localStorage !== "undefined"
       ? localStorage.getItem(TOKEN_KEY)
       : null);
 
+  // Menambahkan Authorization Header
   if (auth && accessToken) {
     requestHeaders.Authorization = `Bearer ${accessToken}`;
   }
 
   let response;
 
+  // Mengirim request ke backend
   try {
     response = await fetch(`${API_URL}${path}`, {
       ...restOptions,
@@ -60,6 +73,7 @@ export async function apiRequest(path, options = {}) {
     );
   }
 
+  // Membaca response JSON
   let result = null;
 
   try {
@@ -68,6 +82,7 @@ export async function apiRequest(path, options = {}) {
     result = null;
   }
 
+  // Menangani response error
   if (!response.ok || result?.success === false) {
     throw new ApiError(
       result?.message || "Terjadi kesalahan saat menghubungi server.",
@@ -84,6 +99,7 @@ export async function apiRequest(path, options = {}) {
 // =========================================================
 
 export const authApi = {
+  // Login pengguna
   login(email, password) {
     return apiRequest("/api/auth/login", {
       method: "POST",
@@ -95,10 +111,12 @@ export const authApi = {
     });
   },
 
+  // Mengambil data pengguna yang sedang login
   me() {
     return apiRequest("/api/auth/me");
   },
 
+  // Mengubah password pengguna
   changePassword(data) {
     return apiRequest("/api/auth/change-password", {
       method: "PATCH",
@@ -106,5 +124,35 @@ export const authApi = {
     });
   },
 };
+
+// =========================================================
+// VALIDASI LAPORAN PSN
+// =========================================================
+
+// Mengambil hasil validasi laporan
+export const getHasilValidasi = (id) => {
+  return apiRequest(`/api/validasi-laporan/${id}`);
+};
+
+// Menjalankan analisis laporan
+export const jalankanAnalisisLaporan = (id) => {
+  return apiRequest(`/api/validasi-laporan/${id}/analisis`, {
+    method: "POST",
+  });
+};
+
+// Mengambil riwayat validasi laporan
+export const getRiwayatValidasi = (id) => {
+  return apiRequest(`/api/validasi-laporan/${id}/riwayat-validasi`);
+};
+
+// Mengambil riwayat koreksi laporan
+export const getRiwayatKoreksi = (id) => {
+  return apiRequest(`/api/validasi-laporan/${id}/riwayat-koreksi`);
+};
+
+// =========================================================
+// EXPORT
+// =========================================================
 
 export { API_URL, ApiError };

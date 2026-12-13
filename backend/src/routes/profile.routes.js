@@ -1,15 +1,17 @@
-const router = require("express").Router();
+const express = require("express");
+const router = express.Router();
 
-const controller = require("../controllers/profile.controller");
+const profileController = require("../controllers/profile.controller");
 const authenticate = require("../middlewares/authenticate");
-const requirePasswordChanged = require("../middlewares/requirePasswordChanged");
+const upload = require("../middlewares/upload");
 
-const { profileSchema, validate } = require("../validators/schemas");
+router.get("/", authenticate, profileController.getProfile);
 
-router.use(authenticate, requirePasswordChanged);
-
-router.get("/", controller.getProfile);
-
-router.put("/", validate(profileSchema), controller.updateProfile);
+router.put(
+  "/",
+  authenticate,
+  upload.single("foto_profil"),
+  profileController.updateProfile,
+);
 
 module.exports = router;

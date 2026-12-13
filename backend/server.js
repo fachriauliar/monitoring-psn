@@ -1,5 +1,13 @@
 require("dotenv").config();
 
+const dbUrl = process.env.DATABASE_URL;
+
+console.log("DATABASE_URL tersedia:", Boolean(dbUrl));
+
+if (dbUrl) {
+  console.log("Database hostname:", new URL(dbUrl).hostname);
+}
+
 const app = require("./app");
 const { pool } = require("./src/config/database");
 

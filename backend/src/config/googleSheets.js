@@ -8,7 +8,6 @@ const requiredEnv = [
   "GOOGLE_CLIENT_ID",
   "GOOGLE_CLIENT_SECRET",
   "GOOGLE_REDIRECT_URI",
-  "GOOGLE_REFRESH_TOKEN",
   "GOOGLE_SHEETS_ID",
   "GOOGLE_SHEETS_RANGE",
 ];
@@ -27,6 +26,21 @@ const oauth2Client = new google.auth.OAuth2(
   process.env.GOOGLE_REDIRECT_URI,
 );
 
+console.log("========== GOOGLE OAUTH CONFIG ==========");
+console.log(
+  "Client ID:",
+  process.env.GOOGLE_CLIENT_ID
+    ? `${process.env.GOOGLE_CLIENT_ID.substring(0, 20)}...`
+    : "TIDAK DITEMUKAN"
+);
+console.log(
+  "Client Secret:",
+  process.env.GOOGLE_CLIENT_SECRET ? "TERISI" : "TIDAK DITEMUKAN"
+);
+console.log("Redirect URI:", process.env.GOOGLE_REDIRECT_URI);
+console.log("=========================================");
+
+// Gunakan refresh token jika sudah tersedia
 if (process.env.GOOGLE_REFRESH_TOKEN) {
   oauth2Client.setCredentials({
     refresh_token: process.env.GOOGLE_REFRESH_TOKEN,
@@ -60,6 +74,8 @@ async function getSheetData() {
     return response.data.values || [];
   } catch (error) {
     const googleMessage = error.response?.data?.error?.message || error.message;
+
+    console.error("Google Sheets Error:", googleMessage);
 
     throw new Error(`Gagal mengambil data Google Sheets: ${googleMessage}`);
   }

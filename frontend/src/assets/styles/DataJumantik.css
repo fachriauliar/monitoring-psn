@@ -1,0 +1,1335 @@
+/* =========================================
+   MANAJEMEN DATA JUMANTIK - GREEN THEME
+========================================= */
+
+.data-jumantik-page {
+  --data-jumantik-primary: #168b4b;
+  --data-jumantik-primary-dark: #116d3b;
+  --data-jumantik-text: #172b22;
+  --data-jumantik-muted: #718477;
+  --data-jumantik-border: #e0ebe3;
+  --data-jumantik-surface: #ffffff;
+
+  width: 100%;
+  min-width: 0;
+  color: var(--data-jumantik-text);
+  background: #f2faf6;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.data-jumantik-page *,
+.data-jumantik-page *::before,
+.data-jumantik-page *::after {
+  box-sizing: border-box;
+}
+
+/* =========================================
+   PAGE HEADER
+========================================= */
+
+.data-jumantik-page-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 18px;
+  margin-bottom: 22px;
+  padding: 20px;
+  border-radius: 13px;
+  color: #ffffff;
+  background: linear-gradient(110deg, #145b43, #159447);
+}
+
+.data-jumantik-page-heading h1 {
+  margin: 0;
+  color: #ffffff;
+  font-size: 26px;
+  line-height: 1.25;
+  font-weight: 750;
+  letter-spacing: -0.5px;
+}
+
+.data-jumantik-page-heading p {
+  margin: 8px 0 0;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* =========================================
+   SUMMARY CARD
+========================================= */
+
+.data-jumantik-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.data-jumantik-summary-card {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+  min-height: 82px;
+  padding: 16px 18px;
+  border: 1px solid var(--data-jumantik-border);
+  border-radius: 13px;
+  background: #ffffff;
+  box-shadow: 0 3px 12px rgba(25, 53, 100, 0.035);
+}
+
+.data-jumantik-summary-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  border-radius: 12px;
+  font-size: 25px;
+  font-weight: 700;
+}
+
+.data-jumantik-summary-icon.blue {
+  color: #168b4b;
+  background: #e8f6ed;
+}
+
+.data-jumantik-summary-icon.purple {
+  color: #963d9c;
+  background: #f6eafa;
+}
+
+.data-jumantik-summary-icon.orange {
+  color: #d18424;
+  background: #fff4e5;
+}
+
+.data-jumantik-summary-icon.green {
+  color: #15976a;
+  background: #e7f8f1;
+}
+
+.data-jumantik-summary-card span {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--data-jumantik-muted);
+  font-size: 12px;
+}
+
+.data-jumantik-summary-card strong {
+  display: block;
+  color: var(--data-jumantik-text);
+  font-size: 21px;
+  line-height: 1;
+}
+
+/* =========================================
+   NOTICE
+========================================= */
+
+.data-jumantik-notice {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  margin-bottom: 16px;
+  border: 1px solid #bde8d4;
+  border-radius: 9px;
+  color: #18734d;
+  background: #effbf5;
+  font-size: 13px;
+}
+
+.data-jumantik-notice.error {
+  border-color: #ffccc7;
+  color: #cf1322;
+  background: #fff1f0;
+}
+
+.data-jumantik-notice button {
+  flex-shrink: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+/* =========================================
+   MAIN PANEL
+========================================= */
+
+.data-jumantik-panel {
+  width: 100%;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--data-jumantik-border);
+  border-radius: 14px;
+  background: var(--data-jumantik-surface);
+  box-shadow: 0 4px 18px rgba(25, 53, 100, 0.045);
+}
+
+.data-jumantik-panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 17px;
+}
+
+.data-jumantik-panel-heading h2 {
+  margin: 0;
+  color: var(--data-jumantik-text);
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.data-jumantik-panel-heading p {
+  margin: 5px 0 0;
+  color: var(--data-jumantik-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* =========================================
+   BUTTON
+========================================= */
+
+.data-jumantik-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: 0.18s ease;
+  white-space: nowrap;
+}
+
+.data-jumantik-button-primary {
+  border-color: var(--data-jumantik-primary);
+  color: #ffffff;
+  background: var(--data-jumantik-primary);
+}
+
+.data-jumantik-button-primary:hover {
+  border-color: var(--data-jumantik-primary-dark);
+  background: var(--data-jumantik-primary-dark);
+}
+
+.data-jumantik-button-outline {
+  border-color: #b6ddc4;
+  color: var(--data-jumantik-primary);
+  background: #ffffff;
+}
+
+.data-jumantik-button-outline:hover {
+  background: #eff9f3;
+}
+
+.data-jumantik-button-light {
+  border-color: #dce3e0;
+  color: #536b5c;
+  background: #ffffff;
+}
+
+.data-jumantik-button-light:hover {
+  background: #f4f8f5;
+}
+
+.data-jumantik-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   TABLE TOOLS
+========================================= */
+
+.data-jumantik-table-tools {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) repeat(3, minmax(110px, 140px));
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.data-jumantik-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 11px;
+  border: 1px solid var(--data-jumantik-border);
+  border-radius: 8px;
+  background: #ffffff;
+  color: #829487;
+}
+
+.data-jumantik-search:focus-within {
+  border-color: #4aa873;
+  box-shadow: 0 0 0 3px rgba(22, 139, 75, 0.1);
+}
+
+.data-jumantik-search span {
+  flex-shrink: 0;
+  font-size: 20px;
+}
+
+.data-jumantik-search input {
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--data-jumantik-text);
+  font: inherit;
+  font-size: 11px;
+  box-shadow: none !important;
+}
+
+.data-jumantik-table-tools input,
+.data-jumantik-table-tools select {
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 9px 8px;
+  border: 1px solid var(--data-jumantik-border);
+  border-radius: 8px;
+  outline: none;
+  background: #ffffff;
+  color: var(--data-jumantik-text);
+  font: inherit;
+  font-size: 11px;
+}
+
+.data-jumantik-table-tools input:focus,
+.data-jumantik-table-tools select:focus {
+  border-color: #4aa873;
+  box-shadow: 0 0 0 3px rgba(22, 139, 75, 0.1);
+}
+
+/* =========================================
+   TABLE - DESKTOP TANPA OVERFLOW
+========================================= */
+
+.data-jumantik-table-wrap {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--data-jumantik-border);
+  border-radius: 10px;
+}
+
+.data-jumantik-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+/* Lebar setiap kolom */
+.data-jumantik-table th:nth-child(1),
+.data-jumantik-table td:nth-child(1) {
+  width: 4%;
+}
+
+.data-jumantik-table th:nth-child(2),
+.data-jumantik-table td:nth-child(2) {
+  width: 15%;
+}
+
+.data-jumantik-table th:nth-child(3),
+.data-jumantik-table td:nth-child(3) {
+  width: 9%;
+}
+
+.data-jumantik-table th:nth-child(4),
+.data-jumantik-table td:nth-child(4) {
+  width: 10%;
+}
+
+.data-jumantik-table th:nth-child(5),
+.data-jumantik-table td:nth-child(5) {
+  width: 6%;
+}
+
+.data-jumantik-table th:nth-child(6),
+.data-jumantik-table td:nth-child(6) {
+  width: 6%;
+}
+
+.data-jumantik-table th:nth-child(7),
+.data-jumantik-table td:nth-child(7) {
+  width: 10%;
+}
+
+.data-jumantik-table th:nth-child(8),
+.data-jumantik-table td:nth-child(8) {
+  width: 13%;
+}
+
+.data-jumantik-table th:nth-child(9),
+.data-jumantik-table td:nth-child(9) {
+  width: 9%;
+}
+
+.data-jumantik-table th:nth-child(10),
+.data-jumantik-table td:nth-child(10) {
+  width: 10%;
+}
+
+/* Header tabel */
+.data-jumantik-table th {
+  padding: 12px 5px;
+  color: #255e42;
+  background: #e3f8ef;
+  text-align: center;
+  vertical-align: middle;
+  font-size: 11px;
+  font-weight: 750;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Isi tabel */
+.data-jumantik-table td {
+  padding: 12px 5px;
+  border-top: 1px solid #edf0f5;
+  color: #465b4d;
+  text-align: center;
+  vertical-align: middle;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+/* Kolom nama rata kiri */
+.data-jumantik-table td:nth-child(2) {
+  text-align: left;
+}
+
+.data-jumantik-table tbody tr {
+  transition: background 0.2s ease;
+}
+
+.data-jumantik-table tbody tr:hover {
+  background: #f8fcf9;
+}
+
+.data-jumantik-table td strong {
+  color: #293f32;
+  font-weight: 650;
+}
+
+/* =========================================
+   JABATAN BADGE
+========================================= */
+
+.data-jumantik-jabatan-pill {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  max-width: 100%;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 650;
+  white-space: normal;
+}
+
+.data-jumantik-jabatan-pill.kader {
+  color: #087c85;
+  background: #d9f5f7;
+}
+
+.data-jumantik-jabatan-pill.coordinator {
+  color: #963d9c;
+  background: #f6def8;
+}
+
+/* =========================================
+   TABLE ACTIONS
+========================================= */
+
+.data-jumantik-row-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.data-jumantik-row-actions button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: 0.18s ease;
+}
+
+.data-jumantik-row-actions button:hover {
+  filter: brightness(0.96);
+}
+
+.data-jumantik-action-view {
+  color: #287bba;
+  background: #e5f0ff;
+}
+
+.data-jumantik-action-edit {
+  color: #b47a1f;
+  background: #fff2d8;
+}
+
+.data-jumantik-action-delete {
+  color: #d34d4d;
+  background: #ffe8e8;
+}
+
+/* =========================================
+   TOMBOL DETAIL JUMANTIK
+========================================= */
+
+.data-jumantik-row-actions .data-jumantik-button-detail {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  height: 32px;
+  padding: 7px 12px;
+  border: 1px solid #b6ddc4;
+  border-radius: 7px;
+  color: #168b4b;
+  background: #e8f6ed;
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: 0.18s ease;
+}
+
+.data-jumantik-row-actions .data-jumantik-button-detail:hover {
+  border-color: #a2d3b3;
+  color: #116d3b;
+  background: #d9f0e1;
+}
+
+.data-jumantik-row-actions .data-jumantik-button-detail svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+/* =========================================
+   EMPTY TABLE
+========================================= */
+
+.data-jumantik-table-empty {
+  padding: 28px !important;
+  color: var(--data-jumantik-muted) !important;
+  text-align: center !important;
+}
+
+.data-jumantik-table-foot {
+  padding-top: 11px;
+  color: var(--data-jumantik-muted);
+  font-size: 10px;
+}
+
+/* =========================================
+   STATUS JUMANTIK
+========================================= */
+
+.data-jumantik-status-pill {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  max-width: 100%;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.data-jumantik-status-pill.active {
+  color: #168b4b;
+  background: #e5f7ec;
+}
+
+.data-jumantik-status-pill.inactive {
+  color: #b45309;
+  background: #fff3df;
+}
+
+/* =========================================
+   MODAL
+========================================= */
+
+.data-jumantik-modal-backdrop {
+  position: fixed;
+  z-index: 1300;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 18px;
+  background: rgba(13, 25, 49, 0.48);
+  overflow-y: auto;
+}
+
+.data-jumantik-modal {
+  display: flex;
+  flex-direction: column;
+  width: min(590px, 100%);
+  max-height: calc(100vh - 36px);
+  overflow: hidden;
+  border: 1px solid #e5eaf3;
+  border-radius: 15px;
+  background: #ffffff;
+  box-shadow: 0 20px 60px rgba(10, 25, 55, 0.22);
+}
+
+/* =========================================
+   MODAL HEADER
+========================================= */
+
+.data-jumantik-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+  flex-shrink: 0;
+  padding: 21px 23px 16px;
+  border-bottom: 1px solid #edf0f5;
+  border-radius: 14px 14px 0 0;
+  color: var(--data-jumantik-text);
+  background: #ffffff;
+}
+
+.data-jumantik-modal-header h2 {
+  margin: 5px 0 0;
+  color: var(--data-jumantik-text);
+  font-size: 19px;
+}
+
+.data-jumantik-modal-header p {
+  margin: 5px 0 0;
+  color: var(--data-jumantik-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.data-jumantik-modal-close {
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  flex: 0 0 31px;
+  border: 0;
+  border-radius: 8px;
+  color: #64728a;
+  background: #f3f5f9;
+  cursor: pointer;
+  font-size: 21px;
+}
+
+.data-jumantik-modal-close:hover {
+  background: #e9eef0;
+}
+
+/* =========================================
+   MODAL ERROR
+========================================= */
+
+.data-jumantik-modal-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  margin: 0 24px 16px;
+  border: 1px solid #ffccc7;
+  border-radius: 8px;
+  color: #cf1322;
+  background: #fff1f0;
+  font-size: 13px;
+}
+
+.data-jumantik-modal-error button {
+  margin-left: auto;
+  border: none;
+  background: transparent;
+  color: #cf1322;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+/* =========================================
+   FORM
+========================================= */
+
+.data-jumantik-form {
+  min-height: 0;
+  flex: 1;
+  padding: 20px 23px 22px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  border-radius: 0 0 14px 14px;
+}
+
+.data-jumantik-form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 15px;
+}
+
+.data-jumantik-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.data-jumantik-form::-webkit-scrollbar {
+  width: 6px;
+}
+
+.data-jumantik-form::-webkit-scrollbar-thumb {
+  border-radius: 10px;
+  background: #cbd5d1;
+}
+
+.data-jumantik-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  color: #465b4d;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.data-jumantik-field > span {
+  display: block;
+  color: #465b4d;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.data-jumantik-field > span b {
+  color: #df4c4c;
+}
+
+.data-jumantik-field input,
+.data-jumantik-field select,
+.data-jumantik-field textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 39px;
+  padding: 10px 11px;
+  border: 1px solid #dce3ee;
+  border-radius: 8px;
+  outline: none;
+  color: var(--data-jumantik-text);
+  background: #ffffff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.data-jumantik-field textarea {
+  min-height: 60px;
+  resize: vertical;
+}
+
+.data-jumantik-field input:focus,
+.data-jumantik-field select:focus,
+.data-jumantik-field textarea:focus {
+  border-color: #4aa873;
+  box-shadow: 0 0 0 3px rgba(22, 139, 75, 0.1);
+}
+
+.data-jumantik-field input:disabled,
+.data-jumantik-field select:disabled {
+  color: #75829a;
+  background: #f5f7fa;
+  cursor: not-allowed;
+}
+
+.data-jumantik-field input::placeholder,
+.data-jumantik-field textarea::placeholder {
+  color: #a2adbf;
+}
+
+/* =========================================
+   MODAL ACTIONS
+========================================= */
+
+.data-jumantik-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid #edf0f5;
+}
+
+/* =========================================
+   DETAIL
+========================================= */
+
+.data-jumantik-detail-body {
+  padding: 18px 23px 23px;
+}
+
+.data-jumantik-detail-identity {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 15px;
+  margin-bottom: 15px;
+  border: 1px solid #d8efdf;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #eff9f3, #f7fcf8);
+}
+
+.data-jumantik-detail-identity-info {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.data-jumantik-detail-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.data-jumantik-detail-badges .data-jumantik-jabatan-pill,
+.data-jumantik-detail-badges .data-jumantik-status-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+}
+
+.data-jumantik-avatar {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  flex: 0 0 54px;
+  border-radius: 50%;
+  color: #147d43;
+  background: #d9f0e1;
+  font-size: 24px;
+  font-weight: 750;
+}
+
+.data-jumantik-detail-identity h3 {
+  margin: 0 0 4px;
+  color: #293f32;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.data-jumantik-detail-identity b {
+  display: block;
+  margin-bottom: 5px;
+  color: #718477;
+  font-size: 10px;
+}
+
+.data-jumantik-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.data-jumantik-detail-row {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #e5ebe7;
+  border-radius: 8px;
+}
+
+.data-jumantik-detail-row:nth-last-child(-n + 2) {
+  grid-column: span 2;
+}
+
+.data-jumantik-detail-row span {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--data-jumantik-muted);
+  font-size: 10px;
+}
+
+.data-jumantik-detail-row strong {
+  display: block;
+  color: #293f32;
+  font-size: 12px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================
+   RESPONSIVE TABLET
+========================================= */
+
+@media (max-width: 1024px) {
+  .data-jumantik-page {
+    width: 100%;
+    min-width: 0;
+    padding: 18px;
+  }
+
+  .data-jumantik-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .data-jumantik-summary-card {
+    gap: 9px;
+    padding: 13px;
+  }
+
+  .data-jumantik-table-tools {
+    grid-template-columns: minmax(150px, 1fr) repeat(3, minmax(100px, 130px));
+  }
+
+  .data-jumantik-table th,
+  .data-jumantik-table td {
+    padding: 10px 4px;
+    font-size: 10px;
+  }
+
+  .data-jumantik-row-actions {
+    gap: 2px;
+  }
+
+  .data-jumantik-row-actions button {
+    width: 26px;
+    height: 26px;
+    flex-basis: 26px;
+  }
+}
+
+/* =========================================
+   RESPONSIVE MOBILE
+========================================= */
+
+@media (max-width: 768px) {
+  .data-jumantik-page {
+    padding: 14px;
+    overflow-x: hidden;
+  }
+
+  /* Header */
+  .data-jumantik-page-heading {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 13px;
+    padding: 18px;
+  }
+
+  .data-jumantik-page-heading h1 {
+    font-size: 22px;
+  }
+
+  .data-jumantik-page-heading p {
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  /* Ringkasan */
+  .data-jumantik-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .data-jumantik-summary-card {
+    min-width: 0;
+    min-height: 72px;
+    padding: 12px;
+  }
+
+  /* Panel */
+  .data-jumantik-panel {
+    width: 100%;
+    min-width: 0;
+    padding: 14px;
+  }
+
+  .data-jumantik-panel-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .data-jumantik-panel-heading .data-jumantik-button {
+    width: 100%;
+  }
+
+  /* Pencarian dan filter */
+  .data-jumantik-table-tools {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+
+  .data-jumantik-search {
+    width: 100%;
+  }
+
+  /* Tabel menjadi kartu di mobile */
+  .data-jumantik-table-wrap {
+    overflow: visible;
+    border: none;
+    border-radius: 0;
+  }
+
+  .data-jumantik-table,
+  .data-jumantik-table tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .data-jumantik-table {
+    table-layout: auto;
+  }
+
+  .data-jumantik-table thead {
+    display: none;
+  }
+
+  .data-jumantik-table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .data-jumantik-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--data-jumantik-border);
+    border-radius: 10px;
+    background: #ffffff;
+  }
+
+  .data-jumantik-table tbody tr:hover {
+    background: #f8fcf9;
+  }
+
+  .data-jumantik-table td {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    width: 100% !important;
+    min-width: 0;
+    min-height: 55px;
+    padding: 9px 7px;
+    border-top: none;
+    text-align: left;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+  }
+
+  /* Label kolom */
+  .data-jumantik-table td:nth-child(1)::before {
+    content: "No.";
+  }
+
+  .data-jumantik-table td:nth-child(2)::before {
+    content: "Nama";
+  }
+
+  .data-jumantik-table td:nth-child(3)::before {
+    content: "Jenis Kelamin";
+  }
+
+  .data-jumantik-table td:nth-child(4)::before {
+    content: "Nomor HP";
+  }
+
+  .data-jumantik-table td:nth-child(5)::before {
+    content: "RW";
+  }
+
+  .data-jumantik-table td:nth-child(6)::before {
+    content: "RT";
+  }
+
+  .data-jumantik-table td:nth-child(7)::before {
+    content: "Jabatan";
+  }
+
+  .data-jumantik-table td:nth-child(8)::before {
+    content: "Tanggal Bergabung";
+  }
+
+  .data-jumantik-table td:nth-child(9)::before {
+    content: "Status";
+  }
+
+  .data-jumantik-table td:nth-child(10)::before {
+    content: "Aksi";
+  }
+
+  .data-jumantik-table td::before {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--data-jumantik-muted);
+    font-size: 9px;
+    font-weight: 700;
+    text-align: left;
+  }
+
+  .data-jumantik-table td:nth-child(2) {
+    text-align: left;
+  }
+
+  .data-jumantik-table td:nth-child(10) {
+    grid-column: span 2;
+    align-items: flex-start;
+  }
+
+  .data-jumantik-row-actions {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .data-jumantik-row-actions button {
+    width: 32px;
+    height: 32px;
+    flex-basis: 32px;
+  }
+
+  .data-jumantik-button-detail {
+    padding: 7px 12px;
+    font-size: 11px;
+  }
+
+  .data-jumantik-table-empty {
+    display: block !important;
+    width: 100%;
+    min-height: 60px;
+    padding: 20px !important;
+    text-align: center !important;
+  }
+
+  .data-jumantik-table-empty::before {
+    display: none !important;
+  }
+
+  .data-jumantik-table-foot {
+    padding-top: 12px;
+    font-size: 10px;
+  }
+
+  /* Modal */
+  .data-jumantik-modal-backdrop {
+    align-items: center;
+    padding: 12px;
+  }
+
+  .data-jumantik-modal {
+    width: 100%;
+    max-height: 90vh;
+    max-height: 90dvh;
+    border-radius: 12px;
+  }
+}
+
+/* =========================================
+   RESPONSIVE SMALL MOBILE
+========================================= */
+
+@media (max-width: 480px) {
+  .data-jumantik-page {
+    padding: 10px;
+  }
+
+  /* Header */
+  .data-jumantik-page-heading {
+    padding: 15px;
+    border-radius: 11px;
+  }
+
+  .data-jumantik-page-heading h1 {
+    font-size: 20px;
+  }
+
+  /* Ringkasan */
+  .data-jumantik-summary-grid {
+    gap: 8px;
+  }
+
+  .data-jumantik-summary-card {
+    min-height: 66px;
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .data-jumantik-summary-icon {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    font-size: 18px;
+  }
+
+  .data-jumantik-summary-card span {
+    font-size: 9px;
+  }
+
+  .data-jumantik-summary-card strong {
+    font-size: 16px;
+  }
+
+  /* Panel */
+  .data-jumantik-panel {
+    padding: 12px;
+    border-radius: 11px;
+  }
+
+  /* Kartu data */
+  .data-jumantik-table tbody {
+    gap: 10px;
+  }
+
+  .data-jumantik-table tbody tr {
+    padding: 8px;
+  }
+
+  .data-jumantik-table td {
+    min-height: 51px;
+    padding: 8px 5px;
+    font-size: 10px;
+  }
+
+  .data-jumantik-table td::before {
+    font-size: 9px;
+  }
+
+  /* Modal */
+  .data-jumantik-modal-backdrop {
+    padding: 8px;
+  }
+
+  .data-jumantik-modal {
+    max-height: 94vh;
+    max-height: 94dvh;
+  }
+
+  .data-jumantik-modal-header {
+    padding: 15px;
+  }
+
+  .data-jumantik-modal-header h2 {
+    font-size: 17px;
+  }
+
+  .data-jumantik-form,
+  .data-jumantik-detail-body {
+    padding: 15px;
+  }
+
+  .data-jumantik-form-row {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .data-jumantik-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .data-jumantik-detail-row:nth-last-child(-n + 2) {
+    grid-column: auto;
+  }
+
+  .data-jumantik-modal-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .data-jumantik-modal-actions .data-jumantik-button {
+    width: 100%;
+  }
+
+  .data-jumantik-modal-error {
+    margin: 0 12px 12px;
+    padding: 10px;
+    font-size: 11px;
+  }
+}
+
+/* =========================================
+   EXTRA SMALL MOBILE
+========================================= */
+
+@media (max-width: 360px) {
+  .data-jumantik-page {
+    padding: 8px;
+  }
+
+  .data-jumantik-summary-card {
+    padding: 8px;
+    gap: 6px;
+  }
+
+  .data-jumantik-summary-icon {
+    width: 28px;
+    height: 28px;
+    flex-basis: 28px;
+    font-size: 16px;
+  }
+
+  .data-jumantik-summary-card strong {
+    font-size: 14px;
+  }
+
+  .data-jumantik-button {
+    font-size: 10px;
+  }
+
+  .data-jumantik-table tbody tr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .data-jumantik-table td {
+    font-size: 9px;
+  }
+
+  .data-jumantik-detail-identity {
+    gap: 9px;
+    padding: 11px;
+  }
+
+  .data-jumantik-avatar {
+    width: 44px;
+    height: 44px;
+    flex-basis: 44px;
+    font-size: 20px;
+  }
+}

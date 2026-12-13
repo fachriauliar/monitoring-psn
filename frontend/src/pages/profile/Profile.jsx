@@ -1,9 +1,13 @@
-import React, { useCallback, useEffect, useState } from "react";
-import { UserRound, Save, RefreshCw } from "lucide-react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+
+import { UserRound, Save, RefreshCw, Camera, X } from "lucide-react";
+
 import { useNavigate } from "react-router-dom";
 import "../../assets/styles/Profile.css";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
+const API_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:3000"
+).replace(/\/+$/, "");
 
 const initialForm = {
   nama_lengkap: "",
@@ -15,30 +19,66 @@ const initialForm = {
   pangkat_golongan: "",
 };
 
+function getErrorMessage(message, fallback) {
+  if (Array.isArray(message)) {
+    return message.join(", ");
+  }
+
+  return message || fallback;
+}
+
+// Mengubah path foto dari database menjadi URL lengkap.
+function getFotoUrl(fotoProfil) {
+  if (!fotoProfil) {
+    return "";
+  }
+
+  if (/^https?:\/\//i.test(fotoProfil)) {
+    return fotoProfil;
+  }
+
+  const normalizedPath = fotoProfil.startsWith("/")
+    ? fotoProfil
+    : `/${fotoProfil}`;
+
+  return `${API_URL}${normalizedPath}`;
+}
+
 function Profile() {
   const navigate = useNavigate();
+  const fileInputRef = useRef(null);
+  const previewUrlRef = useRef("");
 
   const [form, setForm] = useState(initialForm);
-  const [userId, setUserId] = useState("");
+
   const [role, setRole] = useState("");
   const [statusAkun, setStatusAkun] = useState("");
 
+  const [fotoProfil, setFotoProfil] = useState("");
+  const [fotoFile, setFotoFile] = useState(null);
+
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
   const token = localStorage.getItem("token");
 
-  const getErrorMessage = (message, fallback) => {
-    if (Array.isArray(message)) return message.join(", ");
-    return message || fallback;
-  };
+  // Membersihkan URL preview sementara.
+  const clearPreviewUrl = useCallback(() => {
+    if (previewUrlRef.current) {
+      URL.revokeObjectURL(previewUrlRef.current);
+      previewUrlRef.current = "";
+    }
+  }, []);
 
+  // Mengambil data profil dari backend.
   const fetchProfile = useCallback(async () => {
     try {
       setLoading(true);
       setError("");
+      setNotice("");
 
       if (!token) {
         navigate("/login", { replace: true });
@@ -57,6 +97,7 @@ function Profile() {
       if (response.status === 401) {
         localStorage.removeItem("token");
         localStorage.removeItem("user");
+
         navigate("/login", { replace: true });
         return;
       }
@@ -67,7 +108,7 @@ function Profile() {
         );
       }
 
-      const profile = result.data;
+      const profile = result.data || {};
 
       setForm({
         nama_lengkap: profile.nama_lengkap || "",
@@ -79,44 +120,128 @@ function Profile() {
         pangkat_golongan: profile.pangkat_golongan || "",
       });
 
-      setUserId(profile.id_pengguna || "");
       setRole(profile.role || "");
       setStatusAkun(profile.status_akun || "");
+
+      // Bersihkan preview lokal setelah data berhasil dimuat.
+      clearPreviewUrl();
+
+      setFotoFile(null);
+
+      // Foto database menggunakan URL backend.
+      setFotoProfil(getFotoUrl(profile.foto_profil));
+
+      // Memperbarui data pengguna di localStorage.
+      const currentUser = JSON.parse(localStorage.getItem("user") || "{}");
 
       localStorage.setItem(
         "user",
         JSON.stringify({
-          ...JSON.parse(localStorage.getItem("user") || "{}"),
+          ...currentUser,
           ...profile,
         }),
       );
+
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
     } catch (err) {
       setError(err.message || "Terjadi kesalahan saat mengambil profil.");
     } finally {
       setLoading(false);
     }
-  }, [token, navigate]);
+  }, [token, navigate, clearPreviewUrl]);
 
   useEffect(() => {
     fetchProfile();
-  }, [fetchProfile]);
 
+    return () => {
+      clearPreviewUrl();
+    };
+  }, [fetchProfile, clearPreviewUrl]);
+
+  // Mengubah nilai input form.
   function handleChange(event) {
     const { name, value } = event.target;
 
-    setForm((prev) => ({
-      ...prev,
+    setForm((previousForm) => ({
+      ...previousForm,
       [name]: value,
     }));
 
+    setError("");
     setNotice("");
   }
 
+  // Memilih foto profil.
+  function handleFotoChange(event) {
+    const file = event.target.files?.[0];
+
+    if (!file) {
+      return;
+    }
+
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+    if (!allowedTypes.includes(file.type)) {
+      setError("Format foto harus JPG, JPEG, PNG, atau WEBP.");
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+      setError("Ukuran foto maksimal 2 MB.");
+      event.target.value = "";
+      return;
+    }
+
+    // Bersihkan preview sebelumnya.
+    clearPreviewUrl();
+
+    const previewUrl = URL.createObjectURL(file);
+
+    previewUrlRef.current = previewUrl;
+
+    setFotoFile(file);
+    setFotoProfil(previewUrl);
+
+    setError("");
+    setNotice("");
+  }
+
+  // Menghapus foto dari tampilan sementara.
+  function handleHapusFoto() {
+    clearPreviewUrl();
+
+    setFotoFile(null);
+    setFotoProfil("");
+
+    setError("");
+    setNotice("");
+
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  }
+
+  // Menangani foto yang gagal dimuat.
+  function handleFotoError() {
+    console.error("Gagal memuat foto profil:", fotoProfil);
+
+    setFotoProfil("");
+  }
+
+  // Menyimpan perubahan profil.
   async function handleSubmit(event) {
     event.preventDefault();
 
     setError("");
     setNotice("");
+
+    if (!token) {
+      navigate("/login", { replace: true });
+      return;
+    }
 
     if (!form.nama_lengkap.trim()) {
       setError("Nama lengkap wajib diisi.");
@@ -131,23 +256,22 @@ function Profile() {
     try {
       setSaving(true);
 
-      const payload = {
-        nama_lengkap: form.nama_lengkap.trim(),
-        nip: form.nip.trim(),
-        email: form.email.trim(),
-        no_hp: form.no_hp.trim(),
-        jabatan: form.jabatan.trim(),
-        bagian: form.bagian.trim(),
-        pangkat_golongan: form.pangkat_golongan.trim(),
-      };
+      const payload = new FormData();
+
+      Object.entries(form).forEach(([key, value]) => {
+        payload.append(key, value.trim());
+      });
+
+      if (fotoFile) {
+        payload.append("foto_profil", fotoFile);
+      }
 
       const response = await fetch(`${API_URL}/api/profile`, {
         method: "PUT",
         headers: {
-          "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify(payload),
+        body: payload,
       });
 
       const result = await response.json();
@@ -155,6 +279,7 @@ function Profile() {
       if (response.status === 401) {
         localStorage.removeItem("token");
         localStorage.removeItem("user");
+
         navigate("/login", { replace: true });
         return;
       }
@@ -165,6 +290,7 @@ function Profile() {
         );
       }
 
+      // Ambil kembali data terbaru dari database.
       await fetchProfile();
 
       setNotice(result.message || "Perubahan profil berhasil disimpan.");
@@ -175,6 +301,7 @@ function Profile() {
     }
   }
 
+  // Mengubah role menjadi label.
   function getRoleLabel(value) {
     const roles = {
       admin: "ADMIN KELURAHAN",
@@ -188,7 +315,8 @@ function Profile() {
     return (
       <main className="profile-page">
         <div className="profile-panel profile-loading">
-          Memuat informasi profil...
+          <RefreshCw size={20} className="profile-loading-icon" />
+          <span>Memuat informasi profil...</span>
         </div>
       </main>
     );
@@ -204,28 +332,74 @@ function Profile() {
       {error && <div className="profile-error">{error}</div>}
 
       <form className="profile-layout" onSubmit={handleSubmit}>
+        {/* KARTU PROFIL */}
         <section className="profile-panel profile-card">
-          <div className="profile-avatar">
-            <UserRound size={68} />
+          <div className="profile-avatar-wrapper">
+            <div className="profile-avatar">
+              {fotoProfil ? (
+                <img
+                  key={fotoProfil}
+                  src={fotoProfil}
+                  alt="Foto profil"
+                  className="profile-avatar-image"
+                  onError={handleFotoError}
+                />
+              ) : (
+                <UserRound size={68} />
+              )}
+            </div>
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="profile-photo-input"
+              onChange={handleFotoChange}
+              disabled={saving}
+            />
+
+            <button
+              type="button"
+              className="profile-photo-btn"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={saving}
+            >
+              <Camera size={16} />
+              Ubah Foto
+            </button>
+
+            {fotoProfil && (
+              <button
+                type="button"
+                className="profile-photo-remove"
+                onClick={handleHapusFoto}
+                disabled={saving}
+                title="Hapus foto"
+                aria-label="Hapus foto profil"
+              >
+                <X size={15} />
+              </button>
+            )}
           </div>
 
-          <h2>{form.nama_lengkap || "Pengguna"}</h2>
+          <h2 className="profile-name">{form.nama_lengkap || "Pengguna"}</h2>
 
           <span className="profile-role">{getRoleLabel(role)}</span>
 
-          <p className="profile-note">ID Pengguna</p>
-          <strong className="profile-readonly">{userId || "-"}</strong>
-
           <p className="profile-note">Email</p>
+
           <strong className="profile-readonly">{form.email || "-"}</strong>
 
           <p className="profile-note">Nomor Telepon</p>
+
           <strong className="profile-readonly">{form.no_hp || "-"}</strong>
 
           <p className="profile-note">Status Akun</p>
+
           <strong className="profile-readonly">{statusAkun || "-"}</strong>
         </section>
 
+        {/* FORM INFORMASI PRIBADI */}
         <section className="profile-panel profile-form">
           <h2>Informasi Pribadi</h2>
 
@@ -238,6 +412,7 @@ function Profile() {
             <label>
               Nama Lengkap
               <input
+                type="text"
                 name="nama_lengkap"
                 value={form.nama_lengkap}
                 onChange={handleChange}
@@ -251,6 +426,7 @@ function Profile() {
             <label>
               NIP
               <input
+                type="text"
                 name="nip"
                 value={form.nip}
                 onChange={handleChange}
@@ -263,8 +439,8 @@ function Profile() {
             <label>
               Email
               <input
-                name="email"
                 type="email"
+                name="email"
                 value={form.email}
                 onChange={handleChange}
                 placeholder="Masukkan email"
@@ -277,8 +453,8 @@ function Profile() {
             <label>
               Nomor Telepon
               <input
-                name="no_hp"
                 type="tel"
+                name="no_hp"
                 value={form.no_hp}
                 onChange={handleChange}
                 placeholder="Masukkan nomor telepon"
@@ -290,6 +466,7 @@ function Profile() {
             <label>
               Jabatan
               <input
+                type="text"
                 name="jabatan"
                 value={form.jabatan}
                 onChange={handleChange}
@@ -302,6 +479,7 @@ function Profile() {
             <label>
               Bagian
               <input
+                type="text"
                 name="bagian"
                 value={form.bagian}
                 onChange={handleChange}
@@ -314,6 +492,7 @@ function Profile() {
             <label className="profile-full">
               Pangkat / Golongan
               <input
+                type="text"
                 name="pangkat_golongan"
                 value={form.pangkat_golongan}
                 onChange={handleChange}
@@ -343,6 +522,7 @@ function Profile() {
               disabled={saving}
             >
               <Save size={16} />
+
               {saving ? "Menyimpan..." : "Simpan Perubahan"}
             </button>
           </div>

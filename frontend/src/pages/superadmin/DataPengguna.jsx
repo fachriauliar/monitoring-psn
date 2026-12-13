@@ -16,7 +16,9 @@ import {
 
 import "../../assets/styles/DataPengguna.css";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
+const API_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:3000"
+).replace(/\/+$/, "");
 
 const INITIAL_STATISTICS = {
   total_pengguna: 0,
@@ -24,6 +26,21 @@ const INITIAL_STATISTICS = {
   total_superadmin: 0,
   total_aktif: 0,
 };
+
+// Membuat URL foto profil.
+function getFotoUrl(fotoProfil) {
+  if (!fotoProfil) return "";
+
+  if (/^https?:\/\//i.test(fotoProfil)) {
+    return fotoProfil;
+  }
+
+  const normalizedPath = fotoProfil.startsWith("/")
+    ? fotoProfil
+    : `/${fotoProfil}`;
+
+  return `${API_URL}${normalizedPath}`;
+}
 
 function getErrorMessage(message, fallback) {
   if (Array.isArray(message)) {
@@ -36,7 +53,7 @@ function getErrorMessage(message, fallback) {
 function DataPengguna() {
   const navigate = useNavigate();
 
-  // Data pengguna yang sedang login
+  // Data pengguna yang sedang login.
   const [currentUser] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem("user")) || null;
@@ -45,33 +62,33 @@ function DataPengguna() {
     }
   });
 
-  // Data pengguna
+  // Data pengguna.
   const [userList, setUserList] = useState([]);
 
-  // Statistik
+  // Statistik.
   const [statistics, setStatistics] = useState(INITIAL_STATISTICS);
 
-  // Filter
+  // Filter.
   const [search, setSearch] = useState("");
   const [filterRole, setFilterRole] = useState("");
   const [filterStatus, setFilterStatus] = useState("");
 
-  // Kondisi halaman
+  // Kondisi halaman.
   const [loading, setLoading] = useState(true);
   const [loadingStatistics, setLoadingStatistics] = useState(true);
   const [processingId, setProcessingId] = useState(null);
 
-  // Notifikasi
+  // Notifikasi.
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
-  // Pagination
+  // Pagination.
   const [totalUsers, setTotalUsers] = useState(0);
 
-  // Mengambil token terbaru
+  // Mengambil token terbaru.
   const getToken = () => localStorage.getItem("token");
 
-  // Menangani sesi login
+  // Menangani sesi login.
   const handleUnauthorized = useCallback(() => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
@@ -79,7 +96,7 @@ function DataPengguna() {
     navigate("/login", { replace: true });
   }, [navigate]);
 
-  // Mengambil daftar pengguna
+  // Mengambil daftar pengguna.
   const fetchUsers = useCallback(async () => {
     try {
       setLoading(true);
@@ -135,7 +152,7 @@ function DataPengguna() {
     }
   }, [search, filterRole, filterStatus, handleUnauthorized]);
 
-  // Mengambil statistik pengguna
+  // Mengambil statistik pengguna.
   const fetchStatistics = useCallback(async () => {
     try {
       setLoadingStatistics(true);
@@ -183,17 +200,17 @@ function DataPengguna() {
     }
   }, [handleUnauthorized]);
 
-  // Memuat data ketika halaman dibuka atau filter berubah
+  // Memuat data ketika halaman dibuka atau filter berubah.
   useEffect(() => {
     fetchUsers();
   }, [fetchUsers]);
 
-  // Memuat statistik ketika halaman dibuka
+  // Memuat statistik ketika halaman dibuka.
   useEffect(() => {
     fetchStatistics();
   }, [fetchStatistics]);
 
-  // Memuat ulang seluruh data
+  // Memuat ulang seluruh data.
   async function handleRefresh() {
     setNotice("");
     setError("");
@@ -201,9 +218,9 @@ function DataPengguna() {
     await Promise.all([fetchUsers(), fetchStatistics()]);
   }
 
-  // Mengubah status akun
+  // Mengubah status akun.
   async function handleStatusChange(user) {
-    if (Number(user.id_pengguna) === Number(currentUser.id_pengguna)) {
+    if (Number(user.id_pengguna) === Number(currentUser?.id_pengguna)) {
       setError("Anda tidak dapat mengubah status akun Anda sendiri.");
       setNotice("");
       return;
@@ -261,7 +278,7 @@ function DataPengguna() {
     }
   }
 
-  // Reset password pengguna
+  // Reset password pengguna.
   async function handleResetPassword(user) {
     const confirmed = window.confirm(
       `Apakah Anda yakin ingin mereset password ${user.nama_lengkap}?\n\nPassword akan dikembalikan menjadi password default: Psn@2026Awal`,
@@ -314,9 +331,9 @@ function DataPengguna() {
     }
   }
 
-  // Menghapus akun pengguna
+  // Menghapus akun pengguna.
   async function handleDelete(user) {
-    if (Number(user.id_pengguna) === Number(currentUser.id_pengguna)) {
+    if (Number(user.id_pengguna) === Number(currentUser?.id_pengguna)) {
       setError("Anda tidak dapat menghapus akun Anda sendiri.");
       setNotice("");
       return;
@@ -368,7 +385,7 @@ function DataPengguna() {
     }
   }
 
-  // Label role
+  // Label role.
   function getRoleLabel(role) {
     const labels = {
       admin: "Admin Kelurahan",
@@ -378,7 +395,7 @@ function DataPengguna() {
     return labels[role] || role;
   }
 
-  // Label status
+  // Label status.
   function getStatusLabel(status) {
     const labels = {
       aktif: "Aktif",
@@ -390,7 +407,7 @@ function DataPengguna() {
 
   return (
     <div className="data-pengguna">
-      {/* Header */}
+      {/* HEADER */}
       <div className="pengguna-header">
         <div>
           <h1>Data Pengguna</h1>
@@ -409,7 +426,7 @@ function DataPengguna() {
         </button>
       </div>
 
-      {/* Statistik */}
+      {/* STATISTIK */}
       <div className="pengguna-statistik">
         <div className="pengguna-statistik-card">
           <div className="pengguna-statistik-icon blue">
@@ -456,9 +473,8 @@ function DataPengguna() {
         </div>
       </div>
 
-      {/* Tabel Pengguna */}
+      {/* TABEL PENGGUNA */}
       <div className="pengguna-table-container">
-        {/* Header tabel */}
         <div className="pengguna-table-header">
           <div>
             <h2>Daftar Pengguna</h2>
@@ -478,25 +494,22 @@ function DataPengguna() {
           </button>
         </div>
 
-        {/* Notifikasi sukses */}
+        {/* NOTIFIKASI */}
         {notice && (
           <div className="pengguna-notice">
             <span>{notice}</span>
-
             <button onClick={() => setNotice("")}>×</button>
           </div>
         )}
 
-        {/* Notifikasi error */}
         {error && (
           <div className="pengguna-error">
             <span>{error}</span>
-
             <button onClick={() => setError("")}>×</button>
           </div>
         )}
 
-        {/* Filter */}
+        {/* FILTER */}
         <div className="pengguna-filter">
           <div className="pengguna-search">
             <Search size={18} />
@@ -528,7 +541,7 @@ function DataPengguna() {
           </select>
         </div>
 
-        {/* Tabel */}
+        {/* TABEL */}
         <div className="pengguna-table-wrapper">
           <table className="pengguna-table">
             <thead>
@@ -562,10 +575,25 @@ function DataPengguna() {
                   <tr key={user.id_pengguna}>
                     <td>{index + 1}</td>
 
+                    {/* NAMA DAN FOTO PROFIL */}
                     <td>
                       <div className="pengguna-name">
                         <div className="pengguna-avatar">
-                          <UserRound size={17} />
+                          {user.foto_profil ? (
+                            <img
+                              src={getFotoUrl(user.foto_profil)}
+                              alt={`Foto ${user.nama_lengkap}`}
+                              className="pengguna-avatar-image"
+                              loading="lazy"
+                              onError={(event) => {
+                                event.currentTarget.style.display = "none";
+                              }}
+                            />
+                          ) : (
+                            <UserRound size={18} />
+                          )}
+
+                          {!user.foto_profil && null}
                         </div>
 
                         <strong>{user.nama_lengkap}</strong>
@@ -592,7 +620,6 @@ function DataPengguna() {
 
                     <td>
                       <div className="pengguna-actions">
-                        {/* Edit */}
                         <button
                           className="pengguna-action-edit"
                           title="Edit pengguna"
@@ -606,7 +633,6 @@ function DataPengguna() {
                           <Pencil size={16} />
                         </button>
 
-                        {/* Reset Password */}
                         <button
                           className="pengguna-action-reset"
                           title="Reset password"
@@ -616,7 +642,6 @@ function DataPengguna() {
                           <KeyRound size={16} />
                         </button>
 
-                        {/* Ubah status */}
                         <button
                           className="pengguna-action-status"
                           title="Ubah status"
@@ -626,7 +651,6 @@ function DataPengguna() {
                           <RefreshCw size={16} />
                         </button>
 
-                        {/* Hapus */}
                         <button
                           className="pengguna-action-delete"
                           title="Hapus pengguna"
@@ -644,7 +668,7 @@ function DataPengguna() {
           </table>
         </div>
 
-        {/* Footer tabel */}
+        {/* FOOTER */}
         <div className="pengguna-table-footer">
           Menampilkan {userList.length} dari {totalUsers} pengguna
         </div>

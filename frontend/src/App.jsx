@@ -26,11 +26,16 @@ import DashboardSuperadmin from "./pages/superadmin/SuperadminDashboard";
 import Profile from "./pages/profile/Profile";
 
 // Admin Pages
-import DataPemeriksaan from "./pages/admin/DataPemeriksaan";
+import DataPemeriksaan from "./pages/dataPemeriksaan/DataPemeriksaan";
 
 // Superadmin Pages
 import DataPengguna from "./pages/superadmin/DataPengguna";
-import FormPengguna from "./pages/superadmin/FormPengguna";
+import FormPengguna from "./components/form/FormPengguna";
+
+import DataWilayah from "./pages/dataWilayah/DataWilayah";
+import DataJumantik from "./pages/dataJumantik/DataJumantik";
+
+import KelolaKonten from "./pages/kelolaKonten/KelolaKonten";
 
 // Placeholder
 import PlaceholderPage from "./pages/PlaceholderPage";
@@ -112,25 +117,9 @@ function AppRoutes() {
 
         <Route path="profil" element={<Profile />} />
 
-        <Route
-          path="wilayah"
-          element={
-            <PlaceholderPage
-              title="Data Wilayah"
-              description="Halaman ini digunakan untuk mengelola data wilayah Kelurahan Srengseng Sawah, termasuk informasi RW dan RT."
-            />
-          }
-        />
+        <Route path="wilayah" element={<DataWilayah />} />
 
-        <Route
-          path="jumantik"
-          element={
-            <PlaceholderPage
-              title="Data Jumantik"
-              description="Halaman ini digunakan untuk mengelola data kader Jumantik yang bertugas melakukan pemeriksaan Pemberantasan Sarang Nyamuk (PSN)."
-            />
-          }
-        />
+        <Route path="jumantik" element={<DataJumantik />} />
 
         <Route path="data-pemeriksaan" element={<DataPemeriksaan />} />
 
@@ -154,15 +143,7 @@ function AppRoutes() {
           }
         />
 
-        <Route
-          path="berita"
-          element={
-            <PlaceholderPage
-              title="Berita"
-              description="Halaman ini digunakan untuk mengelola berita dan informasi kegiatan PSN serta aktivitas Jumantik di Kelurahan Srengseng Sawah."
-            />
-          }
-        />
+        <Route path="kelola-konten" element={<KelolaKonten />} />
 
         <Route
           path="pengumuman"
@@ -212,35 +193,11 @@ function AppRoutes() {
 
         <Route path="pengguna/:id/edit" element={<FormPengguna />} />
 
-        <Route
-          path="jumantik"
-          element={
-            <PlaceholderPage
-              title="Data Jumantik"
-              description="Halaman ini digunakan untuk memantau dan mengelola data seluruh kader Jumantik yang terdaftar di Kelurahan Srengseng Sawah."
-            />
-          }
-        />
+        <Route path="jumantik" element={<DataJumantik />} />
 
-        <Route
-          path="wilayah"
-          element={
-            <PlaceholderPage
-              title="Data Wilayah"
-              description="Halaman ini digunakan untuk melihat dan mengelola data wilayah RW dan RT sebagai dasar pemantauan kegiatan PSN."
-            />
-          }
-        />
+        <Route path="wilayah" element={<DataWilayah />} />
 
-        <Route
-          path="monitoring-pemeriksaan"
-          element={
-            <PlaceholderPage
-              title="Monitoring Pemeriksaan PSN"
-              description="Halaman ini digunakan untuk memantau pelaksanaan pemeriksaan PSN berdasarkan tanggal, wilayah, jumlah rumah yang diperiksa, dan temuan jentik."
-            />
-          }
-        />
+        <Route path="data-pemeriksaan" element={<DataPemeriksaan />} />
 
         <Route
           path="rekapitulasi"
@@ -281,6 +238,8 @@ function AppRoutes() {
             />
           }
         />
+
+        <Route path="kelola-konten" element={<KelolaKonten />} />
       </Route>
 
       {/* Halaman tidak ditemukan */}

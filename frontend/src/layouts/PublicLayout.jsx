@@ -61,7 +61,7 @@ export default function PublicLayout() {
 
             <div>
               <strong>Kelurahan Srengseng Sawah</strong>
-              <span>Monitoring PSN dan Jumantik</span>
+              <span>Kota Administrasi Jakarta Selatan</span>
             </div>
           </Link>
 
@@ -136,7 +136,7 @@ export default function PublicLayout() {
 
             <div>
               <b>Kelurahan Srengseng Sawah</b>
-              <small>Jakarta Selatan</small>
+              <small>Kota Administrasi Jakarta Selatan</small>
 
               <p>
                 Mewujudkan lingkungan yang bersih, sehat, dan nyaman bagi

@@ -54,24 +54,9 @@ export const adminMenus = [
     icon: Camera,
   },
   {
-    label: "Jadwal PSN",
-    path: "/admin/jadwal",
-    icon: CalendarDays,
-  },
-  {
-    label: "Berita",
-    path: "/admin/berita",
+    label: "Kelola Konten",
+    path: "/admin/kelola-konten",
     icon: Newspaper,
-  },
-  {
-    label: "Pengumuman",
-    path: "/admin/pengumuman",
-    icon: Megaphone,
-  },
-  {
-    label: "Laporan",
-    path: "/admin/laporan",
-    icon: FileBarChart,
   },
 ];
 

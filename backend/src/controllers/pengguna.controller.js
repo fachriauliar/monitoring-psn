@@ -1,5 +1,5 @@
+
 const bcrypt = require("bcrypt");
-const crypto = require("crypto");
 const { query, pool } = require("../config/database");
 
 // =========================================================
@@ -11,6 +11,12 @@ const ALLOWED_STATUSES = ["aktif", "nonaktif"];
 
 const BCRYPT_ROUNDS = Number(process.env.BCRYPT_ROUNDS || 12);
 
+// =========================================================
+// HELPER
+// =========================================================
+
+// Kolom publik pengguna.
+// foto_profil ditambahkan agar frontend dapat menampilkan foto.
 function publicColumns() {
   return `
     id_pengguna,
@@ -21,6 +27,7 @@ function publicColumns() {
     jabatan,
     bagian,
     pangkat_golongan,
+    foto_profil,
     role,
     status_akun,
     wajib_ubah_password,
@@ -29,15 +36,18 @@ function publicColumns() {
   `;
 }
 
+// Password sementara untuk akun baru dan reset password.
 function generateTemporaryPassword() {
   return "Psn@2026Awal";
 }
 
+// Validasi ID pengguna.
 function isValidUserId(id) {
   const value = Number(id);
   return Number.isInteger(value) && value > 0;
 }
 
+// Validasi konfigurasi bcrypt.
 function isValidBcryptRounds() {
   return (
     Number.isInteger(BCRYPT_ROUNDS) &&
@@ -46,8 +56,12 @@ function isValidBcryptRounds() {
   );
 }
 
-// Memastikan akun Superadmin aktif terakhir tidak
-// kehilangan role, status aktif, atau dihapus.
+// =========================================================
+// HELPER PERLINDUNGAN SUPERADMIN
+// =========================================================
+
+// Memastikan Superadmin aktif terakhir tidak kehilangan
+// role, status aktif, atau dihapus.
 async function protectLastSuperadmin(client, targetId, action) {
   const target = await client.query(
     `SELECT id_pengguna, role, status_akun
@@ -114,13 +128,17 @@ async function listUsers(req, res, next) {
     } = req.query;
 
     const pageNumber = Math.max(parseInt(page, 10) || 1, 1);
-    const pageSize = Math.min(Math.max(parseInt(limit, 10) || 20, 1), 100);
+    const pageSize = Math.min(
+      Math.max(parseInt(limit, 10) || 20, 1),
+      100,
+    );
 
     const offset = (pageNumber - 1) * pageSize;
 
     const conditions = [];
     const values = [];
 
+    // Pencarian pengguna.
     if (String(search).trim()) {
       values.push(`%${String(search).trim()}%`);
 
@@ -134,18 +152,23 @@ async function listUsers(req, res, next) {
       `);
     }
 
+    // Filter role.
     if (ALLOWED_ROLES.includes(role)) {
       values.push(role);
       conditions.push(`role = $${values.length}`);
     }
 
+    // Filter status akun.
     if (ALLOWED_STATUSES.includes(status)) {
       values.push(status);
       conditions.push(`status_akun = $${values.length}`);
     }
 
-    const where = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
+    const where = conditions.length
+      ? `WHERE ${conditions.join(" AND ")}`
+      : "";
 
+    // Menghitung total pengguna berdasarkan filter.
     const countResult = await query(
       `SELECT COUNT(*)::int AS total
        FROM pengguna
@@ -153,6 +176,7 @@ async function listUsers(req, res, next) {
       values,
     );
 
+    // Mengambil data pengguna beserta foto profil.
     const dataValues = [...values, pageSize, offset];
 
     const result = await query(
@@ -167,7 +191,7 @@ async function listUsers(req, res, next) {
 
     const total = countResult.rows[0].total;
 
-    return res.json({
+    return res.status(200).json({
       success: true,
       message: "Data pengguna berhasil diambil.",
       data: result.rows,
@@ -208,12 +232,12 @@ async function getUserStatistics(req, res, next) {
 
         COUNT(*) FILTER (
           WHERE status_akun = 'nonaktif'
-        )::int AS total_nonaktif,
+        )::int AS total_nonaktif
 
        FROM pengguna`,
     );
 
-    return res.json({
+    return res.status(200).json({
       success: true,
       message: "Statistik pengguna berhasil diambil.",
       data: result.rows[0],
@@ -251,7 +275,7 @@ async function getUser(req, res, next) {
       });
     }
 
-    return res.json({
+    return res.status(200).json({
       success: true,
       message: "Detail pengguna berhasil diambil.",
       data: result.rows[0],
@@ -286,6 +310,7 @@ async function createUser(req, res, next) {
       role,
     } = req.body;
 
+    // Validasi role.
     if (!ALLOWED_ROLES.includes(role)) {
       return res.status(400).json({
         success: false,
@@ -293,9 +318,25 @@ async function createUser(req, res, next) {
       });
     }
 
+    // Validasi data wajib.
+    if (
+      typeof nama_lengkap !== "string" ||
+      !nama_lengkap.trim() ||
+      typeof email !== "string" ||
+      !email.trim()
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Nama lengkap dan email wajib diisi.",
+      });
+    }
+
     const temporaryPassword = generateTemporaryPassword();
 
-    const passwordHash = await bcrypt.hash(temporaryPassword, BCRYPT_ROUNDS);
+    const passwordHash = await bcrypt.hash(
+      temporaryPassword,
+      BCRYPT_ROUNDS,
+    );
 
     const result = await query(
       `INSERT INTO pengguna (
@@ -324,9 +365,9 @@ async function createUser(req, res, next) {
       )
       RETURNING ${publicColumns()}`,
       [
-        nama_lengkap,
+        nama_lengkap.trim(),
         nip || "",
-        String(email).trim().toLowerCase(),
+        email.trim().toLowerCase(),
         no_hp || "",
         jabatan || "",
         bagian || "",
@@ -386,6 +427,18 @@ async function updateUser(req, res, next) {
     });
   }
 
+  if (
+    typeof nama_lengkap !== "string" ||
+    !nama_lengkap.trim() ||
+    typeof email !== "string" ||
+    !email.trim()
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: "Nama lengkap dan email wajib diisi.",
+    });
+  }
+
   // Cegah pengguna mengubah role akunnya sendiri.
   if (
     Number(req.params.id) === Number(req.user.id_pengguna) &&
@@ -439,7 +492,8 @@ async function updateUser(req, res, next) {
 
         return res.status(400).json({
           success: false,
-          message: "Tidak dapat mengubah role Superadmin aktif terakhir.",
+          message:
+            "Tidak dapat mengubah role Superadmin aktif terakhir.",
         });
       }
     }
@@ -459,9 +513,9 @@ async function updateUser(req, res, next) {
        WHERE id_pengguna = $9
        RETURNING ${publicColumns()}`,
       [
-        nama_lengkap,
+        nama_lengkap.trim(),
         nip || "",
-        String(email).trim().toLowerCase(),
+        email.trim().toLowerCase(),
         no_hp || "",
         jabatan || "",
         bagian || "",
@@ -473,7 +527,7 @@ async function updateUser(req, res, next) {
 
     await client.query("COMMIT");
 
-    return res.json({
+    return res.status(200).json({
       success: true,
       message: "Data pengguna berhasil diperbarui.",
       data: updated.rows[0],
@@ -566,7 +620,8 @@ async function updateUserStatus(req, res, next) {
 
         return res.status(400).json({
           success: false,
-          message: "Tidak dapat menonaktifkan Superadmin aktif terakhir.",
+          message:
+            "Tidak dapat menonaktifkan Superadmin aktif terakhir.",
         });
       }
     }
@@ -583,7 +638,7 @@ async function updateUserStatus(req, res, next) {
 
     await client.query("COMMIT");
 
-    return res.json({
+    return res.status(200).json({
       success: true,
       message: "Status akun berhasil diperbarui.",
       data: result.rows[0],
@@ -644,18 +699,22 @@ async function resetUserPassword(req, res, next) {
 
     const temporaryPassword = generateTemporaryPassword();
 
-    const passwordHash = await bcrypt.hash(temporaryPassword, BCRYPT_ROUNDS);
+    const passwordHash = await bcrypt.hash(
+      temporaryPassword,
+      BCRYPT_ROUNDS,
+    );
 
     await query(
       `UPDATE pengguna
-       SET password_hash = $1,
-           wajib_ubah_password = TRUE,
-           updated_at = NOW()
+       SET
+         password_hash = $1,
+         wajib_ubah_password = TRUE,
+         updated_at = NOW()
        WHERE id_pengguna = $2`,
       [passwordHash, userId],
     );
 
-    return res.json({
+    return res.status(200).json({
       success: true,
       message:
         "Password berhasil direset. Pengguna wajib mengganti password saat login berikutnya.",
@@ -729,7 +788,8 @@ async function deleteUser(req, res, next) {
 
         return res.status(400).json({
           success: false,
-          message: "Tidak dapat menghapus Superadmin aktif terakhir.",
+          message:
+            "Tidak dapat menghapus Superadmin aktif terakhir.",
         });
       }
     }
@@ -742,7 +802,7 @@ async function deleteUser(req, res, next) {
 
     await client.query("COMMIT");
 
-    return res.json({
+    return res.status(200).json({
       success: true,
       message: "Pengguna berhasil dihapus.",
       data: null,
@@ -756,7 +816,7 @@ async function deleteUser(req, res, next) {
 }
 
 // =========================================================
-// EXPORT
+// EXPORT CONTROLLER
 // =========================================================
 
 module.exports = {

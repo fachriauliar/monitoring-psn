@@ -7,18 +7,18 @@ const requirePasswordChanged = require("../middlewares/requirePasswordChanged");
 const {
   getLaporanPsn,
   syncLaporanPsn,
+  validasiLaporanPsn,
 } = require("../controllers/laporanPsn.controller");
 
-// Semua endpoint membutuhkan login dan perubahan password awal.
 router.use(authenticate, requirePasswordChanged);
 
-// Hanya Admin dan Superadmin.
-router.use(authorize("admin", "superadmin"));
+// Admin dan superadmin dapat melihat laporan
+router.get("/", authorize("admin", "superadmin"), getLaporanPsn);
 
-// Mengambil data pemeriksaan PSN.
-router.get("/", getLaporanPsn);
+// Hanya admin yang dapat melakukan sinkronisasi
+router.post("/sync", authorize("admin"), syncLaporanPsn);
 
-// Sinkronisasi Google Sheets ke PostgreSQL.
-router.post("/sync", syncLaporanPsn);
+// Hanya admin yang dapat melakukan validasi
+router.post("/:id/validasi", authorize("admin"), validasiLaporanPsn);
 
 module.exports = router;
