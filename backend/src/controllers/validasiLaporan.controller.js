@@ -6,10 +6,11 @@ const {
 } = require("../services/validasiLaporan.service");
 
 // =============================================
-// MENGAMBIL LAPORAN BERDASARKAN ID
+// HELPER MENGAMBIL LAPORAN
 // =============================================
-async function ambilLaporan(idLaporan, client = pool) {
-  const result = await client.query(
+
+async function ambilLaporan(idLaporan) {
+  const result = await pool.query(
     `SELECT *
      FROM laporan_pemeriksaan
      WHERE id_laporan = $1
@@ -21,43 +22,58 @@ async function ambilLaporan(idLaporan, client = pool) {
 }
 
 // =============================================
+// HELPER VALIDASI PARAMETER ID
+// =============================================
+
+function idValid(id) {
+  return typeof id === "string" && /^\d+$/.test(id);
+}
+
+// =============================================
+// HELPER MEMASTIKAN LAPORAN TERSEDIA
+// =============================================
+
+async function pastikanLaporan(id, res) {
+  if (!idValid(id)) {
+    res.status(400).json({
+      success: false,
+      message: "ID laporan tidak valid.",
+    });
+
+    return null;
+  }
+
+  const laporan = await ambilLaporan(id);
+
+  if (!laporan) {
+    res.status(404).json({
+      success: false,
+      message: "Laporan tidak ditemukan.",
+    });
+
+    return null;
+  }
+
+  return laporan;
+}
+
+// =============================================
 // MENJALANKAN ANALISIS OTOMATIS
 // =============================================
+
 exports.analisisOtomatis = async (req, res, next) => {
   try {
     const { id } = req.params;
 
-    const laporan = await ambilLaporan(id);
+    const laporan = await pastikanLaporan(id, res);
 
-    if (!laporan) {
-      return res.status(404).json({
-        success: false,
-        message: "Laporan tidak ditemukan.",
-      });
-    }
+    if (!laporan) return;
 
-    // Ambil data koreksi yang masih berlaku
-    const koreksi = await pool.query(
-      `SELECT data_koreksi
-       FROM laporan_koreksi
-       WHERE id_laporan = $1`,
-      [id],
-    );
+    // Analisis menggunakan data terbaru dari laporan_pemeriksaan.
+    const hasil = await analisisLaporan(laporan);
 
-    const dataKoreksi = koreksi.rows[0]?.data_koreksi || {};
-
-    // Gabungkan data asli dengan data koreksi
-    const laporanEfektif = {
-      ...laporan,
-      ...dataKoreksi,
-    };
-
-    // Pastikan timestamp dan tanggal pelaksanaan
-    // tersedia untuk pemeriksaan selisih tanggal.
-    const hasil = await analisisLaporan(laporanEfektif);
-
-    // Simpan hasil validasi
-    const tersimpan = await simpanHasilValidasi(id, hasil);
+    // Simpan hasil analisis sebagai riwayat.
+    const tersimpan = await simpanHasilValidasi(laporan.id_laporan, hasil);
 
     return res.status(200).json({
       success: true,
@@ -76,18 +92,14 @@ exports.analisisOtomatis = async (req, res, next) => {
 // =============================================
 // MENGAMBIL HASIL VALIDASI TERAKHIR
 // =============================================
+
 exports.getHasilValidasi = async (req, res, next) => {
   try {
     const { id } = req.params;
 
-    const laporan = await ambilLaporan(id);
+    const laporan = await pastikanLaporan(id, res);
 
-    if (!laporan) {
-      return res.status(404).json({
-        success: false,
-        message: "Laporan tidak ditemukan.",
-      });
-    }
+    if (!laporan) return;
 
     const result = await pool.query(
       `SELECT *
@@ -95,7 +107,7 @@ exports.getHasilValidasi = async (req, res, next) => {
        WHERE id_laporan = $1
        ORDER BY waktu_validasi DESC, id_validasi DESC
        LIMIT 1`,
-      [id],
+      [laporan.id_laporan],
     );
 
     if (result.rows.length === 0) {
@@ -108,7 +120,6 @@ exports.getHasilValidasi = async (req, res, next) => {
 
     const validasi = result.rows[0];
 
-    // Pastikan detail masalah selalu berbentuk array
     const detailMasalah = Array.isArray(validasi.detail_masalah)
       ? validasi.detail_masalah
       : [];
@@ -123,7 +134,7 @@ exports.getHasilValidasi = async (req, res, next) => {
         jumlah_masalah: detailMasalah.length,
         pesan:
           detailMasalah.length === 0
-            ? "Tidak ditemukan masalah pada laporan ini. Seluruh pemeriksaan validasi otomatis telah terpenuhi dan data laporan dinyatakan sesuai dengan aturan pemeriksaan sistem."
+            ? "Tidak ditemukan masalah pada laporan ini. Seluruh pemeriksaan validasi otomatis telah terpenuhi."
             : null,
         waktu_validasi: validasi.waktu_validasi,
       },
@@ -136,25 +147,21 @@ exports.getHasilValidasi = async (req, res, next) => {
 // =============================================
 // MENGAMBIL RIWAYAT VALIDASI
 // =============================================
+
 exports.getRiwayatValidasi = async (req, res, next) => {
   try {
     const { id } = req.params;
 
-    const laporan = await ambilLaporan(id);
+    const laporan = await pastikanLaporan(id, res);
 
-    if (!laporan) {
-      return res.status(404).json({
-        success: false,
-        message: "Laporan tidak ditemukan.",
-      });
-    }
+    if (!laporan) return;
 
     const result = await pool.query(
       `SELECT *
        FROM validasi_laporan
        WHERE id_laporan = $1
        ORDER BY waktu_validasi DESC, id_validasi DESC`,
-      [id],
+      [laporan.id_laporan],
     );
 
     return res.status(200).json({
@@ -167,27 +174,32 @@ exports.getRiwayatValidasi = async (req, res, next) => {
 };
 
 // =============================================
-// MENGAMBIL RIWAYAT KOREKSI
+// MENGAMBIL RIWAYAT PERBAIKAN LAPORAN
 // =============================================
-exports.getRiwayatKoreksi = async (req, res, next) => {
+
+exports.getRiwayatPerbaikan = async (req, res, next) => {
   try {
     const { id } = req.params;
 
-    const laporan = await ambilLaporan(id);
+    const laporan = await pastikanLaporan(id, res);
 
-    if (!laporan) {
-      return res.status(404).json({
-        success: false,
-        message: "Laporan tidak ditemukan.",
-      });
-    }
+    if (!laporan) return;
 
     const result = await pool.query(
-      `SELECT *
-       FROM riwayat_koreksi_laporan
-       WHERE id_laporan = $1
-       ORDER BY created_at DESC`,
-      [id],
+      `SELECT
+        rp.id_perbaikan,
+        rp.id_laporan,
+        rp.data_sebelum,
+        rp.data_sesudah,
+        rp.diperbaiki_oleh,
+        p.nama_lengkap AS nama_pengguna,
+        rp.created_at
+      FROM riwayat_perbaikan_laporan rp
+      LEFT JOIN pengguna p
+        ON p.id_pengguna = rp.diperbaiki_oleh
+      WHERE rp.id_laporan = $1
+      ORDER BY rp.created_at DESC, rp.id_perbaikan DESC`,
+      [laporan.id_laporan],
     );
 
     return res.status(200).json({

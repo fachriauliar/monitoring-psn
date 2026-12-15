@@ -689,7 +689,6 @@
   max-height: calc(100vh - 36px);
   max-height: calc(100dvh - 36px);
   overflow: hidden;
-  border: 1px solid #e5ebe7;
   border-radius: 15px;
   background: #ffffff;
   box-shadow: 0 20px 60px rgba(10, 25, 35, 0.22);
@@ -1005,7 +1004,6 @@
   max-height: calc(100vh - 36px);
   max-height: calc(100dvh - 36px);
   overflow: hidden;
-  border: 1px solid #e5ebe7;
   border-radius: 15px;
   background: #ffffff;
   box-shadow: 0 20px 60px rgba(10, 25, 35, 0.22);

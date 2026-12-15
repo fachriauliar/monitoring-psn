@@ -1,0 +1,644 @@
+
+/* =========================================
+   FORM PERBAIKAN DATA PEMERIKSAAN PSN
+   GREEN THEME
+========================================= */
+
+.form-perbaikan-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(12, 28, 20, 0.62);
+  backdrop-filter: blur(4px);
+  overflow-y: auto;
+}
+
+/* =========================================
+   MODAL FORM
+========================================= */
+
+.form-perbaikan-modal {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 900px;
+  max-height: 92vh;
+  overflow: hidden;
+  border-radius: 15px;
+  background: #ffffff;
+  box-shadow: 0 18px 55px rgba(0, 0, 0, 0.23);
+  animation: form-perbaikan-modal-show 0.25s ease;
+}
+
+@keyframes form-perbaikan-modal-show {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* =========================================
+   HEADER
+========================================= */
+
+.form-perbaikan-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 21px 25px;
+  flex-shrink: 0;
+  background: linear-gradient(
+    110deg,
+    #116d3b,
+    #168b4b
+  );
+}
+
+.form-perbaikan-header-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  color: #168b4b;
+  background: #ffffff;
+  border-radius: 12px;
+}
+
+.form-perbaikan-header-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.form-perbaikan-header-content h2 {
+  margin: 0 0 5px;
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.form-perbaikan-header-content p {
+  margin: 0 0 9px;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.form-perbaikan-header-content span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.form-perbaikan-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 50%;
+  color: #ffffff;
+  background: transparent;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.form-perbaikan-close:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.18);
+  transform: rotate(90deg);
+}
+
+.form-perbaikan-close:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   FORM DAN AREA SCROLL
+========================================= */
+
+.form-perbaikan-modal form {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.form-perbaikan-body {
+  flex: 1;
+  min-height: 0;
+  padding: 22px 25px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #c7d8cc transparent;
+}
+
+.form-perbaikan-body::-webkit-scrollbar {
+  width: 7px;
+}
+
+.form-perbaikan-body::-webkit-scrollbar-track {
+  background: #f3f7f4;
+}
+
+.form-perbaikan-body::-webkit-scrollbar-thumb {
+  border-radius: 10px;
+  background: #c7d8cc;
+}
+
+/* =========================================
+   SECTION FORM
+========================================= */
+
+.form-perbaikan-section {
+  margin-bottom: 22px;
+  padding: 19px;
+  border: 1px solid #e0e9e2;
+  border-radius: 11px;
+  background: #ffffff;
+}
+
+.form-perbaikan-section:last-child {
+  margin-bottom: 0;
+}
+
+.form-perbaikan-section-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 19px;
+  color: #168b4b;
+}
+
+.form-perbaikan-section-title > svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #168b4b;
+}
+
+.form-perbaikan-section-title h3 {
+  margin: 0 0 5px;
+  color: #263b30;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.form-perbaikan-section-title p {
+  margin: 0;
+  color: #718477;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* =========================================
+   GRID INPUT
+========================================= */
+
+.form-perbaikan-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* =========================================
+   FIELD INPUT
+========================================= */
+
+.form-perbaikan-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin-bottom: 16px;
+}
+
+.form-perbaikan-grid .form-perbaikan-field {
+  margin-bottom: 0;
+}
+
+.form-perbaikan-field label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #34483a;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+.form-perbaikan-field label svg {
+  flex-shrink: 0;
+  color: #168b4b;
+}
+
+.form-perbaikan-field label span {
+  color: #dc5555;
+}
+
+.form-perbaikan-field input,
+.form-perbaikan-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 13px;
+  border: 1px solid #dce5df;
+  border-radius: 8px;
+  outline: none;
+  color: #263b30;
+  background: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.form-perbaikan-field input {
+  min-height: 42px;
+}
+
+.form-perbaikan-field textarea {
+  min-height: 90px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.form-perbaikan-field input:focus,
+.form-perbaikan-field textarea:focus {
+  border-color: #168b4b;
+  box-shadow: 0 0 0 3px rgba(22, 139, 75, 0.1);
+}
+
+.form-perbaikan-field input:disabled,
+.form-perbaikan-field textarea:disabled {
+  color: #94a39a;
+  background: #f3f7f4;
+  cursor: not-allowed;
+}
+
+.form-perbaikan-field input::placeholder,
+.form-perbaikan-field textarea::placeholder {
+  color: #a0ada4;
+}
+
+/* =========================================
+   INPUT ANGKA
+========================================= */
+
+.form-perbaikan-field input[type="number"] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.form-perbaikan-field input[type="number"]::-webkit-inner-spin-button,
+.form-perbaikan-field input[type="number"]::-webkit-outer-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+/* =========================================
+   KATEGORI PEMERIKSAAN
+========================================= */
+
+.form-perbaikan-category-list {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.form-perbaikan-category {
+  padding: 16px;
+  border: 1px solid #e0e9e2;
+  border-radius: 10px;
+  background: #f8fbf9;
+  transition: 0.2s ease;
+}
+
+.form-perbaikan-category:hover {
+  border-color: #b6ddc4;
+  background: #f4faf6;
+}
+
+.form-perbaikan-category-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.form-perbaikan-category-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 35px;
+  height: 35px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  color: #168b4b;
+  background: #e2f5e9;
+}
+
+.form-perbaikan-category-header strong {
+  color: #263b30;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* =========================================
+   TOTAL KONTAINER
+========================================= */
+
+.form-perbaikan-total {
+  max-width: calc(50% - 7px);
+  margin-top: 17px;
+}
+
+.form-perbaikan-total .form-perbaikan-field {
+  margin-bottom: 0;
+}
+
+/* =========================================
+   PESAN ERROR
+========================================= */
+
+.form-perbaikan-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 13px 15px;
+  border: 1px solid #f0c5c5;
+  border-radius: 9px;
+  color: #c43f3f;
+  background: #fff5f5;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.form-perbaikan-error svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* =========================================
+   PESAN BERHASIL
+========================================= */
+
+.form-perbaikan-success {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 13px 15px;
+  border: 1px solid #b6ddc4;
+  border-radius: 9px;
+  color: #116d3b;
+  background: #e8f6ed;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.form-perbaikan-success svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* =========================================
+   FOOTER
+========================================= */
+
+.form-perbaikan-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 25px;
+  flex-shrink: 0;
+  border-top: 1px solid #e0e9e2;
+  background: #ffffff;
+}
+
+.form-perbaikan-button-cancel,
+.form-perbaikan-button-save {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 17px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.form-perbaikan-button-cancel {
+  border: 1px solid #dce5df;
+  color: #52665a;
+  background: #ffffff;
+}
+
+.form-perbaikan-button-cancel:hover {
+  border-color: #b6c9bb;
+  color: #263b30;
+  background: #f3f7f4;
+}
+
+.form-perbaikan-button-save {
+  border: 1px solid #168b4b;
+  color: #ffffff;
+  background: #168b4b;
+}
+
+.form-perbaikan-button-save:hover {
+  border-color: #116d3b;
+  background: #116d3b;
+  box-shadow: 0 4px 10px rgba(22, 139, 75, 0.18);
+  transform: translateY(-1px);
+}
+
+.form-perbaikan-button-save:active {
+  transform: translateY(0);
+}
+
+.form-perbaikan-button-cancel:focus-visible,
+.form-perbaikan-button-save:focus-visible {
+  outline: 3px solid rgba(22, 139, 75, 0.2);
+  outline-offset: 2px;
+}
+
+.form-perbaikan-button-cancel:disabled,
+.form-perbaikan-button-save:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* =========================================
+   ANIMASI LOADING
+========================================= */
+
+.form-perbaikan-button-save .animate-spin {
+  animation: form-perbaikan-spin 1s linear infinite;
+}
+
+@keyframes form-perbaikan-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =========================================
+   RESPONSIVE TABLET
+========================================= */
+
+@media (max-width: 768px) {
+  .form-perbaikan-overlay {
+    padding: 12px;
+  }
+
+  .form-perbaikan-modal {
+    max-height: 95vh;
+    border-radius: 13px;
+  }
+
+  .form-perbaikan-header {
+    padding: 18px;
+  }
+
+  .form-perbaikan-body {
+    padding: 18px;
+  }
+
+  .form-perbaikan-section {
+    padding: 16px;
+  }
+
+  .form-perbaikan-footer {
+    padding: 14px 18px;
+  }
+}
+
+/* =========================================
+   RESPONSIVE MOBILE
+========================================= */
+
+@media (max-width: 560px) {
+  .form-perbaikan-overlay {
+    align-items: flex-start;
+    padding: 8px;
+  }
+
+  .form-perbaikan-modal {
+    max-height: 97vh;
+    border-radius: 11px;
+  }
+
+  .form-perbaikan-header {
+    gap: 11px;
+    padding: 14px;
+  }
+
+  .form-perbaikan-header-icon {
+    width: 43px;
+    height: 43px;
+  }
+
+  .form-perbaikan-header-content h2 {
+    font-size: 17px;
+  }
+
+  .form-perbaikan-header-content p {
+    font-size: 11px;
+  }
+
+  .form-perbaikan-header-content span {
+    font-size: 10px;
+  }
+
+  .form-perbaikan-close {
+    width: 33px;
+    height: 33px;
+  }
+
+  .form-perbaikan-body {
+    padding: 12px;
+  }
+
+  .form-perbaikan-section {
+    margin-bottom: 15px;
+    padding: 13px;
+  }
+
+  .form-perbaikan-section-title {
+    gap: 9px;
+    margin-bottom: 15px;
+  }
+
+  .form-perbaikan-section-title h3 {
+    font-size: 14px;
+  }
+
+  .form-perbaikan-section-title p {
+    font-size: 11px;
+  }
+
+  .form-perbaikan-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .form-perbaikan-total {
+    max-width: 100%;
+  }
+
+  .form-perbaikan-category {
+    padding: 12px;
+  }
+
+  .form-perbaikan-field label {
+    font-size: 11px;
+  }
+
+  .form-perbaikan-field input,
+  .form-perbaikan-field textarea {
+    font-size: 12px;
+  }
+
+  .form-perbaikan-error,
+  .form-perbaikan-success {
+    font-size: 11px;
+  }
+
+  .form-perbaikan-footer {
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .form-perbaikan-button-cancel,
+  .form-perbaikan-button-save {
+    flex: 1;
+    padding: 0 10px;
+    font-size: 11px;
+  }
+}

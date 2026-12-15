@@ -26,6 +26,10 @@ function DataPemeriksaan() {
   const navigate = useNavigate();
   const { logout, user } = useAuth();
 
+  // =====================================================
+  // STATE
+  // =====================================================
+
   const [laporan, setLaporan] = useState([]);
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
@@ -40,12 +44,15 @@ function DataPemeriksaan() {
   const [laporanTerpilih, setLaporanTerpilih] = useState(null);
   const [catatanValidasi, setCatatanValidasi] = useState("");
 
-  // PAGINATION DAN SORTING
+  // PAGINATION
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
+
+  // SORTING
+  // Key kosong berarti menggunakan timestamp terbaru.
   const [sortConfig, setSortConfig] = useState({
     key: "",
-    direction: "asc",
+    direction: "desc",
   });
 
   const pilihanBaris = [10, 25, 50, 75, 100];
@@ -63,8 +70,8 @@ function DataPemeriksaan() {
   // NORMALISASI DATA
   // =====================================================
 
-  const normalizeLaporan = (item) => {
-    let rawData = item?.data_mentah || [];
+  const normalizeLaporan = useCallback((item) => {
+    let rawData = item?.data_mentah || item?.raw_data || [];
 
     if (typeof rawData === "string") {
       try {
@@ -79,9 +86,26 @@ function DataPemeriksaan() {
       id_laporan: item?.id_laporan ?? null,
       raw_data: Array.isArray(rawData) ? rawData : [],
     };
-  };
+  }, []);
 
   const getIdLaporan = (item) => item?.id_laporan ?? null;
+
+  // =====================================================
+  // MEMBACA TIMESTAMP
+  // =====================================================
+
+  const getTimestampValue = (item) => {
+    const value = item?.timestamp_form;
+
+    if (!value) {
+      return 0;
+    }
+
+    // Mendukung timestamp berupa Date atau string tanggal.
+    const timestamp = new Date(value).getTime();
+
+    return Number.isFinite(timestamp) ? timestamp : 0;
+  };
 
   // =====================================================
   // MEMBACA DATA MENTAH GOOGLE SHEETS
@@ -89,6 +113,7 @@ function DataPemeriksaan() {
 
   const getRawValue = (item, index) => {
     const cell = item?.raw_data?.[index];
+
     const value = typeof cell === "object" && cell !== null ? cell.value : cell;
 
     if (value === null || value === undefined || value === "") {
@@ -112,12 +137,29 @@ function DataPemeriksaan() {
     return String(value).trim();
   };
 
+  // =====================================================
+  // WILAYAH RW
+  // =====================================================
+
   const getWilayah = (item) => {
-    if (item?.nama_rw) return String(item.nama_rw);
-    if (item?.wilayah) return String(item.wilayah);
+    if (item?.wilayah_rw) {
+      return String(item.wilayah_rw);
+    }
+
+    if (item?.nama_rw) {
+      return String(item.nama_rw);
+    }
+
+    if (item?.wilayah) {
+      return String(item.wilayah);
+    }
 
     return getRawValue(item, 4);
   };
+
+  // =====================================================
+  // INFORMASI KOORDINATOR
+  // =====================================================
 
   const getNamaKoordinator = (item) => {
     return getCellValue(item, "nama_koordinator");
@@ -136,31 +178,37 @@ function DataPemeriksaan() {
   // =====================================================
 
   function formatTanggal(value) {
-    if (!value) return "-";
+    if (!value || value === "-") {
+      return "-";
+    }
 
     const tanggal = String(value).trim();
     let date;
 
     if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(tanggal)) {
       const [bulan, hari, tahun] = tanggal.split("/").map(Number);
+
       date = new Date(tahun, bulan - 1, hari);
     } else if (/^\d{4}-\d{2}-\d{2}$/.test(tanggal)) {
       const [tahun, bulan, hari] = tanggal.split("-").map(Number);
+
       date = new Date(tahun, bulan - 1, hari);
     } else {
       return tanggal;
     }
 
+    const tanggalAsli = tanggal.includes("/")
+      ? Number(tanggal.split("/")[1])
+      : Number(tanggal.split("-")[2]);
+
+    const bulanAsli = tanggal.includes("/")
+      ? Number(tanggal.split("/")[0])
+      : Number(tanggal.split("-")[1]);
+
     if (
       Number.isNaN(date.getTime()) ||
-      date.getDate() !==
-        Number(
-          tanggal.includes("/") ? tanggal.split("/")[1] : tanggal.split("-")[2],
-        ) ||
-      date.getMonth() + 1 !==
-        Number(
-          tanggal.includes("/") ? tanggal.split("/")[0] : tanggal.split("-")[1],
-        )
+      date.getDate() !== tanggalAsli ||
+      date.getMonth() + 1 !== bulanAsli
     ) {
       return tanggal;
     }
@@ -174,12 +222,20 @@ function DataPemeriksaan() {
     }).format(date);
   }
 
+  // =====================================================
+  // FORMAT TIMESTAMP
+  // =====================================================
+
   const formatTimestamp = (timestamp) => {
-    if (!timestamp) return "-";
+    if (!timestamp) {
+      return "-";
+    }
 
     const date = new Date(timestamp);
 
-    if (Number.isNaN(date.getTime())) return "-";
+    if (Number.isNaN(date.getTime())) {
+      return "-";
+    }
 
     return (
       new Intl.DateTimeFormat("id-ID", {
@@ -195,7 +251,7 @@ function DataPemeriksaan() {
   };
 
   // =====================================================
-  // FORMAT ANGKA DAN ABJ
+  // FORMAT ANGKA
   // =====================================================
 
   const getNumber = (item, field) => {
@@ -218,6 +274,10 @@ function DataPemeriksaan() {
     return Number(value || 0).toLocaleString("id-ID");
   };
 
+  // =====================================================
+  // ANGKA BEBAS JENTIK
+  // =====================================================
+
   const getABJValue = (item) => {
     const value = item?.abj_persen;
 
@@ -233,7 +293,9 @@ function DataPemeriksaan() {
   const getABJ = (item) => {
     const number = getABJValue(item);
 
-    if (number === null) return "-";
+    if (number === null) {
+      return "-";
+    }
 
     return `${number.toLocaleString("id-ID", {
       minimumFractionDigits: 1,
@@ -277,6 +339,7 @@ function DataPemeriksaan() {
 
   const renderStatus = (status) => {
     const value = getStatusLabel(status);
+
     let className = "status-menunggu";
 
     if (value === "Disetujui") {
@@ -289,7 +352,26 @@ function DataPemeriksaan() {
   };
 
   // =====================================================
-  // AMBIL DATA LAPORAN
+  // URUTKAN DATA BERDASARKAN TIMESTAMP
+  // =====================================================
+
+  const sortByLatestTimestamp = (data) => {
+    return [...data].sort((a, b) => {
+      const timestampA = getTimestampValue(a);
+      const timestampB = getTimestampValue(b);
+
+      if (timestampA !== timestampB) {
+        // Timestamp terbaru berada di atas.
+        return timestampB - timestampA;
+      }
+
+      // Jika timestamp sama, gunakan ID laporan.
+      return Number(b.id_laporan || 0) - Number(a.id_laporan || 0);
+    });
+  };
+
+  // =====================================================
+  // AMBIL DATA LAPORAN DARI DATABASE
   // =====================================================
 
   const fetchLaporan = useCallback(async () => {
@@ -303,18 +385,25 @@ function DataPemeriksaan() {
         ? result.data.map(normalizeLaporan)
         : [];
 
-      setLaporan(data);
+      // Urutkan berdasarkan timestamp terbaru.
+      const dataSorted = sortByLatestTimestamp(data);
+
+      setLaporan(dataSorted);
+
+      return dataSorted;
     } catch (err) {
       if (err.status === 401) {
         handleUnauthorized();
-        return;
+        return [];
       }
 
       setError(err.message || "Gagal mengambil data laporan.");
+
+      return [];
     } finally {
       setLoading(false);
     }
-  }, [handleUnauthorized]);
+  }, [handleUnauthorized, normalizeLaporan]);
 
   useEffect(() => {
     fetchLaporan();
@@ -343,6 +432,7 @@ function DataPemeriksaan() {
           `dilewati: ${data.dilewati ?? 0}.`,
       );
 
+      // Ambil ulang data dan urutkan kembali.
       await fetchLaporan();
     } catch (err) {
       if (err.status === 401) {
@@ -357,14 +447,21 @@ function DataPemeriksaan() {
   };
 
   // =====================================================
-  // DETAIL LAPORAN
+  // MEMBUKA DETAIL LAPORAN
   // =====================================================
 
   const handleBukaDetail = (item) => {
-    setLaporanTerpilih(item);
+    const laporanDetail = normalizeLaporan(item);
+
+    setLaporanTerpilih(laporanDetail);
     setCatatanValidasi(item.catatan_validasi || "");
     setError("");
+    setNotice("");
   };
+
+  // =====================================================
+  // MENUTUP DETAIL LAPORAN
+  // =====================================================
 
   const handleTutupDetail = () => {
     setLaporanTerpilih(null);
@@ -372,11 +469,79 @@ function DataPemeriksaan() {
   };
 
   // =====================================================
+  // MEMPERBARUI DATA SETELAH PERBAIKAN
+  // =====================================================
+
+  const handlePerbaikanBerhasil = async (laporanBaru) => {
+    if (!laporanBaru?.id_laporan) {
+      setError("Data laporan hasil perbaikan tidak ditemukan.");
+      return;
+    }
+
+    const idLaporan = String(laporanBaru.id_laporan);
+
+    // Perbarui data tabel sementara.
+    setLaporan((previous) => {
+      const updated = previous.map((item) => {
+        if (String(item.id_laporan) !== idLaporan) {
+          return item;
+        }
+
+        return normalizeLaporan({
+          ...item,
+          ...laporanBaru,
+        });
+      });
+
+      return sortByLatestTimestamp(updated);
+    });
+
+    // Perbarui modal detail.
+    setLaporanTerpilih((previous) => {
+      if (!previous || String(previous.id_laporan) !== idLaporan) {
+        return previous;
+      }
+
+      return normalizeLaporan({
+        ...previous,
+        ...laporanBaru,
+      });
+    });
+
+    setNotice("Data laporan pemeriksaan berhasil diperbarui.");
+    setError("");
+
+    // Ambil ulang data dari database.
+    const dataTerbaru = await fetchLaporan();
+
+    const laporanDatabase = dataTerbaru.find(
+      (item) => String(item.id_laporan) === idLaporan,
+    );
+
+    if (laporanDatabase) {
+      setLaporanTerpilih(laporanDatabase);
+    } else {
+      setLaporanTerpilih((previous) => {
+        if (!previous || String(previous.id_laporan) !== idLaporan) {
+          return previous;
+        }
+
+        return normalizeLaporan({
+          ...previous,
+          ...laporanBaru,
+        });
+      });
+    }
+  };
+
+  // =====================================================
   // VALIDASI LAPORAN
   // =====================================================
 
   const handleValidasi = async (status) => {
-    if (!laporanTerpilih) return;
+    if (!laporanTerpilih) {
+      return;
+    }
 
     const idLaporan = getIdLaporan(laporanTerpilih);
 
@@ -409,7 +574,7 @@ function DataPemeriksaan() {
         `/api/laporan-psn/${encodeURIComponent(idLaporan)}/validasi`,
         {
           method: "POST",
-          body: JSON.stringify(payload),
+          body: payload,
         },
       );
 
@@ -420,6 +585,7 @@ function DataPemeriksaan() {
       );
 
       handleTutupDetail();
+
       await fetchLaporan();
     } catch (err) {
       if (err.status === 401) {
@@ -438,13 +604,13 @@ function DataPemeriksaan() {
   // =====================================================
 
   const laporanFiltered = useMemo(() => {
+    const keyword = search.trim().toLowerCase();
+
     return laporan.filter((item) => {
       const nama = getNamaKoordinator(item);
       const rw = getWilayah(item);
       const tanggal = formatTanggal(getTanggal(item));
       const kode = getKodeLaporan(item);
-
-      const keyword = search.toLowerCase();
 
       const cocokSearch =
         nama.toLowerCase().includes(keyword) ||
@@ -462,25 +628,24 @@ function DataPemeriksaan() {
   }, [laporan, search, filterStatus]);
 
   // =====================================================
-  // SORTING
+  // SORTING TABEL
   // =====================================================
 
   const getSortValue = (item, key) => {
     switch (key) {
       case "nomor":
-        return getIdLaporan(item) ?? 0;
+        return Number(getIdLaporan(item)) || 0;
 
       case "tanggal": {
         const value = getTanggal(item);
-        const date = new Date(value);
 
-        if (!Number.isNaN(date.getTime())) {
-          return date.getTime();
+        if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+          return new Date(`${value}T00:00:00`).getTime();
         }
 
-        // Menangani format tanggal MM/DD/YYYY
         if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(value)) {
           const [bulan, hari, tahun] = value.split("/").map(Number);
+
           return new Date(tahun, bulan - 1, hari).getTime();
         }
 
@@ -511,8 +676,14 @@ function DataPemeriksaan() {
   };
 
   const laporanSorted = useMemo(() => {
-    if (!sortConfig.key) return laporanFiltered;
+    // Jika belum ada sorting manual,
+    // gunakan timestamp terbaru sebagai urutan utama.
+    if (!sortConfig.key) {
+      return sortByLatestTimestamp(laporanFiltered);
+    }
 
+    // Jika pengguna memilih kolom,
+    // gunakan sorting berdasarkan kolom tersebut.
     return [...laporanFiltered].sort((a, b) => {
       const valueA = getSortValue(a, sortConfig.key);
       const valueB = getSortValue(b, sortConfig.key);
@@ -528,6 +699,10 @@ function DataPemeriksaan() {
         });
       }
 
+      if (comparison === 0) {
+        return getTimestampValue(b) - getTimestampValue(a);
+      }
+
       return sortConfig.direction === "asc" ? comparison : -comparison;
     });
   }, [laporanFiltered, sortConfig]);
@@ -538,6 +713,8 @@ function DataPemeriksaan() {
       direction:
         previous.key === key && previous.direction === "asc" ? "desc" : "asc",
     }));
+
+    setCurrentPage(1);
   };
 
   const renderSortButton = (label, key) => {
@@ -582,6 +759,7 @@ function DataPemeriksaan() {
   }, [currentPage, totalPages]);
 
   const startIndex = (currentPage - 1) * rowsPerPage;
+
   const endIndex = Math.min(startIndex + rowsPerPage, laporanSorted.length);
 
   const laporanPerHalaman = laporanSorted.slice(startIndex, endIndex);
@@ -648,6 +826,7 @@ function DataPemeriksaan() {
 
         <div>
           <h1>Validasi Data Laporan PSN</h1>
+
           <p>
             Periksa dan validasi laporan pemeriksaan PSN yang dikirim oleh
             Koordinator Jumantik.
@@ -708,6 +887,7 @@ function DataPemeriksaan() {
         <div className="pemeriksaan-top">
           <div>
             <h2>Daftar Laporan Pemeriksaan PSN</h2>
+
             <p>Data laporan pemeriksaan PSN dari database.</p>
           </div>
 
@@ -788,35 +968,26 @@ function DataPemeriksaan() {
           <table className="pemeriksaan-table">
             <thead>
               <tr>
-                {/* NOMOR - TIDAK BISA SORT */}
-                <th>{renderSortButton("No.", "no.")}</th>
+                <th>{renderSortButton("No.", "nomor")}</th>
 
-                {/* TANGGAL */}
                 <th>{renderSortButton("Tanggal", "tanggal")}</th>
 
-                {/* WILAYAH */}
                 <th>{renderSortButton("Wilayah", "wilayah")}</th>
 
-                {/* NAMA KOORDINATOR */}
                 <th>
                   {renderSortButton("Nama Koordinator Jumantik", "koordinator")}
                 </th>
 
-                {/* JUMLAH TEMPAT DIKUNJUNGI */}
                 <th>
                   {renderSortButton("Jumlah Tempat Dikunjungi", "dikunjungi")}
                 </th>
 
-                {/* JUMLAH JENTIK */}
                 <th>{renderSortButton("Jumlah Jentik", "jentik")}</th>
 
-                {/* ABJ */}
                 <th>{renderSortButton("ABJ", "abj")}</th>
 
-                {/* STATUS */}
                 <th>{renderSortButton("Status", "status")}</th>
 
-                {/* AKSI - TIDAK BISA SORT */}
                 <th>Aksi</th>
               </tr>
             </thead>
@@ -843,7 +1014,7 @@ function DataPemeriksaan() {
                       {/* NOMOR */}
                       <td>{startIndex + index + 1}</td>
 
-                      {/* TANGGAL */}
+                      {/* TANGGAL PELAKSANAAN */}
                       <td>{formatTanggal(getTanggal(item))}</td>
 
                       {/* WILAYAH */}
@@ -893,7 +1064,7 @@ function DataPemeriksaan() {
           </table>
         </div>
 
-        {/* PENGATURAN JUMLAH BARIS - DI BAWAH TABEL */}
+        {/* PENGATURAN JUMLAH BARIS */}
         <div className="pemeriksaan-table-options">
           <div className="pemeriksaan-page-size">
             <label htmlFor="rowsPerPage">Tampilkan</label>
@@ -931,7 +1102,7 @@ function DataPemeriksaan() {
           </div>
 
           <div className="pemeriksaan-pagination-controls">
-            {/* TOMBOL SEBELUMNYA */}
+            {/* SEBELUMNYA */}
             <button
               type="button"
               className="pagination-arrow"
@@ -963,7 +1134,7 @@ function DataPemeriksaan() {
               ),
             )}
 
-            {/* TOMBOL BERIKUTNYA */}
+            {/* BERIKUTNYA */}
             <button
               type="button"
               className="pagination-arrow"
@@ -991,6 +1162,7 @@ function DataPemeriksaan() {
           validating={validating}
           onClose={handleTutupDetail}
           onValidasi={handleValidasi}
+          onPerbaikanBerhasil={handlePerbaikanBerhasil}
           formatTanggal={formatTanggal}
           formatTimestamp={formatTimestamp}
           formatNumber={formatNumber}

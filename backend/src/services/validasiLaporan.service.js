@@ -1,3 +1,4 @@
+
 const { pool } = require("../config/database");
 
 // =============================================
@@ -32,6 +33,7 @@ const kolomNumerik = [
   "jumlah_dikunjungi_seluruhnya",
   "jumlah_jentik_seluruhnya",
   "jumlah_kontainer_diperiksa",
+  "total_lokasi_positif",
 ];
 
 const kolomWajib = [
@@ -47,7 +49,10 @@ const kolomWajib = [
   "jumlah_kontainer_diperiksa",
 ];
 
-// Batas toleransi selisih tanggal
+// =============================================
+// KONFIGURASI TANGGAL
+// =============================================
+
 const BATAS_SELISIH_PERINGATAN = 7;
 const BATAS_SELISIH_TIDAK_WAJAR = 14;
 
@@ -60,7 +65,21 @@ function angka(value) {
     return null;
   }
 
-  const hasil = Number(value);
+  if (typeof value === "number") {
+    return Number.isFinite(value) ? value : null;
+  }
+
+  if (typeof value !== "string") {
+    return null;
+  }
+
+  const input = value.trim();
+
+  if (!/^-?\d+(\.\d+)?$/.test(input)) {
+    return null;
+  }
+
+  const hasil = Number(input);
 
   return Number.isFinite(hasil) ? hasil : null;
 }
@@ -78,17 +97,25 @@ function kosong(value) {
 }
 
 // =============================================
-// HELPER MENGAMBIL NILAI DARI ALIAS KOLOM
+// HELPER MENGAMBIL NILAI
 // =============================================
 
 function ambilNilai(laporan, namaKolom) {
   const alias = {
-    wilayah_rw: ["wilayah_rw", "wilayah", "rw"],
-    nama_koordinator: ["nama_koordinator", "nama_koordinator_jumantik"],
-    timestamp_form: ["timestamp_form", "timestamp"],
+    nama_koordinator: [
+      "nama_koordinator",
+      "nama_koordinator_jumantik",
+    ],
+    timestamp_form: [
+      "timestamp_form",
+      "timestamp",
+    ],
   };
 
-  const kandidat = [namaKolom, ...(alias[namaKolom] || [])];
+  const kandidat = [
+    namaKolom,
+    ...(alias[namaKolom] || []),
+  ];
 
   for (const kolom of kandidat) {
     if (
@@ -103,16 +130,17 @@ function ambilNilai(laporan, namaKolom) {
 }
 
 // =============================================
-// PARSE TANGGAL
+// PARSE TANGGAL PELAKSANAAN
 // =============================================
 
-// Format utama sumber data: MM/DD/YYYY
-// Mendukung juga YYYY-MM-DD dan Date object.
+// Format yang didukung:
+// MM/DD/YYYY
+// YYYY-MM-DD
+// Date object
 
 function parseTanggal(value) {
   if (!value) return null;
 
-  // Jika sudah berupa Date object
   if (value instanceof Date) {
     if (Number.isNaN(value.getTime())) return null;
 
@@ -129,7 +157,6 @@ function parseTanggal(value) {
   let bulan;
   let hari;
 
-  // Format MM/DD/YYYY
   let match = input.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
 
   if (match) {
@@ -137,7 +164,6 @@ function parseTanggal(value) {
     hari = Number(match[2]);
     tahun = Number(match[3]);
   } else {
-    // Format YYYY-MM-DD
     match = input.match(/^(\d{4})-(\d{2})-(\d{2})$/);
 
     if (match) {
@@ -149,7 +175,9 @@ function parseTanggal(value) {
     }
   }
 
-  const tanggal = new Date(Date.UTC(tahun, bulan - 1, hari));
+  const tanggal = new Date(
+    Date.UTC(tahun, bulan - 1, hari),
+  );
 
   if (
     tanggal.getUTCFullYear() !== tahun ||
@@ -159,7 +187,11 @@ function parseTanggal(value) {
     return null;
   }
 
-  return { tahun, bulan, hari };
+  return {
+    tahun,
+    bulan,
+    hari,
+  };
 }
 
 // =============================================
@@ -175,20 +207,25 @@ function parseTimestamp(value) {
     return null;
   }
 
-  // Ambil tanggal kalender berdasarkan Asia/Jakarta
   const bagian = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Jakarta",
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-  })
-    .format(tanggal)
-    .split("-");
+  }).formatToParts(tanggal);
+
+  const nilai = {};
+
+  for (const item of bagian) {
+    if (item.type !== "literal") {
+      nilai[item.type] = Number(item.value);
+    }
+  }
 
   return {
-    tahun: Number(bagian[0]),
-    bulan: Number(bagian[1]),
-    hari: Number(bagian[2]),
+    tahun: nilai.year,
+    bulan: nilai.month,
+    hari: nilai.day,
   };
 }
 
@@ -223,14 +260,22 @@ function hitungSelisihHari(tanggalAwal, tanggalAkhir) {
     tanggalAkhir.hari,
   );
 
-  return Math.round((akhir - awal) / (1000 * 60 * 60 * 24));
+  return Math.round(
+    (akhir - awal) / (1000 * 60 * 60 * 24),
+  );
 }
 
 // =============================================
 // MEMBUAT OBJEK MASALAH
 // =============================================
 
-function buatMasalah(jenis, status, hasil, rekomendasi, tambahan = {}) {
+function buatMasalah(
+  jenis,
+  status,
+  hasil,
+  rekomendasi,
+  tambahan = {},
+) {
   return {
     jenis,
     status,
@@ -244,12 +289,18 @@ function buatMasalah(jenis, status, hasil, rekomendasi, tambahan = {}) {
 // VALIDASI TANGGAL PELAKSANAAN
 // =============================================
 
-async function validasiTanggal(laporan) {
+function validasiTanggal(laporan) {
   const masalah = [];
 
-  const tanggalAsli = ambilNilai(laporan, "tanggal_pelaksanaan");
+  const tanggalAsli = ambilNilai(
+    laporan,
+    "tanggal_pelaksanaan",
+  );
 
-  const timestampAsli = ambilNilai(laporan, "timestamp_form");
+  const timestampAsli = ambilNilai(
+    laporan,
+    "timestamp_form",
+  );
 
   const tanggalPelaksanaan = parseTanggal(tanggalAsli);
 
@@ -272,7 +323,7 @@ async function validasiTanggal(laporan) {
         "tanggal_pelaksanaan",
         "tidak_valid",
         "Format tanggal pelaksanaan tidak valid atau tidak dapat dikenali.",
-        "Periksa kembali tanggal pelaksanaan. Sistem membaca format MM/DD/YYYY dari sumber data.",
+        "Periksa kembali tanggal pelaksanaan. Sistem membaca format MM/DD/YYYY atau YYYY-MM-DD.",
       ),
     );
 
@@ -287,16 +338,18 @@ async function validasiTanggal(laporan) {
         "tanggal_pengiriman",
         "perlu_diperiksa",
         "Waktu pengiriman laporan tidak tersedia atau tidak dapat dibaca sehingga selisih tanggal tidak dapat diperiksa.",
-        "Pastikan kolom timestamp_form tersedia dan berisi waktu pengiriman laporan yang valid.",
+        "Pastikan timestamp_form tersedia dan berisi waktu pengiriman laporan yang valid.",
       ),
     );
 
     return masalah;
   }
 
-  const selisihHari = hitungSelisihHari(tanggalPelaksanaan, tanggalPengiriman);
+  const selisihHari = hitungSelisihHari(
+    tanggalPelaksanaan,
+    tanggalPengiriman,
+  );
 
-  // Tanggal pelaksanaan setelah tanggal pengiriman
   if (selisihHari < 0) {
     masalah.push(
       buatMasalah(
@@ -304,17 +357,21 @@ async function validasiTanggal(laporan) {
         "tidak_sesuai",
         "Tanggal pelaksanaan PSN tercatat setelah waktu pengiriman laporan.",
         "Periksa kembali tanggal pelaksanaan dan waktu pengiriman laporan.",
-        { selisih_hari: selisihHari },
+        {
+          selisih_hari: selisihHari,
+        },
       ),
     );
   } else if (selisihHari > BATAS_SELISIH_TIDAK_WAJAR) {
     masalah.push(
       buatMasalah(
         "tanggal_pengiriman",
-        "tidak_valid",
+        "perlu_diperiksa",
         `Terdapat selisih ${selisihHari} hari antara tanggal pelaksanaan kegiatan dan waktu pengiriman laporan.`,
-        "Pastikan tanggal pelaksanaan PSN sudah sesuai dengan kegiatan yang sebenarnya. Jika tanggal pelaksanaan sudah benar, periksa kembali waktu pengiriman laporan.",
-        { selisih_hari: selisihHari },
+        "Periksa kembali tanggal pelaksanaan dan waktu pengiriman. Keterlambatan pengiriman tidak otomatis berarti laporan tidak valid.",
+        {
+          selisih_hari: selisihHari,
+        },
       ),
     );
   } else if (selisihHari > BATAS_SELISIH_PERINGATAN) {
@@ -324,7 +381,252 @@ async function validasiTanggal(laporan) {
         "perlu_diperiksa",
         `Tanggal pelaksanaan berbeda ${selisihHari} hari dari waktu pengiriman laporan.`,
         "Periksa kembali kesesuaian tanggal pelaksanaan dengan waktu pengiriman laporan.",
-        { selisih_hari: selisihHari },
+        {
+          selisih_hari: selisihHari,
+        },
+      ),
+    );
+  }
+
+  return masalah;
+}
+
+// =============================================
+// DETEKSI KEMUNGKINAN DUPLIKAT
+// =============================================
+
+async function deteksiDuplikasi(laporan, client) {
+  const masalah = [];
+
+  const idWilayahRW = angka(laporan.id_wilayah_rw);
+
+  const tanggal = parseTanggal(
+    laporan.tanggal_pelaksanaan,
+  );
+
+  if (
+    idWilayahRW === null ||
+    !Number.isInteger(idWilayahRW) ||
+    !tanggal
+  ) {
+    return masalah;
+  }
+
+  const duplikat = await client.query(
+    `SELECT
+       lp.id_laporan,
+       lp.tanggal_pelaksanaan,
+       wr.nomor_rw
+     FROM laporan_pemeriksaan lp
+     JOIN wilayah_rw wr
+       ON wr.id_wilayah_rw = lp.id_wilayah_rw
+     WHERE lp.id_wilayah_rw = $1
+       AND lp.id_laporan <> $2`,
+    [
+      idWilayahRW,
+      laporan.id_laporan,
+    ],
+  );
+
+  const tanggalKey = formatKunciTanggal(tanggal);
+
+  const laporanTerkait = duplikat.rows.filter((item) => {
+    const tanggalLain = parseTanggal(
+      item.tanggal_pelaksanaan,
+    );
+
+    return (
+      tanggalLain &&
+      formatKunciTanggal(tanggalLain) === tanggalKey
+    );
+  });
+
+  if (laporanTerkait.length > 0) {
+    const nomorRW = laporanTerkait[0].nomor_rw;
+
+    masalah.push(
+      buatMasalah(
+        "duplikasi",
+        "perlu_diperiksa",
+        `Ditemukan ${laporanTerkait.length} laporan lain dari RW ${nomorRW} dengan tanggal pelaksanaan yang sama.`,
+        "Periksa laporan-laporan tersebut untuk memastikan apakah merupakan pengiriman ulang atau laporan dari kegiatan yang berbeda.",
+        {
+          laporan_terkait: laporanTerkait.map(
+            (item) => item.id_laporan,
+          ),
+          id_wilayah_rw: idWilayahRW,
+          nomor_rw: nomorRW,
+          tanggal_pelaksanaan: tanggalKey,
+        },
+      ),
+    );
+  }
+
+  return masalah;
+}
+
+// =============================================
+// VALIDASI KESESUAIAN TOTAL
+// =============================================
+
+function validasiTotal(
+  laporan,
+  kategori,
+  kolomTotal,
+  jenisMasalah,
+  namaTotal,
+) {
+  const masalah = [];
+
+  const nilaiKategori = kategori.map((kolom) =>
+    angka(laporan[kolom]),
+  );
+
+  const totalDilaporkan = angka(laporan[kolomTotal]);
+
+  // Tidak menghitung total jika ada nilai yang tidak terbaca.
+  if (
+    !nilaiKategori.every((nilai) => nilai !== null) ||
+    totalDilaporkan === null
+  ) {
+    return masalah;
+  }
+
+  const totalPerhitungan = nilaiKategori.reduce(
+    (total, nilai) => total + nilai,
+    0,
+  );
+
+  if (totalDilaporkan !== totalPerhitungan) {
+    masalah.push(
+      buatMasalah(
+        jenisMasalah,
+        "tidak_sesuai",
+        `${namaTotal} yang dilaporkan adalah ${totalDilaporkan}, sedangkan hasil penjumlahan seluruh kategori adalah ${totalPerhitungan}.`,
+        `Periksa kembali nilai ${namaTotal.toLowerCase()} dan sesuaikan dengan rincian setiap kategori.`,
+        {
+          total_dilaporkan: totalDilaporkan,
+          total_perhitungan: totalPerhitungan,
+          selisih: Math.abs(
+            totalDilaporkan - totalPerhitungan,
+          ),
+        },
+      ),
+    );
+  }
+
+  return masalah;
+}
+
+// =============================================
+// VALIDASI NILAI NUMERIK
+// =============================================
+
+function validasiNumerik(laporan) {
+  const masalah = [];
+
+  for (const kolom of kolomNumerik) {
+    const nilai = laporan[kolom];
+
+    // Kolom opsional boleh kosong.
+    if (kosong(nilai)) {
+      continue;
+    }
+
+    const hasil = angka(nilai);
+
+    if (hasil === null) {
+      masalah.push(
+        buatMasalah(
+          "nilai_numerik",
+          "tidak_valid",
+          `Kolom ${kolom} memiliki nilai yang bukan angka.`,
+          "Periksa kembali nilai pada kolom tersebut dan masukkan angka yang benar.",
+          {
+            kolom,
+            nilai,
+          },
+        ),
+      );
+
+      continue;
+    }
+
+    if (hasil < 0) {
+      masalah.push(
+        buatMasalah(
+          "nilai_numerik",
+          "tidak_valid",
+          `Ditemukan nilai negatif (${hasil}) pada kolom ${kolom}.`,
+          "Periksa kembali nilai yang dimasukkan dan sesuaikan dengan jumlah sebenarnya.",
+          {
+            kolom,
+            nilai: hasil,
+          },
+        ),
+      );
+
+      continue;
+    }
+
+    if (!Number.isInteger(hasil)) {
+      masalah.push(
+        buatMasalah(
+          "nilai_numerik",
+          "tidak_valid",
+          `Ditemukan nilai desimal (${hasil}) pada kolom ${kolom}, padahal data jumlah harus berupa bilangan bulat.`,
+          "Periksa kembali nilai tersebut dan masukkan jumlah dalam bilangan bulat.",
+          {
+            kolom,
+            nilai: hasil,
+          },
+        ),
+      );
+    }
+  }
+
+  // ABJ boleh memiliki angka desimal.
+  const abj = angka(laporan.abj_persen);
+
+  if (abj !== null && (abj < 0 || abj > 100)) {
+    masalah.push(
+      buatMasalah(
+        "nilai_abj",
+        "tidak_valid",
+        `Nilai ABJ sebesar ${abj}% berada di luar rentang 0 sampai 100%.`,
+        "Periksa kembali perhitungan Angka Bebas Jentik.",
+        {
+          kolom: "abj_persen",
+          nilai: abj,
+        },
+      ),
+    );
+  }
+
+  return masalah;
+}
+
+// =============================================
+// VALIDASI KELENGKAPAN DATA
+// =============================================
+
+function validasiKelengkapan(laporan) {
+  const masalah = [];
+
+  const kolomKosong = kolomWajib.filter((kolom) => {
+    return kosong(ambilNilai(laporan, kolom));
+  });
+
+  if (kolomKosong.length > 0) {
+    masalah.push(
+      buatMasalah(
+        "kelengkapan_data",
+        "tidak_lengkap",
+        `Ditemukan ${kolomKosong.length} kolom penting yang belum diisi: ${kolomKosong.join(", ")}.`,
+        "Periksa kembali laporan dan lengkapi kolom yang masih kosong sesuai dengan data kegiatan PSN yang sebenarnya.",
+        {
+          kolom_kosong: kolomKosong,
+        },
       ),
     );
   }
@@ -339,176 +641,52 @@ async function validasiTanggal(laporan) {
 async function analisisLaporan(laporan, client = pool) {
   const masalah = [];
 
-  // 1. VALIDASI TANGGAL DAN SELISIH PENGIRIMAN
-  const masalahTanggal = await validasiTanggal(laporan);
-
-  masalah.push(...masalahTanggal);
-
-  const tanggal = parseTanggal(ambilNilai(laporan, "tanggal_pelaksanaan"));
-
-  // 2. DETEKSI KEMUNGKINAN DUPLIKAT
-  const wilayahRW = ambilNilai(laporan, "wilayah_rw");
-
-  if (tanggal && wilayahRW) {
-    const tanggalKey = formatKunciTanggal(tanggal);
-
-    // Cari laporan lain berdasarkan wilayah RW.
-    // Tanggal dinormalisasi agar perbedaan format tidak
-    // menyebabkan duplikat terlewat.
-    const duplikat = await client.query(
-      `SELECT id_laporan, tanggal_pelaksanaan
-       FROM laporan_pemeriksaan
-       WHERE LOWER(TRIM(wilayah_rw)) = LOWER(TRIM($1))
-         AND id_laporan <> $2
-       LIMIT 100`,
-      [String(wilayahRW), laporan.id_laporan],
-    );
-
-    const laporanDuplikat = duplikat.rows.filter((item) => {
-      const tanggalLain = parseTanggal(item.tanggal_pelaksanaan);
-
-      return tanggalLain && formatKunciTanggal(tanggalLain) === tanggalKey;
-    });
-
-    if (laporanDuplikat.length > 0) {
-      masalah.push(
-        buatMasalah(
-          "duplikasi",
-          "perlu_diperiksa",
-          `Ditemukan ${laporanDuplikat.length} laporan lain dengan wilayah ${wilayahRW} dan tanggal pelaksanaan yang sama.`,
-          "Periksa laporan-laporan tersebut untuk memastikan apakah merupakan pengiriman ulang atau laporan dari kegiatan yang berbeda.",
-          {
-            laporan_terkait: laporanDuplikat.map((item) => item.id_laporan),
-          },
-        ),
-      );
-    }
-  }
-
-  // 3. VALIDASI TOTAL KUNJUNGAN
-  const nilaiKunjungan = kategoriKunjungan.map((kolom) =>
-    angka(laporan[kolom]),
+  // 1. Validasi tanggal pelaksanaan dan pengiriman.
+  masalah.push(
+    ...validasiTanggal(laporan),
   );
 
-  const totalDilaporkan = angka(laporan.jumlah_dikunjungi_seluruhnya);
+  // 2. Deteksi kemungkinan laporan duplikat.
+  const masalahDuplikasi = await deteksiDuplikasi(
+    laporan,
+    client,
+  );
 
-  if (
-    nilaiKunjungan.every((nilai) => nilai !== null) &&
-    totalDilaporkan !== null
-  ) {
-    const totalKunjungan = nilaiKunjungan.reduce(
-      (total, nilai) => total + nilai,
-      0,
-    );
+  masalah.push(...masalahDuplikasi);
 
-    if (totalDilaporkan !== totalKunjungan) {
-      masalah.push(
-        buatMasalah(
-          "total_kunjungan",
-          "tidak_sesuai",
-          `Total kunjungan yang dilaporkan adalah ${totalDilaporkan}, sedangkan hasil penjumlahan seluruh kategori adalah ${totalKunjungan}.`,
-          "Periksa kembali nilai total kunjungan dan sesuaikan dengan rincian setiap kategori.",
-          {
-            total_dilaporkan: totalDilaporkan,
-            total_perhitungan: totalKunjungan,
-            selisih: Math.abs(totalDilaporkan - totalKunjungan),
-          },
-        ),
-      );
-    }
-  }
+  // 3. Validasi total kunjungan.
+  masalah.push(
+    ...validasiTotal(
+      laporan,
+      kategoriKunjungan,
+      "jumlah_dikunjungi_seluruhnya",
+      "total_kunjungan",
+      "Total kunjungan",
+    ),
+  );
 
-  // 4. VALIDASI TOTAL JENTIK
-  const nilaiJentik = kategoriJentik.map((kolom) => angka(laporan[kolom]));
+  // 4. Validasi total jentik.
+  masalah.push(
+    ...validasiTotal(
+      laporan,
+      kategoriJentik,
+      "jumlah_jentik_seluruhnya",
+      "total_jentik",
+      "Total jentik",
+    ),
+  );
 
-  const totalJentikDilaporkan = angka(laporan.jumlah_jentik_seluruhnya);
+  // 5. Validasi nilai numerik.
+  masalah.push(
+    ...validasiNumerik(laporan),
+  );
 
-  if (
-    nilaiJentik.every((nilai) => nilai !== null) &&
-    totalJentikDilaporkan !== null
-  ) {
-    const totalJentik = nilaiJentik.reduce((total, nilai) => total + nilai, 0);
+  // 6. Validasi kelengkapan data.
+  masalah.push(
+    ...validasiKelengkapan(laporan),
+  );
 
-    if (totalJentikDilaporkan !== totalJentik) {
-      masalah.push(
-        buatMasalah(
-          "total_jentik",
-          "tidak_sesuai",
-          `Total jentik yang dilaporkan adalah ${totalJentikDilaporkan}, sedangkan hasil penjumlahan seluruh kategori adalah ${totalJentik}.`,
-          "Periksa kembali jumlah jentik pada setiap kategori dan sesuaikan total keseluruhan dengan hasil penjumlahan yang benar.",
-          {
-            total_dilaporkan: totalJentikDilaporkan,
-            total_perhitungan: totalJentik,
-            selisih: Math.abs(totalJentikDilaporkan - totalJentik),
-          },
-        ),
-      );
-    }
-  }
-
-  // 5. VALIDASI NILAI NUMERIK
-  for (const kolom of kolomNumerik) {
-    const nilai = laporan[kolom];
-
-    if (kosong(nilai)) {
-      continue;
-    }
-
-    const hasil = angka(nilai);
-
-    if (hasil === null) {
-      masalah.push(
-        buatMasalah(
-          "nilai_numerik",
-          "tidak_valid",
-          `Kolom ${kolom} memiliki nilai yang bukan angka.`,
-          "Periksa kembali nilai pada kolom tersebut dan masukkan angka yang benar.",
-          { kolom },
-        ),
-      );
-    } else if (hasil < 0) {
-      masalah.push(
-        buatMasalah(
-          "nilai_numerik",
-          "tidak_valid",
-          `Ditemukan nilai negatif (${hasil}) pada kolom ${kolom}.`,
-          "Periksa kembali nilai yang dimasukkan dan sesuaikan dengan jumlah sebenarnya.",
-          { kolom, nilai },
-        ),
-      );
-    } else if (!Number.isInteger(hasil)) {
-      masalah.push(
-        buatMasalah(
-          "nilai_numerik",
-          "tidak_valid",
-          `Ditemukan nilai desimal (${hasil}) pada kolom ${kolom}, padahal data jumlah harus berupa bilangan bulat.`,
-          "Periksa kembali nilai tersebut dan masukkan jumlah dalam bilangan bulat.",
-          { kolom, nilai },
-        ),
-      );
-    }
-  }
-
-  // 6. VALIDASI KELENGKAPAN DATA
-  const kolomKosong = kolomWajib.filter((kolom) => {
-    const nilai = ambilNilai(laporan, kolom);
-
-    return kosong(nilai);
-  });
-
-  if (kolomKosong.length > 0) {
-    masalah.push(
-      buatMasalah(
-        "kelengkapan_data",
-        "tidak_lengkap",
-        `Ditemukan ${kolomKosong.length} kolom penting yang belum diisi: ${kolomKosong.join(", ")}.`,
-        "Periksa kembali laporan dan lengkapi kolom yang masih kosong sesuai dengan data kegiatan PSN yang sebenarnya.",
-        { kolom_kosong: kolomKosong },
-      ),
-    );
-  }
-
-  // 7. MENENTUKAN HASIL AKHIR
+  // 7. Menentukan hasil analisis.
   const adaKesalahan = masalah.some(
     (item) =>
       item.status === "tidak_valid" ||
@@ -534,7 +712,7 @@ async function analisisLaporan(laporan, client = pool) {
     detail_masalah: masalah,
     pesan:
       masalah.length === 0
-        ? "Tidak ditemukan masalah pada laporan ini. Seluruh pemeriksaan validasi otomatis telah terpenuhi dan data laporan dinyatakan sesuai dengan aturan pemeriksaan sistem."
+        ? "Tidak ditemukan masalah pada laporan ini. Seluruh pemeriksaan validasi otomatis telah terpenuhi."
         : null,
   };
 }
@@ -543,7 +721,11 @@ async function analisisLaporan(laporan, client = pool) {
 // MENYIMPAN HASIL VALIDASI
 // =============================================
 
-async function simpanHasilValidasi(idLaporan, hasil) {
+async function simpanHasilValidasi(
+  idLaporan,
+  hasil,
+  client = pool,
+) {
   const query = `
     INSERT INTO validasi_laporan (
       id_laporan,
@@ -555,7 +737,7 @@ async function simpanHasilValidasi(idLaporan, hasil) {
     RETURNING *
   `;
 
-  const result = await pool.query(query, [
+  const result = await client.query(query, [
     idLaporan,
     hasil.hasil_validasi,
     JSON.stringify(hasil.detail_masalah),

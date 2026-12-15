@@ -13,7 +13,6 @@
   width: 100%;
   min-width: 0;
   min-height: 100vh;
-  padding: 24px;
   box-sizing: border-box;
   font-family: inherit;
   color: var(--data-pemeriksaan-text);
@@ -734,46 +733,148 @@
   background: #c7d8cc;
 }
 
-/* =====================================================
+/* =========================================
    KODE LAPORAN
-===================================================== */
+========================================= */
 
 .kode-laporan-card {
   display: flex;
   align-items: center;
-  gap: 13px;
-  padding: 15px 17px;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  min-height: 112px;
+  padding: 20px 22px;
+  background: linear-gradient(110deg, #effaf4 0%, #f7fcf9 100%);
+  border: 1px solid #d5e8dc;
+  border-radius: 13px;
+  box-sizing: border-box;
   margin-bottom: 18px;
-  border: 1px solid #cfe9d8;
-  border-radius: 10px;
-  background: linear-gradient(110deg, #effaf3, #f7fcf8);
+}
+
+/* Informasi kode laporan di sebelah kiri */
+
+.kode-laporan-main {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: 1;
+  min-width: 0;
 }
 
 .kode-laporan-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 45px;
-  height: 45px;
   flex-shrink: 0;
-  border-radius: 10px;
-  color: var(--data-pemeriksaan-primary);
-  background: #d8f2e0;
+  width: 56px;
+  height: 56px;
+  color: #168b4b;
+  background: #dcf5e5;
+  border-radius: 12px;
 }
 
-.kode-laporan-card span {
-  display: block;
-  margin-bottom: 5px;
-  color: #718278;
-  font-size: 11px;
+.kode-laporan-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
 }
 
-.kode-laporan-card strong {
-  display: block;
-  color: #176c3e;
-  font-size: 17px;
+.kode-laporan-info span {
+  color: #718078;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.kode-laporan-info strong {
+  color: #176b40;
+  font-size: 21px;
   font-weight: 750;
-  letter-spacing: 0.5px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.kode-laporan-info small {
+  color: #37443d;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Tombol di sebelah kanan */
+
+.btn-perbaikan-data {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  flex-shrink: 0;
+  min-height: 46px;
+  padding: 0 21px;
+  color: #ffffff;
+  background: #168b4b;
+  border: 1px solid #168b4b;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.btn-perbaikan-data:hover {
+  background: #116d3b;
+  border-color: #116d3b;
+  box-shadow: 0 4px 10px rgba(22, 139, 75, 0.18);
+  transform: translateY(-1px);
+}
+
+.btn-perbaikan-data:active {
+  transform: translateY(0);
+}
+
+.btn-perbaikan-data:focus-visible {
+  outline: 3px solid rgba(22, 139, 75, 0.25);
+  outline-offset: 3px;
+}
+
+/* =========================================
+   RESPONSIVE KODE LAPORAN
+========================================= */
+
+@media (max-width: 600px) {
+  .kode-laporan-card {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 16px;
+    padding: 17px;
+  }
+
+  .kode-laporan-main {
+    width: 100%;
+    gap: 12px;
+  }
+
+  .kode-laporan-icon {
+    width: 48px;
+    height: 48px;
+  }
+
+  .kode-laporan-info strong {
+    font-size: 17px;
+  }
+
+  .kode-laporan-info small {
+    font-size: 12px;
+  }
+
+  .btn-perbaikan-data {
+    width: 100%;
+  }
 }
 
 /* =====================================================
@@ -1212,6 +1313,20 @@
   line-height: 1.5;
 }
 
+.info-validasi-superadmin {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 10px;
+  color: #1e40af;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
 /* =====================================================
    STATUS VALIDASI
 ===================================================== */
@@ -1286,6 +1401,20 @@
   color: #89968d;
   font-size: 10px;
   line-height: 1.5;
+}
+
+.catatan-validasi-readonly {
+  width: 100%;
+  min-height: 100px;
+  padding: 14px 16px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  color: #334155;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 /* =====================================================
@@ -1390,6 +1519,70 @@
 .gambar-preview-close:hover {
   background: rgba(255, 255, 255, 0.25);
   transform: rotate(90deg);
+}
+
+/* =========================================
+   TOMBOL PERBAIKAN DATA
+========================================= */
+
+.perbaikan-data-section {
+  margin: 22px 0;
+  padding: 18px 20px;
+  background: #f0fdf4;
+  border: 1px solid #d5eddd;
+  border-radius: 11px;
+}
+
+.perbaikan-data-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.perbaikan-data-info h3 {
+  margin: 0 0 6px;
+  color: #172b22;
+  font-size: 15px;
+}
+
+.perbaikan-data-info p {
+  margin: 0;
+  color: #718477;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.btn-perbaikan-data {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 11px 17px;
+  color: #ffffff;
+  background: #168b4b;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.btn-perbaikan-data:hover {
+  background: #116d3b;
+}
+
+@media (max-width: 600px) {
+  .perbaikan-data-info {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .btn-perbaikan-data {
+    width: 100%;
+  }
 }
 
 /* =====================================================

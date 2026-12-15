@@ -13,26 +13,24 @@ router.use(authenticate);
 router.get(
   "/:id",
   authorize("admin", "superadmin"),
-  controller.getHasilValidasi
+  controller.getHasilValidasi,
 );
 
+// Melihat riwayat validasi
 router.get(
   "/:id/riwayat-validasi",
   authorize("admin", "superadmin"),
-  controller.getRiwayatValidasi
+  controller.getRiwayatValidasi,
 );
 
+// Melihat riwayat perbaikan data
 router.get(
-  "/:id/riwayat-koreksi",
+  "/:id/riwayat-perbaikan",
   authorize("admin", "superadmin"),
-  controller.getRiwayatKoreksi
+  controller.getRiwayatPerbaikan,
 );
 
 // Hanya Admin yang dapat menjalankan ulang analisis
-router.post(
-  "/:id/analisis",
-  authorize("admin"),
-  controller.analisisOtomatis
-);
+router.post("/:id/analisis", authorize("admin"), controller.analisisOtomatis);
 
 module.exports = router;
