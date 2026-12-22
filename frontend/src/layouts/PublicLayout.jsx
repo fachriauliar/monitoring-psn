@@ -17,9 +17,7 @@ const publicMenus = [
   { label: "Beranda", path: "/" },
   { label: "Profil Kelurahan", path: "/profil-kelurahan" },
   { label: "Peta Sebaran", path: "/peta-sebaran" },
-  { label: "Hasil Pemantauan", path: "/hasil-pemantauan" },
-  { label: "Edukasi", path: "/edukasi" },
-  { label: "Berita", path: "/berita" },
+  { label: "Pusat Informasi", path: "/informasi" },
 ];
 
 export default function PublicLayout() {

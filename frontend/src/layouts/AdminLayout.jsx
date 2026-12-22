@@ -49,6 +49,11 @@ export const adminMenus = [
     icon: ClipboardList,
   },
   {
+    label: "Peta Sebaran",
+    path: "/admin/peta-sebaran",
+    icon: Camera,
+  },
+  {
     label: "Dokumentasi Kegiatan",
     path: "/admin/dokumentasi",
     icon: Camera,

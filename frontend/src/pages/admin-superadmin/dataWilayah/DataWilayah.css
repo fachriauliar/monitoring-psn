@@ -41,7 +41,6 @@
   border-radius: 13px;
   color: #ffffff;
   background: linear-gradient(110deg, #145b43, #159447);
-  box-shadow: 0 5px 16px rgba(17, 109, 59, 0.12);
 }
 
 .data-wilayah-page-heading h1 {
@@ -55,7 +54,7 @@
 
 .data-wilayah-page-heading p {
   margin: 8px 0 0;
-  color: rgba(255, 255, 255, 0.88);
+  color: rgba(255, 255, 255, 0.9);
   font-size: 13px;
   line-height: 1.6;
 }

@@ -165,7 +165,6 @@ button {
   background: #1c6842;
 }
 
-
 /* =====================================================
    PUBLIC MOBILE NAVIGATION
 ===================================================== */
@@ -374,6 +373,7 @@ button {
 ===================================================== */
 
 .dashboard-layout {
+  --dashboard-header-height: 75px;
   position: relative;
 
   width: 100%;
@@ -392,6 +392,7 @@ button {
 .dashboard-sidebar {
   position: sticky;
   top: 0;
+  align-self: flex-start;
 
   width: 255px;
   height: 100vh;
@@ -402,7 +403,7 @@ button {
   display: flex;
   flex-direction: column;
 
-  padding: 22px 15px;
+  padding: 0 15px 22px;
 
   color: #ffffff;
   background: #173d2e;
@@ -415,12 +416,13 @@ button {
     transform 0.25s ease;
 }
 
-
 .dashboard-sidebar-brand {
   display: flex;
   align-items: center;
   gap: 11px;
-  padding: 0 10px 25px;
+  height: var(--dashboard-header-height);
+  flex-shrink: 0;
+  padding: 0 10px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.13);
 }
 
@@ -447,7 +449,8 @@ button {
 }
 
 .sidebar-section-label {
-  padding: 25px 12px 12px;
+  margin: 0;
+  padding: 18px 12px 10px;
 
   color: #91ae9d;
   font-size: 9px;
@@ -508,6 +511,7 @@ button {
 }
 
 .sidebar-bottom {
+  flex-shrink: 0;
   margin-top: auto;
   padding-top: 15px;
 
@@ -566,7 +570,9 @@ button.dashboard-menu-link:hover {
   z-index: 50;
 
   width: 100%;
-  min-height: 75px;
+  height: var(--dashboard-header-height);
+  min-height: var(--dashboard-header-height);
+  flex-shrink: 0;
 
   display: flex;
   align-items: center;
@@ -695,12 +701,411 @@ button.dashboard-menu-link:hover {
   display: none;
 }
 
+/* =====================================================
+   RESPONSIVE LAYOUT
+   PUBLIC LAYOUT & DASHBOARD LAYOUT
+===================================================== */
+
+/* =====================================================
+   DESKTOP BESAR
+   1920px KE ATAS
+===================================================== */
+
+@media (min-width: 1920px) {
+  .dashboard-layout {
+    --dashboard-header-height: 85px;
+  }
+
+  /* PUBLIC HEADER */
+
+  .public-header-inner {
+    width: 100%;
+    max-width: 1850px;
+    min-height: 90px;
+    margin: 0 auto;
+    padding: 0 55px;
+    gap: 35px;
+  }
+
+  .public-brand {
+    gap: 15px;
+  }
+
+  .public-brand img {
+    width: 58px;
+    height: 58px;
+  }
+
+  .public-brand strong {
+    font-size: 17px;
+  }
+
+  .public-brand span {
+    font-size: 13px;
+  }
+
+  .public-nav {
+    gap: 35px;
+  }
+
+  .public-nav a {
+    font-size: 15px;
+  }
+
+  .public-login-button {
+    min-height: 45px;
+    padding: 0 25px;
+    font-size: 14px;
+  }
+
+  /* PUBLIC MOBILE NAV */
+
+  .public-menu-button {
+    width: 44px;
+    height: 44px;
+  }
+
+  /* FOOTER */
+
+  .footer {
+    padding: 55px 60px 0;
+  }
+
+  .footer-inner {
+    width: 100%;
+    max-width: 1750px;
+    margin: 0 auto;
+    gap: 45px;
+  }
+
+  .footer-inner h3 {
+    font-size: 18px;
+  }
+
+  .footer-inner p,
+  .footer-inner a {
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  .copyright {
+    padding: 22px;
+    font-size: 13px;
+  }
+
+  /* =========================================
+     DASHBOARD SIDEBAR
+  ========================================= */
+
+  .dashboard-sidebar {
+    width: 290px;
+    padding: 0 20px 30px;
+  }
+
+  .dashboard-sidebar-brand {
+    padding: 0 12px;
+    gap: 14px;
+  }
+
+  .dashboard-sidebar-brand img {
+    width: 48px;
+    height: 48px;
+  }
+
+  .dashboard-sidebar-brand strong {
+    font-size: 17px;
+  }
+
+  .dashboard-sidebar-brand span {
+    font-size: 12px;
+  }
+
+  .sidebar-section-label {
+    font-size: 12px;
+    margin: 0;
+    padding: 20px 12px 12px;
+  }
+
+  .dashboard-menu-link {
+    min-height: 48px;
+    padding: 0 15px;
+    gap: 14px;
+    font-size: 14px;
+  }
+
+  .dashboard-menu-link svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .sidebar-close-button {
+    width: 36px;
+    height: 36px;
+  }
+
+  /* =========================================
+     DASHBOARD TOPBAR
+  ========================================= */
+
+  .dashboard-topbar {
+    padding: 15px 40px;
+    gap: 20px;
+  }
+
+  .topbar-left {
+    gap: 15px;
+  }
+
+  .topbar-left strong {
+    font-size: 19px;
+  }
+
+  .topbar-left span {
+    font-size: 13px;
+  }
+
+  .topbar-right {
+    gap: 18px;
+  }
+
+  .topbar-icon-button {
+    width: 45px;
+    height: 45px;
+  }
+
+  .topbar-user {
+    gap: 12px;
+    padding-left: 18px;
+  }
+
+  .topbar-user strong {
+    font-size: 14px;
+  }
+
+  .topbar-user span {
+    font-size: 12px;
+  }
+
+  .user-avatar {
+    width: 45px;
+    height: 45px;
+    font-size: 15px;
+  }
+
+  /* =========================================
+     DASHBOARD CONTENT
+  ========================================= */
+
+  .dashboard-content {
+    padding: 35px 45px;
+  }
+}
+
+/* =====================================================
+   MONITOR FULL HD / LAPTOP BESAR
+   1441px - 1919px
+===================================================== */
+
+@media (min-width: 1441px) and (max-width: 1919px) {
+  .dashboard-layout {
+    --dashboard-header-height: 76px;
+  }
+
+  /* PUBLIC HEADER */
+
+  .public-header-inner {
+    width: 100%;
+    max-width: 1650px;
+    min-height: 78px;
+    margin: 0 auto;
+    padding: 0 40px;
+    gap: 25px;
+  }
+
+  .public-brand {
+    gap: 12px;
+  }
+
+  .public-brand img {
+    width: 50px;
+    height: 50px;
+  }
+
+  .public-brand strong {
+    font-size: 15px;
+  }
+
+  .public-brand span {
+    font-size: 11px;
+  }
+
+  .public-nav {
+    gap: 25px;
+  }
+
+  .public-nav a {
+    font-size: 13px;
+  }
+
+  .public-login-button {
+    min-height: 40px;
+    padding: 0 21px;
+    font-size: 13px;
+  }
+
+  /* FOOTER */
+
+  .footer {
+    padding: 45px 45px 0;
+  }
+
+  .footer-inner {
+    max-width: 1550px;
+    margin: 0 auto;
+    gap: 35px;
+  }
+
+  .footer-inner h3 {
+    font-size: 16px;
+  }
+
+  .footer-inner p,
+  .footer-inner a {
+    font-size: 13px;
+  }
+
+  .copyright {
+    font-size: 12px;
+  }
+
+  /* SIDEBAR */
+
+  .dashboard-sidebar {
+    width: 270px;
+    padding: 0 17px 25px;
+  }
+
+  .dashboard-sidebar-brand {
+    padding: 0 10px;
+    gap: 12px;
+  }
+
+  .dashboard-sidebar-brand img {
+    width: 44px;
+    height: 44px;
+  }
+
+  .dashboard-sidebar-brand strong {
+    font-size: 15px;
+  }
+
+  .dashboard-sidebar-brand span {
+    font-size: 11px;
+  }
+
+  .sidebar-section-label {
+    font-size: 11px;
+    margin: 0;
+    padding: 18px 12px 10px;
+  }
+
+  .dashboard-menu-link {
+    min-height: 44px;
+    padding: 0 13px;
+    gap: 12px;
+    font-size: 13px;
+  }
+
+  .dashboard-menu-link svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  /* TOPBAR */
+
+  .dashboard-topbar {
+    padding: 12px 30px;
+    gap: 15px;
+  }
+
+  .topbar-left {
+    gap: 12px;
+  }
+
+  .topbar-left strong {
+    font-size: 17px;
+  }
+
+  .topbar-left span {
+    font-size: 12px;
+  }
+
+  .topbar-right {
+    gap: 14px;
+  }
+
+  .topbar-icon-button {
+    width: 40px;
+    height: 40px;
+  }
+
+  .topbar-user {
+    gap: 10px;
+    padding-left: 14px;
+  }
+
+  .topbar-user strong {
+    font-size: 13px;
+  }
+
+  .topbar-user span {
+    font-size: 11px;
+  }
+
+  .user-avatar {
+    width: 40px;
+    height: 40px;
+    font-size: 13px;
+  }
+
+  /* CONTENT */
+
+  .dashboard-content {
+    padding: 30px 35px;
+  }
+}
+
+/* =====================================================
+   LAPTOP NORMAL
+   1051px - 1440px
+   Mempertahankan tampilan Victus 15
+===================================================== */
+
+@media (min-width: 1051px) and (max-width: 1440px) {
+  .public-header-inner {
+    padding-left: 25px;
+    padding-right: 25px;
+  }
+
+  .dashboard-sidebar {
+    width: 250px;
+  }
+
+  .dashboard-content {
+    padding: 24px;
+  }
+}
 
 /* =====================================================
    RESPONSIVE: TABLET
+   MAKSIMAL 760px
 ===================================================== */
 
 @media (max-width: 760px) {
+  .dashboard-layout {
+    --dashboard-header-height: 68px;
+  }
+
   /* PUBLIC HEADER */
 
   .public-header-inner {
@@ -714,7 +1119,6 @@ button.dashboard-menu-link:hover {
     flex: 1;
   }
 
-  /* Navbar desktop disembunyikan agar tidak ada dua navbar */
   .public-nav,
   .public-login-button {
     display: none;
@@ -755,6 +1159,7 @@ button.dashboard-menu-link:hover {
     visibility: hidden;
     pointer-events: none;
     transform: translateY(-8px);
+
     transition:
       opacity 0.2s ease,
       visibility 0.2s ease,
@@ -780,7 +1185,9 @@ button.dashboard-menu-link:hover {
     font-size: 12px;
     text-decoration: none;
 
-    transition: color 0.2s ease, background 0.2s ease;
+    transition:
+      color 0.2s ease,
+      background 0.2s ease;
   }
 
   .public-mobile-nav a:hover,
@@ -827,7 +1234,7 @@ button.dashboard-menu-link:hover {
     height: 100vh;
     height: 100dvh;
 
-    padding: 22px 15px;
+    padding: 0 15px 22px;
 
     transform: translateX(-100%);
     visibility: hidden;
@@ -852,7 +1259,7 @@ button.dashboard-menu-link:hover {
 
   .dashboard-sidebar-brand {
     justify-content: flex-start;
-    padding: 0 10px 25px;
+    padding: 0 10px;
   }
 
   .dashboard-sidebar-brand > div:last-child {
@@ -860,7 +1267,7 @@ button.dashboard-menu-link:hover {
     flex-direction: column;
   }
 
-  /* MENU SIDEBAR */
+  /* SIDEBAR MENU */
 
   .sidebar-section-label {
     display: block;
@@ -899,7 +1306,7 @@ button.dashboard-menu-link:hover {
     cursor: pointer;
   }
 
-  /* OVERLAY */
+  /* SIDEBAR OVERLAY */
 
   .sidebar-overlay {
     display: block;
@@ -909,10 +1316,9 @@ button.dashboard-menu-link:hover {
     background: rgba(0, 0, 0, 0.4);
   }
 
-  /* TOPBAR */
+  /* DASHBOARD TOPBAR */
 
   .dashboard-topbar {
-    min-height: 68px;
     padding: 10px 16px;
     gap: 10px;
   }
@@ -921,6 +1327,8 @@ button.dashboard-menu-link:hover {
     display: flex;
   }
 
+  /* DASHBOARD CONTENT */
+
   .dashboard-content {
     padding: 20px 16px;
   }
@@ -928,9 +1336,14 @@ button.dashboard-menu-link:hover {
 
 /* =====================================================
    RESPONSIVE: MOBILE
+   MAKSIMAL 520px
 ===================================================== */
 
 @media (max-width: 520px) {
+  .dashboard-layout {
+    --dashboard-header-height: 65px;
+  }
+
   /* PUBLIC HEADER */
 
   .public-header-inner {
@@ -985,7 +1398,6 @@ button.dashboard-menu-link:hover {
   /* DASHBOARD TOPBAR */
 
   .dashboard-topbar {
-    min-height: 65px;
     padding: 10px 12px;
     gap: 8px;
   }
@@ -1037,6 +1449,7 @@ button.dashboard-menu-link:hover {
 
 /* =====================================================
    MOBILE SANGAT KECIL
+   MAKSIMAL 360px
 ===================================================== */
 
 @media (max-width: 360px) {
@@ -1103,4 +1516,3 @@ button.dashboard-menu-link:hover {
     padding: 14px 10px;
   }
 }
-

@@ -311,223 +311,233 @@ function Profile() {
     return roles[value] || "PENGGUNA";
   }
 
-  if (loading) {
-    return (
-      <main className="profile-page">
-        <div className="profile-panel profile-loading">
+  return (
+    <main className="profile-page">
+      <div className="profile-page-heading">
+        <div>
+          <h1>Profil Saya</h1>
+          <p>Kelola informasi akun dan informasi kontak Anda.</p>
+        </div>
+      </div>
+
+      {error && (
+        <div className="profile-notice error" role="alert">
+          {error}
+        </div>
+      )}
+
+      {loading ? (
+        <div className="profile-panel profile-loading" role="status">
           <RefreshCw size={20} className="profile-loading-icon" />
           <span>Memuat informasi profil...</span>
         </div>
-      </main>
-    );
-  }
+      ) : (
+        <form className="profile-content-grid" onSubmit={handleSubmit}>
+          {/* KARTU PROFIL */}
+          <section className="profile-panel profile-panel-card">
+            <div className="profile-avatar-wrapper">
+              <div className="profile-avatar">
+                {fotoProfil ? (
+                  <img
+                    key={fotoProfil}
+                    src={fotoProfil}
+                    alt="Foto profil"
+                    className="profile-avatar-image"
+                    onError={handleFotoError}
+                  />
+                ) : (
+                  <UserRound size={68} />
+                )}
+              </div>
 
-  return (
-    <main className="profile-page">
-      <div className="profile-page-title">
-        <h1>Profil Saya</h1>
-        <p>Kelola informasi akun dan informasi kontak Anda.</p>
-      </div>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="profile-photo-input"
+                onChange={handleFotoChange}
+                disabled={saving}
+              />
 
-      {error && <div className="profile-error">{error}</div>}
+              <button
+                type="button"
+                className="profile-photo-btn"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={saving}
+              >
+                <Camera size={16} />
+                Ubah Foto
+              </button>
 
-      <form className="profile-layout" onSubmit={handleSubmit}>
-        {/* KARTU PROFIL */}
-        <section className="profile-panel profile-card">
-          <div className="profile-avatar-wrapper">
-            <div className="profile-avatar">
-              {fotoProfil ? (
-                <img
-                  key={fotoProfil}
-                  src={fotoProfil}
-                  alt="Foto profil"
-                  className="profile-avatar-image"
-                  onError={handleFotoError}
-                />
-              ) : (
-                <UserRound size={68} />
+              {fotoProfil && (
+                <button
+                  type="button"
+                  className="profile-photo-remove"
+                  onClick={handleHapusFoto}
+                  disabled={saving}
+                  title="Hapus foto"
+                  aria-label="Hapus foto profil"
+                >
+                  <X size={15} />
+                </button>
               )}
             </div>
 
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              className="profile-photo-input"
-              onChange={handleFotoChange}
-              disabled={saving}
-            />
+            <h2 className="profile-name">{form.nama_lengkap || "Pengguna"}</h2>
 
-            <button
-              type="button"
-              className="profile-photo-btn"
-              onClick={() => fileInputRef.current?.click()}
-              disabled={saving}
-            >
-              <Camera size={16} />
-              Ubah Foto
-            </button>
+            <span className="profile-role">{getRoleLabel(role)}</span>
 
-            {fotoProfil && (
+            <p className="profile-note">Email</p>
+
+            <strong className="profile-readonly">{form.email || "-"}</strong>
+
+            <p className="profile-note">Nomor Telepon</p>
+
+            <strong className="profile-readonly">{form.no_hp || "-"}</strong>
+
+            <p className="profile-note">Status Akun</p>
+
+            <strong className="profile-readonly">{statusAkun || "-"}</strong>
+          </section>
+
+          {/* FORM INFORMASI PRIBADI */}
+          <section className="profile-panel profile-panel-form">
+            <div className="profile-panel-heading">
+              <div>
+                <h2>Informasi Pribadi</h2>
+
+                <p className="profile-description">
+                  Informasi ini digunakan sebagai identitas akun pada sistem
+                  Monitoring PSN dan Jumantik.
+                </p>
+              </div>
+            </div>
+
+            <div className="profile-form-grid">
+              <label>
+                Nama Lengkap
+                <input
+                  type="text"
+                  name="nama_lengkap"
+                  value={form.nama_lengkap}
+                  onChange={handleChange}
+                  placeholder="Masukkan nama lengkap"
+                  maxLength={150}
+                  required
+                  disabled={saving}
+                />
+              </label>
+
+              <label>
+                NIP
+                <input
+                  type="text"
+                  name="nip"
+                  value={form.nip}
+                  onChange={handleChange}
+                  placeholder="Masukkan NIP"
+                  maxLength={30}
+                  disabled={saving}
+                />
+              </label>
+
+              <label>
+                Email
+                <input
+                  type="email"
+                  name="email"
+                  value={form.email}
+                  onChange={handleChange}
+                  placeholder="Masukkan email"
+                  maxLength={150}
+                  required
+                  disabled={saving}
+                />
+              </label>
+
+              <label>
+                Nomor Telepon
+                <input
+                  type="tel"
+                  name="no_hp"
+                  value={form.no_hp}
+                  onChange={handleChange}
+                  placeholder="Masukkan nomor telepon"
+                  maxLength={25}
+                  disabled={saving}
+                />
+              </label>
+
+              <label>
+                Jabatan
+                <input
+                  type="text"
+                  name="jabatan"
+                  value={form.jabatan}
+                  onChange={handleChange}
+                  placeholder="Masukkan jabatan"
+                  maxLength={120}
+                  disabled={saving}
+                />
+              </label>
+
+              <label>
+                Bagian
+                <input
+                  type="text"
+                  name="bagian"
+                  value={form.bagian}
+                  onChange={handleChange}
+                  placeholder="Masukkan bagian"
+                  maxLength={120}
+                  disabled={saving}
+                />
+              </label>
+
+              <label className="profile-full">
+                Pangkat / Golongan
+                <input
+                  type="text"
+                  name="pangkat_golongan"
+                  value={form.pangkat_golongan}
+                  onChange={handleChange}
+                  placeholder="Contoh: III/a"
+                  maxLength={50}
+                  disabled={saving}
+                />
+              </label>
+            </div>
+
+            {notice && (
+              <div className="profile-notice" role="status">
+                {notice}
+              </div>
+            )}
+
+            <div className="profile-form-actions">
               <button
                 type="button"
-                className="profile-photo-remove"
-                onClick={handleHapusFoto}
-                disabled={saving}
-                title="Hapus foto"
-                aria-label="Hapus foto profil"
+                className="profile-button profile-button-secondary"
+                onClick={fetchProfile}
+                disabled={saving || loading}
               >
-                <X size={15} />
+                <RefreshCw size={16} />
+                Muat Ulang
               </button>
-            )}
-          </div>
 
-          <h2 className="profile-name">{form.nama_lengkap || "Pengguna"}</h2>
-
-          <span className="profile-role">{getRoleLabel(role)}</span>
-
-          <p className="profile-note">Email</p>
-
-          <strong className="profile-readonly">{form.email || "-"}</strong>
-
-          <p className="profile-note">Nomor Telepon</p>
-
-          <strong className="profile-readonly">{form.no_hp || "-"}</strong>
-
-          <p className="profile-note">Status Akun</p>
-
-          <strong className="profile-readonly">{statusAkun || "-"}</strong>
-        </section>
-
-        {/* FORM INFORMASI PRIBADI */}
-        <section className="profile-panel profile-form">
-          <h2>Informasi Pribadi</h2>
-
-          <p className="profile-description">
-            Informasi ini digunakan sebagai identitas akun pada sistem
-            Monitoring PSN dan Jumantik.
-          </p>
-
-          <div className="profile-form-grid">
-            <label>
-              Nama Lengkap
-              <input
-                type="text"
-                name="nama_lengkap"
-                value={form.nama_lengkap}
-                onChange={handleChange}
-                placeholder="Masukkan nama lengkap"
-                maxLength={150}
-                required
+              <button
+                type="submit"
+                className="profile-button profile-button-primary"
                 disabled={saving}
-              />
-            </label>
+              >
+                <Save size={16} />
 
-            <label>
-              NIP
-              <input
-                type="text"
-                name="nip"
-                value={form.nip}
-                onChange={handleChange}
-                placeholder="Masukkan NIP"
-                maxLength={30}
-                disabled={saving}
-              />
-            </label>
-
-            <label>
-              Email
-              <input
-                type="email"
-                name="email"
-                value={form.email}
-                onChange={handleChange}
-                placeholder="Masukkan email"
-                maxLength={150}
-                required
-                disabled={saving}
-              />
-            </label>
-
-            <label>
-              Nomor Telepon
-              <input
-                type="tel"
-                name="no_hp"
-                value={form.no_hp}
-                onChange={handleChange}
-                placeholder="Masukkan nomor telepon"
-                maxLength={25}
-                disabled={saving}
-              />
-            </label>
-
-            <label>
-              Jabatan
-              <input
-                type="text"
-                name="jabatan"
-                value={form.jabatan}
-                onChange={handleChange}
-                placeholder="Masukkan jabatan"
-                maxLength={120}
-                disabled={saving}
-              />
-            </label>
-
-            <label>
-              Bagian
-              <input
-                type="text"
-                name="bagian"
-                value={form.bagian}
-                onChange={handleChange}
-                placeholder="Masukkan bagian"
-                maxLength={120}
-                disabled={saving}
-              />
-            </label>
-
-            <label className="profile-full">
-              Pangkat / Golongan
-              <input
-                type="text"
-                name="pangkat_golongan"
-                value={form.pangkat_golongan}
-                onChange={handleChange}
-                placeholder="Contoh: III/a"
-                maxLength={50}
-                disabled={saving}
-              />
-            </label>
-          </div>
-
-          {notice && <div className="profile-notice">{notice}</div>}
-
-          <div className="profile-form-actions">
-            <button
-              type="button"
-              className="profile-secondary-btn"
-              onClick={fetchProfile}
-              disabled={saving || loading}
-            >
-              <RefreshCw size={16} />
-              Muat Ulang
-            </button>
-
-            <button
-              type="submit"
-              className="profile-primary-btn"
-              disabled={saving}
-            >
-              <Save size={16} />
-
-              {saving ? "Menyimpan..." : "Simpan Perubahan"}
-            </button>
-          </div>
-        </section>
-      </form>
+                {saving ? "Menyimpan..." : "Simpan Perubahan"}
+              </button>
+            </div>
+          </section>
+        </form>
+      )}
     </main>
   );
 }

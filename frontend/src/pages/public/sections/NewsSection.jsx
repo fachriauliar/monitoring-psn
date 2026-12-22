@@ -1,219 +1,120 @@
-
 import { useEffect, useState } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, CalendarDays } from "lucide-react";
 import SectionTitle from "./SectionTitle";
 import { apiRequest } from "../../../services/api";
-
-// ======================================================
-// API ENDPOINT
-// ======================================================
-
 const API_URL = "/api/konten/publik";
-
-// ======================================================
-// FORMAT URL GAMBAR
-// ======================================================
-
 function getImageUrl(image) {
   if (!image) return "";
-
-  // Jika gambar berupa Base64
-  if (image.startsWith("data:image")) {
-    return image;
-  }
-
-  // Jika gambar sudah berupa URL lengkap
-  if (image.startsWith("http://") || image.startsWith("https://")) {
-    return image;
-  }
-
-  // Jika gambar berupa path dari backend
-  const serverUrl = import.meta.env.VITE_API_URL || "";
-
-  return `${serverUrl.replace(/\/$/, "")}${
-    image.startsWith("/") ? "" : "/"
-  }${image}`;
+  if (/^(data:image|https?:\/\/)/i.test(image)) return image;
+  return `${(import.meta.env.VITE_API_URL || "").replace(/\/$/, "")}${image.startsWith("/") ? "" : "/"}${image}`;
 }
-
-// ======================================================
-// FORMAT TANGGAL
-// ======================================================
-
 function formatDate(date) {
   if (!date) return "-";
-
-  const parsedDate = new Date(date);
-
-  if (Number.isNaN(parsedDate.getTime())) {
-    return date;
-  }
-
-  return parsedDate.toLocaleDateString("id-ID", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
+  const d = new Date(date);
+  return Number.isNaN(d.getTime())
+    ? date
+    : d.toLocaleDateString("id-ID", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      });
 }
-
-// ======================================================
-// KOMPONEN INFORMASI TERBARU
-// ======================================================
-
-function NewsSection() {
-  const [news, setNews] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  // ====================================================
-  // AMBIL DATA KONTEN PUBLIK
-  // ====================================================
-
+function NewsImage({ item }) {
+  const [failed, setFailed] = useState(false);
+  return item.image && !failed ? (
+    <img
+      src={getImageUrl(item.image)}
+      alt={item.title}
+      loading="lazy"
+      onError={() => setFailed(true)}
+    />
+  ) : (
+    <div className="news-image-placeholder">Tidak ada gambar</div>
+  );
+}
+export default function NewsSection() {
+  const [news, setNews] = useState([]),
+    [loading, setLoading] = useState(true),
+    [error, setError] = useState(""),
+    [all, setAll] = useState(false);
   useEffect(() => {
-    const fetchNews = async () => {
+    let active = true;
+    (async () => {
       try {
-        setLoading(true);
-        setError("");
-
         const response = await apiRequest(API_URL);
-
-        // Ambil konten yang diterbitkan
-        const publishedNews = (response.data || [])
+        const published = (response.data || [])
           .filter(
-            (item) =>
-              String(item.status).trim().toLowerCase() === "terbit",
+            (item) => String(item.status).trim().toLowerCase() === "terbit",
           )
-          .sort((a, b) => {
-            return (
-              new Date(b.date).getTime() -
-              new Date(a.date).getTime()
-            );
-          });
-
-        setNews(publishedNews);
-      } catch (err) {
-        console.error(
-          "Gagal mengambil informasi terbaru:",
-          err,
-        );
-
-        setError("Informasi terbaru gagal dimuat.");
+          .sort((a, b) => new Date(b.date) - new Date(a.date));
+        if (active) setNews(published);
+      } catch (e) {
+        if (active) setError("Informasi terbaru gagal dimuat.");
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
+    })();
+    return () => {
+      active = false;
     };
-
-    fetchNews();
   }, []);
-
-  // ====================================================
-  // PEMBAGIAN INFORMASI
-  // ====================================================
-
-  const featuredNews = news[0];
-  const otherNews = news.slice(1, 4);
-
-  // ====================================================
-  // RENDER
-  // ====================================================
-
+  const featured = news[0];
   return (
     <section className="section" id="informasi">
       <SectionTitle
         title="Informasi Terbaru"
         subtitle="Informasi, edukasi, dan pengumuman seputar kegiatan PSN."
         action={
-          <a className="text-link" href="#informasi">
-            Lihat Semua <ArrowRight size={14} />
-          </a>
+          news.length > 4 && (
+            <button className="text-link" onClick={() => setAll((v) => !v)}>
+              {all ? "Tampilkan Lebih Sedikit" : "Lihat Semua"}{" "}
+              <ArrowRight size={14} />
+            </button>
+          )
         }
       />
-
-      {/* KONDISI LOADING */}
       {loading ? (
-        <div className="news-empty">
-          Memuat informasi terbaru...
-        </div>
+        <div className="news-empty">Memuat informasi terbaru...</div>
       ) : error ? (
-        /* KONDISI ERROR */
-        <div className="news-error">
-          {error}
-        </div>
-      ) : news.length === 0 ? (
-        /* BELUM ADA INFORMASI */
-        <div className="news-empty">
-          Belum ada informasi yang diterbitkan.
-        </div>
+        <div className="news-error">{error}</div>
+      ) : !featured ? (
+        <div className="news-empty">Belum ada informasi yang diterbitkan.</div>
       ) : (
-        /* DAFTAR INFORMASI */
         <div className="news-grid">
-
-          {/* BERITA UTAMA */}
           <article className="featured-news">
-            {featuredNews.image ? (
-              <img
-                src={getImageUrl(featuredNews.image)}
-                alt={featuredNews.title}
-              />
-            ) : (
-              <div className="news-image-placeholder">
-                Tidak ada gambar
-              </div>
-            )}
-
+            <div className="featured-media">
+              <NewsImage key={featured.image} item={featured} />
+              <span className="tag">{featured.category || featured.type}</span>
+            </div>
             <div className="featured-overlay">
-              <span className="tag">
-                {featuredNews.category || featuredNews.type}
-              </span>
-
               <small>
-                {formatDate(featuredNews.date)}
+                <CalendarDays size={14} /> {formatDate(featured.date)}
               </small>
-
-              <h3>{featuredNews.title}</h3>
-
-              <p>{featuredNews.summary}</p>
+              <h3>{featured.title}</h3>
+              <p>{featured.summary}</p>
             </div>
           </article>
-
-          {/* DAFTAR INFORMASI LAINNYA */}
           <div className="news-list">
-            {otherNews.map((item) => (
-              <article
-                className="news-row"
-                key={item.id}
-              >
-                {item.image ? (
-                  <img
-                    src={getImageUrl(item.image)}
-                    alt={item.title}
-                  />
-                ) : (
-                  <div className="news-image-placeholder">
-                    Tidak ada gambar
-                  </div>
-                )}
-
+            {news.slice(1, all ? undefined : 4).map((item) => (
+              <article className="news-row" key={item.id}>
+                <div className="news-thumb">
+                  <NewsImage key={item.image} item={item} />
+                </div>
                 <div>
-                  <span className="tag muted-tag">
-                    {item.category || item.type}
-                  </span>
-
-                  <small>
-                    {formatDate(item.date)}
-                  </small>
-
+                  <div className="news-meta">
+                    <span className="tag muted-tag">
+                      {item.category || item.type}
+                    </span>
+                    <small>{formatDate(item.date)}</small>
+                  </div>
                   <h3>{item.title}</h3>
-
                   <p>{item.summary}</p>
                 </div>
               </article>
             ))}
           </div>
-
         </div>
       )}
     </section>
   );
 }
-
-export default NewsSection;

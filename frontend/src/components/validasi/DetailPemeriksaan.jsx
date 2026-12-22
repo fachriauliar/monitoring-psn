@@ -207,6 +207,7 @@ function ubahUrlGambar(url) {
 function DetailPemeriksaan({
   laporan,
   user,
+  readOnly = false,
   catatanValidasi = "",
   setCatatanValidasi,
   validating = false,
@@ -302,7 +303,7 @@ function DetailPemeriksaan({
   // =====================================================
 
   const role = String(user?.role || "").toLowerCase();
-  const isAdmin = role === "admin";
+  const isAdmin = role === "admin" && !readOnly;
 
   // =====================================================
   // HELPER FORMAT ANGKA
@@ -514,7 +515,11 @@ function DetailPemeriksaan({
           <div className="detail-modal-header">
             <div>
               <h2>Detail Laporan Pemeriksaan PSN</h2>
-              <p>Informasi lengkap hasil pemeriksaan dan validasi laporan</p>
+              <p>
+                {readOnly
+                  ? "Informasi lengkap hasil pemeriksaan PSN"
+                  : "Informasi lengkap hasil pemeriksaan dan validasi laporan"}
+              </p>
             </div>
 
             <button
@@ -580,7 +585,7 @@ function DetailPemeriksaan({
               />
             )}
 
-            {errorPerbaikan && (
+            {!readOnly && errorPerbaikan && (
               <div className="detail-error-message">
                 <AlertCircle size={18} />
                 <span>{errorPerbaikan}</span>
@@ -789,123 +794,125 @@ function DetailPemeriksaan({
                 VALIDASI LAPORAN
             ============================================= */}
 
-            <div className="validasi-section">
-              <div className="validasi-section-header">
-                <ShieldCheck size={23} />
+            {!readOnly && (
+              <div className="validasi-section">
+                <div className="validasi-section-header">
+                  <ShieldCheck size={23} />
 
-                <div>
-                  <h3>Validasi Laporan</h3>
+                  <div>
+                    <h3>Validasi Laporan</h3>
 
-                  <p>
-                    {isAdmin
-                      ? "Berikan keputusan berdasarkan hasil pemeriksaan laporan."
-                      : "Informasi status dan catatan validasi laporan pemeriksaan PSN."}
-                  </p>
+                    <p>
+                      {isAdmin
+                        ? "Berikan keputusan berdasarkan hasil pemeriksaan laporan."
+                        : "Informasi status dan catatan validasi laporan pemeriksaan PSN."}
+                    </p>
+                  </div>
                 </div>
-              </div>
 
-              {!isAdmin && (
-                <div className="info-validasi-superadmin">
-                  <ShieldCheck size={18} />
+                {!isAdmin && (
+                  <div className="info-validasi-superadmin">
+                    <ShieldCheck size={18} />
 
-                  <span>
-                    Hanya admin yang dapat melakukan validasi laporan. Anda
-                    hanya dapat melihat status dan catatan validasi.
-                  </span>
-                </div>
-              )}
-
-              {/* STATUS VALIDASI */}
-
-              <div className="validasi-status">
-                <span>Status Laporan Saat Ini</span>
-
-                {renderStatus ? (
-                  renderStatus(statusValidasi)
-                ) : (
-                  <span className={`status-${statusValidasi}`}>
-                    {statusLabel[statusValidasi] || statusValidasi}
-                  </span>
+                    <span>
+                      Hanya admin yang dapat melakukan validasi laporan. Anda
+                      hanya dapat melihat status dan catatan validasi.
+                    </span>
+                  </div>
                 )}
-              </div>
 
-              {/* CATATAN VALIDASI */}
+                {/* STATUS VALIDASI */}
 
-              <div className="validasi-form-group">
-                <label htmlFor="catatan-validasi">Catatan Validasi</label>
+                <div className="validasi-status">
+                  <span>Status Laporan Saat Ini</span>
 
-                {isAdmin ? (
-                  <>
-                    <textarea
-                      id="catatan-validasi"
-                      rows="4"
-                      placeholder="Masukkan catatan atau alasan validasi laporan..."
-                      value={catatanValidasi ?? ""}
-                      onChange={(event) =>
-                        setCatatanValidasi?.(event.target.value)
-                      }
+                  {renderStatus ? (
+                    renderStatus(statusValidasi)
+                  ) : (
+                    <span className={`status-${statusValidasi}`}>
+                      {statusLabel[statusValidasi] || statusValidasi}
+                    </span>
+                  )}
+                </div>
+
+                {/* CATATAN VALIDASI */}
+
+                <div className="validasi-form-group">
+                  <label htmlFor="catatan-validasi">Catatan Validasi</label>
+
+                  {isAdmin ? (
+                    <>
+                      <textarea
+                        id="catatan-validasi"
+                        rows="4"
+                        placeholder="Masukkan catatan atau alasan validasi laporan..."
+                        value={catatanValidasi ?? ""}
+                        onChange={(event) =>
+                          setCatatanValidasi?.(event.target.value)
+                        }
+                        disabled={sedangValidasi}
+                      />
+
+                      <small>
+                        Catatan dapat digunakan untuk memberikan keterangan
+                        kepada Koordinator Jumantik.
+                      </small>
+                    </>
+                  ) : (
+                    <div className="catatan-validasi-readonly">
+                      {item.catatan_validasi?.trim()
+                        ? item.catatan_validasi
+                        : "Belum ada catatan validasi."}
+                    </div>
+                  )}
+                </div>
+
+                {/* ERROR VALIDASI */}
+
+                {errorValidasi && (
+                  <div className="detail-error-message">
+                    <AlertCircle size={18} />
+                    <span>{errorValidasi}</span>
+                  </div>
+                )}
+
+                {/* TOMBOL VALIDASI ADMIN */}
+
+                {isAdmin && (
+                  <div className="validasi-actions">
+                    <button
+                      type="button"
+                      className="btn-tidak-disetujui"
+                      onClick={() => handleValidasi("perlu_perbaikan")}
                       disabled={sedangValidasi}
-                    />
+                    >
+                      {sedangValidasi ? (
+                        <LoaderCircle size={17} className="animate-spin" />
+                      ) : (
+                        <X size={17} />
+                      )}
 
-                    <small>
-                      Catatan dapat digunakan untuk memberikan keterangan kepada
-                      Koordinator Jumantik.
-                    </small>
-                  </>
-                ) : (
-                  <div className="catatan-validasi-readonly">
-                    {item.catatan_validasi?.trim()
-                      ? item.catatan_validasi
-                      : "Belum ada catatan validasi."}
+                      {sedangValidasi ? "Menyimpan..." : "Tidak Disetujui"}
+                    </button>
+
+                    <button
+                      type="button"
+                      className="btn-setujui"
+                      onClick={() => handleValidasi("valid")}
+                      disabled={sedangValidasi}
+                    >
+                      {sedangValidasi ? (
+                        <LoaderCircle size={17} className="animate-spin" />
+                      ) : (
+                        <CheckCircle2 size={17} />
+                      )}
+
+                      {sedangValidasi ? "Menyimpan..." : "Setujui Laporan"}
+                    </button>
                   </div>
                 )}
               </div>
-
-              {/* ERROR VALIDASI */}
-
-              {errorValidasi && (
-                <div className="detail-error-message">
-                  <AlertCircle size={18} />
-                  <span>{errorValidasi}</span>
-                </div>
-              )}
-
-              {/* TOMBOL VALIDASI ADMIN */}
-
-              {isAdmin && (
-                <div className="validasi-actions">
-                  <button
-                    type="button"
-                    className="btn-tidak-disetujui"
-                    onClick={() => handleValidasi("perlu_perbaikan")}
-                    disabled={sedangValidasi}
-                  >
-                    {sedangValidasi ? (
-                      <LoaderCircle size={17} className="animate-spin" />
-                    ) : (
-                      <X size={17} />
-                    )}
-
-                    {sedangValidasi ? "Menyimpan..." : "Tidak Disetujiu"}
-                  </button>
-
-                  <button
-                    type="button"
-                    className="btn-setujui"
-                    onClick={() => handleValidasi("valid")}
-                    disabled={sedangValidasi}
-                  >
-                    {sedangValidasi ? (
-                      <LoaderCircle size={17} className="animate-spin" />
-                    ) : (
-                      <CheckCircle2 size={17} />
-                    )}
-
-                    {sedangValidasi ? "Menyimpan..." : "Setujui Laporan"}
-                  </button>
-                </div>
-              )}
-            </div>
+            )}
           </div>
         </div>
       </div>

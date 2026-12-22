@@ -5,22 +5,20 @@ const cors = require("cors");
 const helmet = require("helmet");
 const path = require("path");
 
-// =========================================================
-// DATABASE CONFIGURATION
-// =========================================================
-
+// Database configuration
 const dbUrl = process.env.DATABASE_URL;
 
 console.log("DATABASE_URL tersedia:", Boolean(dbUrl));
 
 if (dbUrl) {
-  console.log("Database hostname:", new URL(dbUrl).hostname);
+  try {
+    console.log("Database hostname:", new URL(dbUrl).hostname);
+  } catch {
+    console.error("Format DATABASE_URL tidak valid.");
+  }
 }
 
-// =========================================================
-// ROUTES
-// =========================================================
-
+// Routes
 const authRoutes = require("./src/routes/auth.routes");
 const dashboardRoutes = require("./src/routes/dashboard.routes");
 const profileRoutes = require("./src/routes/profile.routes");
@@ -36,50 +34,63 @@ const kontenRoutes = require("./src/routes/konten.routes");
 
 const { notFound, errorHandler } = require("./src/middlewares/errorHandler");
 
-// =========================================================
-// INITIALIZE EXPRESS
-// =========================================================
-
+// Initialize Express
 const app = express();
 
-// Trust proxy untuk deployment.
 app.set("trust proxy", 1);
-
 app.disable("x-powered-by");
 
-// =========================================================
-// SECURITY & MIDDLEWARE
-// =========================================================
-
+// Security
 app.use(
   helmet({
     crossOriginResourcePolicy: {
       policy: "cross-origin",
     },
-
-    // Mengizinkan gambar dari backend dimuat
-    // oleh frontend pada origin berbeda.
     crossOriginEmbedderPolicy: false,
   }),
 );
 
+// CORS
+const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
+  .split(",")
+  .map((item) => item.trim())
+  .filter(Boolean);
+
 app.use(
   cors({
-    origin: (process.env.CLIENT_URL || "http://localhost:5173")
-      .split(",")
-      .map((item) => item.trim()),
+    origin: allowedOrigins,
     credentials: false,
   }),
 );
 
-app.use(express.json({ limit: "1mb" }));
+// Body parser
+const defaultJsonParser = express.json({
+  limit: "1mb",
+});
 
-app.use(express.urlencoded({ extended: true }));
+const kontenJsonParser = express.json({
+  limit: "5mb",
+});
 
-// =========================================================
-// STATIC FILES - PROFILE PHOTOS
-// =========================================================
+app.use((req, res, next) => {
+  const isKontenRequest =
+    req.path === "/api/konten" || req.path.startsWith("/api/konten/");
 
+  if (isKontenRequest) {
+    return kontenJsonParser(req, res, next);
+  }
+
+  return defaultJsonParser(req, res, next);
+});
+
+app.use(
+  express.urlencoded({
+    extended: true,
+    limit: "100kb",
+  }),
+);
+
+// Static files
 const uploadDirectory = path.join(__dirname, "uploads");
 
 app.use(
@@ -91,62 +102,30 @@ app.use(
   }),
 );
 
-// =========================================================
-// HEALTH CHECK
-// GET /api/health
-// =========================================================
-
+// Health check
 app.get("/api/health", (req, res) => {
-  res.json({
+  res.status(200).json({
     success: true,
     message: "Monitoring PSN API aktif.",
   });
 });
 
-// =========================================================
-// API ROUTES
-// =========================================================
-
-// Authentication
+// API routes
 app.use("/api/auth", authRoutes);
-
-// Dashboard
 app.use("/api/dashboard", dashboardRoutes);
-
-// Profile
 app.use("/api/profile", profileRoutes);
-
-// Manajemen Pengguna
 app.use("/api/pengguna", penggunaRoutes);
 
-// Laporan PSN
 app.use("/api/laporan-psn", laporanPsnRoutes);
-
-// Validasi Laporan
 app.use("/api/validasi-laporan", validasiLaporanRoutes);
-
-// Google Integration
 app.use("/api/google", googleRoutes);
 
-// Manajemen Data Wilayah
 app.use("/api/wilayah", wilayahRoutes);
-
-// Manajemen Data Jumantik
 app.use("/api/jumantik", jumantikRoutes);
-
-// Kelola Konten
 app.use("/api/konten", kontenRoutes);
 
-// =========================================================
-// ERROR HANDLING
-// =========================================================
-
+// Error handling
 app.use(notFound);
-
 app.use(errorHandler);
-
-// =========================================================
-// EXPORT APP
-// =========================================================
 
 module.exports = app;

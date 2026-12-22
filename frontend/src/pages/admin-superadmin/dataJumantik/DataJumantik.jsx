@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { apiRequest } from "../../services/api";
-import "../../assets/styles/DataJumantik.css";
+import { apiRequest } from "../../../services/api";
+import "./DataJumantik.css";
 import { Eye, Pencil, Trash2, FileText } from "lucide-react";
-import { useAuth } from "../../contexts/AuthContext";
-import JumantikForm from "../../components/form/JumantikForm";
+import { useAuth } from "../../../contexts/AuthContext";
+import JumantikForm from "./JumantikForm";
 
 export default function DataJumantik() {
   const { user } = useAuth();

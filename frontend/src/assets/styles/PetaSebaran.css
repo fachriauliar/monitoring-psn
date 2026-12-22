@@ -1,0 +1,1818 @@
+/* ==========================================================
+   HALAMAN PETA SEBARAN PSN
+========================================================== */
+
+.psn-map-page {
+  --psn-primary: #195438;
+  --psn-primary-dark: #12452e;
+  --psn-green: #168b46;
+  --psn-text: #171717;
+  --psn-muted: #737373;
+  --psn-border: #dce3e0;
+  --psn-white: #ffffff;
+  --psn-radius: 14px;
+
+  width: 100%;
+  min-height: 100vh;
+  padding: 40px 0 48px;
+
+  background: linear-gradient(
+    180deg,
+    #c5fbe8 0%,
+    #e7faf5 35%,
+    #f2fbfb 75%,
+    #f2fbfb 100%
+  );
+
+  font-family: "Poppins", sans-serif;
+  color: var(--psn-text);
+}
+
+.psn-map-page,
+.psn-map-page * {
+  box-sizing: border-box;
+}
+
+.psn-map-page button,
+.psn-map-page select {
+  font-family: inherit;
+}
+
+.psn-map-page button {
+  cursor: pointer;
+}
+
+.psn-map-page button:focus-visible,
+.psn-map-page select:focus-visible,
+.psn-map-page a:focus-visible {
+  outline: 3px solid #34d399;
+  outline-offset: 3px;
+}
+
+/* ==========================================================
+   CONTAINER UTAMA
+========================================================== */
+
+.psn-map-container {
+  width: calc(100% - 80px);
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+/* ==========================================================
+   BANNER HALAMAN
+========================================================== */
+
+.psn-map-banner {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+
+  width: 100%;
+  min-height: 140px;
+
+  margin-bottom: 22px;
+  padding: 24px 28px;
+
+  overflow: hidden;
+
+  background: linear-gradient(110deg, #245e48 0%, #287b53 55%, #33965e 100%);
+
+  border-radius: var(--psn-radius);
+  color: #ffffff;
+}
+
+.psn-banner-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+}
+
+.psn-banner-decoration {
+  position: absolute;
+  top: 50%;
+  right: 45px;
+
+  transform: translateY(-50%) rotate(-12deg);
+
+  color: #ffffff;
+  opacity: 0.12;
+
+  pointer-events: none;
+}
+
+.psn-map-banner h1 {
+  margin: 0 0 6px;
+
+  font-size: clamp(24px, 2.5vw, 34px);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.5px;
+
+  color: #ffffff;
+}
+
+.psn-map-banner p {
+  max-width: 980px;
+  margin: 0;
+
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.7;
+
+  color: rgba(255, 255, 255, 0.95);
+}
+
+/* ==========================================================
+   FILTER DAN TOOLBAR
+========================================================== */
+
+.psn-map-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 16px 22px;
+
+  background: #ffffff;
+  border: 1px solid #e1ebe5;
+  border-radius: var(--psn-radius);
+}
+
+.psn-filter-group {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 0.8fr)
+    minmax(0, 1fr)
+    minmax(0, 1fr)
+    minmax(0, 1.4fr);
+
+  align-items: center;
+  gap: 16px;
+}
+
+.psn-filter-field {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  min-width: 0;
+}
+
+.psn-filter-field > span {
+  flex-shrink: 0;
+
+  font-size: 12px;
+  font-weight: 500;
+
+  color: var(--psn-muted);
+}
+
+.psn-select-wrapper {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.psn-select-wrapper select {
+  display: block;
+
+  width: 100%;
+  min-height: 38px;
+
+  padding: 8px 32px 8px 12px;
+
+  appearance: none;
+  -webkit-appearance: none;
+
+  border: 1px solid #cdd6d1;
+  border-radius: 7px;
+
+  background: #ffffff;
+  color: var(--psn-text);
+
+  font-size: 12px;
+  font-weight: 400;
+
+  cursor: pointer;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.psn-select-wrapper select:hover {
+  border-color: #81ae95;
+}
+
+.psn-select-wrapper select:focus {
+  border-color: var(--psn-primary);
+
+  box-shadow: 0 0 0 3px rgba(25, 84, 56, 0.08);
+}
+
+.psn-select-icon {
+  position: absolute;
+  top: 50%;
+  right: 11px;
+
+  transform: translateY(-50%);
+
+  pointer-events: none;
+  color: #525252;
+}
+
+/* ==========================================================
+   LEGENDA WARNA
+========================================================== */
+
+.psn-map-legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+
+  gap: 10px 25px;
+
+  padding-top: 13px;
+
+  border-top: 1px solid #edf0ee;
+}
+
+.psn-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.psn-status-dot {
+  display: inline-block;
+  flex-shrink: 0;
+
+  width: 11px;
+  height: 11px;
+
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+.psn-text-aman {
+  color: #168b46 !important;
+}
+
+.psn-text-waspada {
+  color: #d97706 !important;
+}
+
+.psn-text-rawan {
+  color: #dc2626 !important;
+}
+
+.psn-text-kosong {
+  color: #64748b !important;
+}
+
+/* ==========================================================
+   PEMBERITAHUAN DATA
+========================================================== */
+
+.psn-data-notice {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  margin: 0 0 16px;
+  padding: 0 3px;
+
+  color: #587065;
+
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.psn-data-notice svg {
+  flex-shrink: 0;
+}
+
+/* ==========================================================
+   LAYOUT UTAMA
+========================================================== */
+
+.psn-map-layout {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1.85fr)
+    minmax(0, 1fr);
+
+  align-items: stretch;
+
+  gap: 24px;
+
+  width: 100%;
+}
+
+/* ==========================================================
+   CARD UMUM
+========================================================== */
+
+.psn-card {
+  min-width: 0;
+
+  background: var(--psn-white);
+
+  border: 1px solid var(--psn-border);
+  border-radius: var(--psn-radius);
+
+  box-shadow:
+    0 3px 5px rgba(0, 0, 0, 0.09),
+    0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.psn-card h2 {
+  margin: 0;
+
+  color: var(--psn-text);
+
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* ==========================================================
+   CARD PETA
+========================================================== */
+
+.psn-map-card {
+  display: flex;
+  flex-direction: column;
+
+  overflow: hidden;
+}
+
+.psn-map-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  gap: 12px;
+
+  padding: 16px 18px;
+
+  border-bottom: 1px solid var(--psn-border);
+}
+
+.psn-map-header h2 {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.psn-map-header p {
+  margin: 3px 0 0;
+
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.6;
+
+  color: var(--psn-muted);
+}
+
+.psn-map-region-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+
+  flex-shrink: 0;
+
+  padding: 6px 10px;
+
+  border: 1px solid #d9ebe0;
+  border-radius: 6px;
+
+  background: #f0f8f3;
+  color: var(--psn-primary);
+
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* ==========================================================
+   AREA LEAFLET MAP
+========================================================== */
+
+.psn-map-wrapper {
+  position: relative;
+
+  flex: 1;
+
+  width: 100%;
+  min-height: 460px;
+
+  isolation: isolate;
+
+  overflow: hidden;
+
+  background: #e4ece6;
+}
+
+.psn-leaflet-map {
+  position: absolute;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  z-index: 0;
+
+  font-family: "Poppins", sans-serif;
+
+  background: #e4ece6;
+}
+
+.psn-leaflet-map .leaflet-control-zoom {
+  overflow: hidden;
+
+  border: 1px solid #cbd5ce;
+  border-radius: 7px;
+
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.psn-leaflet-map .leaflet-control-zoom a {
+  width: 34px;
+  height: 34px;
+
+  line-height: 34px;
+
+  color: #26372e;
+  background: #ffffff;
+}
+
+.psn-leaflet-map .leaflet-control-zoom a:hover {
+  background: #edf7f0;
+}
+
+.psn-leaflet-map .leaflet-control-attribution {
+  font-size: 9px;
+}
+
+.psn-leaflet-map .leaflet-interactive {
+  cursor: pointer;
+}
+
+/* ==========================================================
+   KONTROL TAMBAHAN PETA
+========================================================== */
+
+.psn-map-reset {
+  position: absolute;
+  top: 88px;
+  left: 10px;
+
+  z-index: 500;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  width: 36px;
+  height: 36px;
+
+  padding: 0;
+
+  border: 1px solid #cbd5ce;
+  border-radius: 7px;
+
+  background: #ffffff;
+  color: var(--psn-primary);
+
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+
+  transition: background 0.2s ease;
+}
+
+.psn-map-reset:hover {
+  background: #e7f5eb;
+}
+
+.psn-map-location {
+  position: absolute;
+  top: 12px;
+  left: 58px;
+
+  z-index: 400;
+
+  display: flex;
+  align-items: center;
+  gap: 5px;
+
+  max-width: calc(100% - 75px);
+
+  padding: 7px 10px;
+
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 6px;
+
+  background: rgba(255, 255, 255, 0.94);
+  color: #33443a;
+
+  font-size: 10px;
+  font-weight: 500;
+
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+
+  pointer-events: none;
+}
+
+.psn-map-location svg {
+  flex-shrink: 0;
+}
+
+/* ==========================================================
+   KETERANGAN BAWAH PETA
+========================================================== */
+
+.psn-map-caption {
+  position: absolute;
+
+  right: 12px;
+  bottom: 26px;
+  left: 12px;
+
+  z-index: 400;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 6px 12px;
+
+  padding: 8px 12px;
+
+  background: rgba(255, 255, 255, 0.95);
+
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 7px;
+
+  color: #525252;
+
+  font-size: 10px;
+  line-height: 1.5;
+
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+
+  pointer-events: none;
+}
+
+.psn-map-caption span,
+.psn-map-caption strong {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.psn-map-caption strong {
+  font-weight: 600;
+}
+
+/* ==========================================================
+   LOADING DAN ERROR PETA
+========================================================== */
+
+.psn-map-overlay {
+  position: absolute;
+  inset: 0;
+
+  z-index: 600;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  gap: 10px;
+
+  padding: 24px;
+
+  background: rgba(247, 252, 249, 0.94);
+
+  text-align: center;
+  color: var(--psn-primary);
+}
+
+.psn-map-overlay strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.psn-map-overlay p {
+  max-width: 360px;
+  margin: 0;
+
+  font-size: 12px;
+  line-height: 1.7;
+
+  color: var(--psn-muted);
+
+  overflow-wrap: anywhere;
+}
+
+.psn-loading-icon {
+  animation: psn-map-spin 1s linear infinite;
+}
+
+@keyframes psn-map-spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.psn-retry-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 7px;
+
+  margin-top: 5px;
+  padding: 9px 17px;
+
+  border: none;
+  border-radius: 7px;
+
+  background: var(--psn-primary);
+  color: #ffffff;
+
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* ==========================================================
+   PILIHAN CEPAT WILAYAH RW
+========================================================== */
+
+.psn-quick-section {
+  padding: 14px 18px 16px;
+
+  border-top: 1px solid var(--psn-border);
+}
+
+.psn-quick-section h3 {
+  margin: 0 0 9px;
+
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.psn-quick-list {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 7px;
+}
+
+.psn-quick-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+
+  gap: 6px;
+
+  min-height: 32px;
+
+  padding: 6px 10px;
+
+  border: 1px solid #cfdad3;
+  border-radius: 6px;
+
+  background: #f8fbf9;
+  color: #414b45;
+
+  font-size: 11px;
+  font-weight: 600;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.psn-quick-button:hover {
+  background: #e6f5eb;
+  border-color: #84b397;
+}
+
+.psn-quick-dot {
+  display: block;
+  flex-shrink: 0;
+
+  width: 8px;
+  height: 8px;
+
+  border-radius: 50%;
+}
+
+.psn-quick-button.psn-quick-active {
+  border-color: var(--psn-primary);
+  background: var(--psn-primary);
+  color: #ffffff;
+}
+
+.psn-quick-active .psn-quick-dot {
+  outline: 1px solid rgba(255, 255, 255, 0.85);
+}
+
+.psn-empty-filter {
+  margin: 0;
+
+  color: var(--psn-muted);
+
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* ==========================================================
+   SIDEBAR INFORMASI
+========================================================== */
+
+.psn-map-sidebar {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+
+  gap: 16px;
+}
+
+.psn-detail-card,
+.psn-summary-card {
+  display: flex;
+  flex-direction: column;
+
+  padding: 20px;
+
+  min-width: 0;
+}
+
+.psn-detail-card {
+  flex: 1;
+}
+
+.psn-summary-card {
+  flex: 1;
+}
+
+/* ==========================================================
+   DETAIL WILAYAH TERPILIH
+========================================================== */
+
+.psn-detail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
+  gap: 7px;
+
+  margin-bottom: 5px;
+}
+
+.psn-eyebrow {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+
+  color: var(--psn-primary);
+}
+
+.psn-detail-card h2 {
+  font-size: 19px;
+  line-height: 1.4;
+}
+
+.psn-detail-subtitle {
+  margin: 4px 0 16px;
+
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.6;
+
+  color: var(--psn-muted);
+}
+
+/* ==========================================================
+   STATUS KONDISI WILAYAH
+========================================================== */
+
+.psn-condition {
+  display: inline-flex;
+  align-items: center;
+
+  padding: 4px 9px;
+
+  border: 1px solid transparent;
+  border-radius: 20px;
+
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.psn-condition-aman {
+  background: #e5f7ed;
+  border-color: #b1e3c4;
+  color: #168b46;
+}
+
+.psn-condition-waspada {
+  background: #fff7e5;
+  border-color: #f5d28d;
+  color: #b76e0a;
+}
+
+.psn-condition-rawan {
+  background: #fef0f0;
+  border-color: #f4b8b8;
+  color: #dc2626;
+}
+
+.psn-condition-kosong {
+  background: #f1f5f9;
+  border-color: #d6dee8;
+  color: #64748b;
+}
+
+/* ==========================================================
+   GRID STATISTIK
+========================================================== */
+
+.psn-detail-grid {
+  display: grid;
+
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  gap: 10px;
+
+  margin-bottom: 17px;
+}
+
+.psn-stat-item {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  min-width: 0;
+  min-height: 74px;
+
+  padding: 11px 13px;
+
+  border: 1px solid #dce6e0;
+  border-radius: 9px;
+
+  background: #f6fbf9;
+}
+
+.psn-stat-item > span {
+  margin-bottom: 4px;
+
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.5;
+
+  color: var(--psn-muted);
+}
+
+.psn-stat-item strong {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.4;
+
+  color: var(--psn-text);
+
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================================
+   TOMBOL DETAIL PEMERIKSAAN
+========================================================== */
+
+.psn-detail-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 10px;
+
+  width: 100%;
+  min-height: 42px;
+
+  margin-top: auto;
+  padding: 10px 15px;
+
+  background: var(--psn-primary);
+  border: 1px solid var(--psn-primary);
+  border-radius: 8px;
+
+  color: #ffffff;
+
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: center;
+  text-decoration: none;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.psn-detail-button:hover {
+  background: var(--psn-primary-dark);
+  border-color: var(--psn-primary-dark);
+  color: #ffffff;
+}
+
+.psn-detail-button svg {
+  flex-shrink: 0;
+
+  transition: transform 0.2s ease;
+}
+
+.psn-detail-button:hover svg {
+  transform: translateX(3px);
+}
+
+.psn-no-data {
+  margin: auto 0 0;
+
+  padding: 11px;
+
+  border-radius: 7px;
+
+  background: #f1f5f9;
+  color: #64748b;
+
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* ==========================================================
+   WILAYAH BELUM DIPILIH
+========================================================== */
+
+.psn-unselected {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  flex: 1;
+
+  gap: 8px;
+
+  padding: 28px 10px;
+
+  color: var(--psn-primary);
+
+  text-align: center;
+}
+
+.psn-unselected strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.psn-unselected p {
+  margin: 0;
+
+  color: var(--psn-muted);
+
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* ==========================================================
+   RINGKASAN KELURAHAN
+========================================================== */
+
+.psn-summary-header {
+  margin-bottom: 14px;
+}
+
+.psn-summary-header h2 {
+  font-size: 16px;
+}
+
+.psn-summary-header p {
+  margin: 3px 0 0;
+
+  font-size: 11px;
+  line-height: 1.6;
+
+  color: var(--psn-muted);
+}
+
+.psn-summary-grid {
+  display: grid;
+
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  gap: 8px;
+
+  margin-bottom: 16px;
+}
+
+.psn-summary-grid .psn-stat-item {
+  justify-content: flex-start;
+
+  min-height: 85px;
+
+  padding: 10px;
+}
+
+.psn-summary-grid .psn-stat-item > span {
+  font-size: 10px;
+}
+
+.psn-summary-grid .psn-stat-item strong {
+  margin-top: auto;
+
+  font-size: 18px;
+}
+
+/* ==========================================================
+   CAPAIAN TARGET ABJ
+========================================================== */
+
+.psn-target-card {
+  flex: 1;
+
+  padding: 14px;
+
+  border: 1px solid #e1e7e3;
+  border-radius: 9px;
+
+  background: #f8fbf9;
+}
+
+.psn-target-warning {
+  border-color: #efd4a9;
+  background: #fffaf0;
+}
+
+.psn-target-success {
+  border-color: #bce1c9;
+  background: #f0faf3;
+}
+
+.psn-target-empty {
+  border-color: #dce3e9;
+  background: #f5f7fa;
+}
+
+.psn-target-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  gap: 8px;
+}
+
+.psn-target-heading h3 {
+  display: flex;
+  align-items: center;
+
+  gap: 7px;
+
+  margin: 0;
+
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.psn-target-heading svg {
+  flex-shrink: 0;
+  color: var(--psn-primary);
+}
+
+.psn-target-value {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+
+  gap: 5px;
+
+  margin: 9px 0 10px;
+}
+
+.psn-target-value strong {
+  font-size: 24px;
+  font-weight: 700;
+
+  color: var(--psn-primary);
+}
+
+.psn-target-value span {
+  font-size: 12px;
+  font-weight: 500;
+
+  color: var(--psn-muted);
+}
+
+.psn-target-warning .psn-target-value strong {
+  color: #b7791f;
+}
+
+/* ==========================================================
+   PROGRESS BAR ABJ
+========================================================== */
+
+.psn-progress-track {
+  position: relative;
+
+  width: 100%;
+  height: 8px;
+
+  background: #dce5df;
+  border-radius: 20px;
+}
+
+.psn-progress-fill {
+  height: 100%;
+
+  background: linear-gradient(90deg, #168b46, #35a864);
+
+  border-radius: 20px;
+
+  transition: width 0.45s ease;
+}
+
+.psn-progress-target {
+  position: absolute;
+  top: -3px;
+
+  width: 2px;
+  height: 14px;
+
+  background: #53665a;
+
+  transform: translateX(-50%);
+}
+
+.psn-target-description {
+  margin: 12px 0 0;
+
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.7;
+
+  color: #68766d;
+}
+
+.psn-target-warning .psn-target-description {
+  color: #9a692f;
+}
+
+/* ==========================================================
+   INFORMASI TAMBAHAN
+========================================================== */
+
+.psn-information-card {
+  display: flex;
+  align-items: center;
+
+  gap: 15px;
+
+  width: 100%;
+
+  margin-top: 24px;
+  padding: 20px 24px;
+
+  border: 1px solid #d5e6dc;
+  border-radius: var(--psn-radius);
+
+  background: #ffffff;
+}
+
+.psn-information-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 46px;
+  height: 46px;
+
+  border-radius: 10px;
+
+  background: #e5f5eb;
+  color: var(--psn-primary);
+}
+
+.psn-information-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.psn-information-content h2 {
+  margin: 0 0 5px;
+
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+
+  color: var(--psn-primary);
+}
+
+.psn-information-content p {
+  margin: 0;
+
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.8;
+
+  color: var(--psn-muted);
+}
+
+.psn-information-link {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 8px;
+
+  flex-shrink: 0;
+
+  color: var(--psn-primary);
+
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.psn-information-link:hover {
+  color: #168b46;
+  text-decoration: underline;
+}
+
+/* ==========================================================
+   RESPONSIVE: LAPTOP
+========================================================== */
+
+@media screen and (max-width: 1200px) {
+  .psn-map-container {
+    width: calc(100% - 64px);
+  }
+
+  .psn-map-layout {
+    grid-template-columns:
+      minmax(0, 1.65fr)
+      minmax(0, 1fr);
+
+    gap: 20px;
+  }
+
+  .psn-filter-group {
+    gap: 12px;
+  }
+
+  .psn-filter-field {
+    flex-direction: column;
+    align-items: stretch;
+
+    gap: 5px;
+  }
+
+  .psn-detail-card,
+  .psn-summary-card {
+    padding: 17px;
+  }
+
+  .psn-map-wrapper {
+    min-height: 440px;
+  }
+
+  .psn-summary-grid .psn-stat-item {
+    padding: 9px;
+  }
+
+  .psn-summary-grid .psn-stat-item strong {
+    font-size: 16px;
+  }
+
+  .psn-information-card {
+    flex-wrap: wrap;
+  }
+
+  .psn-information-link {
+    margin-left: 61px;
+  }
+}
+
+/* ==========================================================
+   RESPONSIVE: TABLET LANDSCAPE
+========================================================== */
+
+@media screen and (max-width: 1024px) {
+  .psn-map-page {
+    padding: 32px 0 40px;
+  }
+
+  .psn-map-container {
+    width: calc(100% - 48px);
+  }
+
+  .psn-map-banner {
+    padding: 24px;
+  }
+
+  .psn-map-banner p {
+    font-size: 14px;
+  }
+
+  .psn-map-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .psn-map-sidebar {
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    align-items: stretch;
+
+    gap: 18px;
+  }
+
+  .psn-map-wrapper {
+    min-height: 480px;
+  }
+
+  .psn-detail-card,
+  .psn-summary-card {
+    padding: 20px;
+  }
+
+  .psn-summary-grid .psn-stat-item strong {
+    font-size: 18px;
+  }
+}
+
+/* ==========================================================
+   RESPONSIVE: TABLET PORTRAIT
+========================================================== */
+
+@media screen and (max-width: 768px) {
+  .psn-map-page {
+    padding: 24px 0 32px;
+  }
+
+  .psn-map-container {
+    width: calc(100% - 36px);
+  }
+
+  .psn-map-banner {
+    min-height: auto;
+
+    padding: 22px;
+    margin-bottom: 18px;
+  }
+
+  .psn-map-banner h1 {
+    font-size: 25px;
+  }
+
+  .psn-map-banner p {
+    font-size: 13px;
+  }
+
+  .psn-banner-decoration {
+    right: -40px;
+  }
+
+  .psn-map-toolbar {
+    padding: 16px;
+  }
+
+  .psn-filter-group {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 12px;
+  }
+
+  .psn-map-legend {
+    gap: 10px 18px;
+  }
+
+  .psn-legend-item {
+    font-size: 11px;
+  }
+
+  .psn-map-layout {
+    gap: 18px;
+  }
+
+  .psn-map-sidebar {
+    grid-template-columns: minmax(0, 1fr);
+
+    gap: 14px;
+  }
+
+  .psn-map-wrapper {
+    min-height: 420px;
+  }
+
+  .psn-map-header {
+    padding: 15px;
+  }
+
+  .psn-map-header h2 {
+    font-size: 14px;
+  }
+
+  .psn-quick-section {
+    padding: 14px 15px;
+  }
+
+  .psn-information-card {
+    align-items: flex-start;
+
+    padding: 18px;
+    margin-top: 18px;
+  }
+
+  .psn-information-content p {
+    font-size: 12px;
+  }
+}
+
+/* ==========================================================
+   RESPONSIVE: MOBILE
+========================================================== */
+
+@media screen and (max-width: 480px) {
+  .psn-map-page {
+    padding: 20px 0 28px;
+  }
+
+  .psn-map-container {
+    width: calc(100% - 28px);
+  }
+
+  .psn-map-banner {
+    padding: 20px 18px;
+
+    border-radius: 12px;
+  }
+
+  .psn-map-banner h1 {
+    margin-bottom: 8px;
+
+    font-size: 22px;
+    line-height: 1.4;
+  }
+
+  .psn-map-banner p {
+    font-size: 12px;
+    line-height: 1.75;
+  }
+
+  .psn-map-toolbar {
+    padding: 13px;
+
+    border-radius: 12px;
+  }
+
+  .psn-filter-field > span {
+    font-size: 11px;
+  }
+
+  .psn-select-wrapper select {
+    min-height: 38px;
+
+    padding-left: 9px;
+    padding-right: 25px;
+
+    font-size: 11px;
+  }
+
+  .psn-select-icon {
+    right: 8px;
+  }
+
+  .psn-map-legend {
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 10px 7px;
+  }
+
+  .psn-legend-item {
+    align-items: flex-start;
+
+    font-size: 10px;
+  }
+
+  .psn-status-dot {
+    width: 9px;
+    height: 9px;
+
+    margin-top: 3px;
+  }
+
+  .psn-card {
+    border-radius: 12px;
+  }
+
+  .psn-map-header {
+    align-items: flex-start;
+
+    gap: 8px;
+
+    padding: 13px;
+  }
+
+  .psn-map-header h2 {
+    font-size: 13px;
+  }
+
+  .psn-map-header p {
+    font-size: 10px;
+  }
+
+  .psn-map-region-count {
+    padding: 5px 7px;
+
+    font-size: 10px;
+  }
+
+  .psn-map-region-count svg {
+    display: none;
+  }
+
+  .psn-map-wrapper {
+    min-height: 380px;
+  }
+
+  .psn-map-location {
+    font-size: 9px;
+  }
+
+  .psn-map-caption {
+    right: 8px;
+    left: 8px;
+    bottom: 25px;
+
+    padding: 7px 9px;
+
+    font-size: 9px;
+  }
+
+  .psn-map-rw-label.leaflet-tooltip {
+    padding: 3px 4px;
+
+    font-size: 8px;
+  }
+
+  .psn-quick-section {
+    padding: 12px;
+  }
+
+  .psn-quick-list {
+    display: grid;
+
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    gap: 6px;
+  }
+
+  .psn-quick-button {
+    min-width: 0;
+    min-height: 33px;
+
+    padding: 5px;
+
+    font-size: 10px;
+  }
+
+  .psn-quick-dot {
+    width: 7px;
+    height: 7px;
+  }
+
+  .psn-empty-filter {
+    grid-column: 1 / -1;
+  }
+
+  .psn-detail-card,
+  .psn-summary-card {
+    padding: 17px;
+  }
+
+  .psn-detail-card h2 {
+    font-size: 17px;
+  }
+
+  .psn-detail-grid {
+    gap: 8px;
+  }
+
+  .psn-stat-item {
+    min-height: 70px;
+
+    padding: 10px;
+  }
+
+  .psn-stat-item > span {
+    font-size: 11px;
+  }
+
+  .psn-stat-item strong {
+    font-size: 18px;
+  }
+
+  .psn-summary-grid {
+    gap: 6px;
+  }
+
+  .psn-summary-grid .psn-stat-item {
+    min-height: 78px;
+
+    padding: 8px;
+  }
+
+  .psn-summary-grid .psn-stat-item strong {
+    font-size: 16px;
+  }
+
+  .psn-target-card {
+    padding: 12px;
+  }
+
+  .psn-target-value strong {
+    font-size: 22px;
+  }
+
+  .psn-information-card {
+    gap: 10px;
+
+    padding: 15px;
+  }
+
+  .psn-information-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .psn-information-icon svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .psn-information-content h2 {
+    font-size: 13px;
+  }
+
+  .psn-information-content p {
+    font-size: 11px;
+  }
+
+  .psn-information-link {
+    margin-left: 46px;
+
+    font-size: 11px;
+  }
+}
+
+/* ==========================================================
+   AKSESIBILITAS ANIMASI
+========================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .psn-map-page *,
+  .psn-map-page *::before,
+  .psn-map-page *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Mode perkembangan */
+.psn-map-page .psn-mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #edf0ee;
+}
+.psn-map-page .psn-mode-tabs button {
+  padding: 11px 8px;
+  border: 1px solid #dce6e0;
+  border-radius: 8px;
+  background: #f5f9f6;
+  color: #195438;
+  font-size: 12px;
+  font-weight: 600;
+}
+.psn-map-page .psn-mode-tabs button[aria-pressed="true"] {
+  background: #195438;
+  color: white;
+  border-color: #195438;
+}
+.psn-map-page .psn-filter-group {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.psn-map-page .psn-history-filters {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.psn-map-page .psn-history-filters .psn-filter-field {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+}
+.psn-map-page .psn-scale {
+  width: 26px;
+  height: 12px;
+  border-radius: 3px;
+}
+.psn-map-page .psn-history-card {
+  margin-top: 24px;
+  padding: 20px 24px;
+}
+.psn-map-page .psn-history-card > p {
+  font-size: 12px;
+  color: #737373;
+  margin: 5px 0 16px;
+}
+.psn-map-page .psn-history-chart {
+  width: 100%;
+  height: 300px;
+  min-width: 0;
+  font-size: 11px;
+}
+.psn-map-page .psn-history-table {
+  max-height: 300px;
+  overflow: auto;
+  margin-top: 16px;
+}
+.psn-map-page .psn-history-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.psn-map-page .psn-history-table th,
+.psn-map-page .psn-history-table td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid #e5ebe7;
+}
+.psn-map-page .psn-history-table th {
+  position: sticky;
+  top: 0;
+  background: #f0f7f3;
+  color: #195438;
+}
+.psn-map-page .psn-history-table td:last-child,
+.psn-map-page .psn-history-table th:last-child {
+  text-align: right;
+}
+@media (max-width: 768px) {
+  .psn-map-page .psn-history-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .psn-map-page .psn-history-card {
+    padding: 16px;
+    margin-top: 18px;
+  }
+  .psn-map-page .psn-history-chart {
+    height: 250px;
+  }
+}
+@media (max-width: 480px) {
+  .psn-map-page .psn-mode-tabs button {
+    font-size: 10px;
+    padding: 9px 4px;
+  }
+  .psn-map-page .psn-history-filters {
+    grid-template-columns: 1fr;
+  }
+  .psn-map-page .psn-history-chart {
+    height: 230px;
+  }
+}

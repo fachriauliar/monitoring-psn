@@ -1,1603 +1,3515 @@
-:root {
-  --primary: #16865b;
-  --primary-dark: #116b49;
-  --primary-light: #e8f6ef;
-  --text: #20352d;
-  --muted: #718078;
-  --border: #e4ece7;
-  --surface: #ffffff;
-  --background: #f7faf8;
-  --red: #e45d5d;
-  --yellow: #e6ad3c;
-  --green: #20a66a;
-  --shadow: 0 8px 28px rgba(25, 67, 47, 0.07);
+/* ==========================================================
+   BERANDA PSN — RESPONSIVE ENLARGED 12,5%
+   Pengganti lengkap beranda.css. Komponen JSX dan data tidak berubah.
+   Ukuran dasar diperbesar 12,5%; gutter, radius, border, dan breakpoint tetap.
+   ========================================================== */
+
+.psn-home {
+  --green: #168b46;
+  --dark: #18563c;
+  --ink: #12231c;
+  --muted: #52665e;
+  --line: #dce8e3;
+  --surface: #fff;
+  --radius: 15px;
+  --shadow: 0 2px 5px #173e3014;
+  --content-width: 1320px;
+  --content-inset: max(
+    var(--gutter),
+    calc((100% - var(--content-width)) / 2 + var(--gutter))
+  );
+  --gutter: clamp(16px, 2.2vw, 28px);
+  --section-gap: 40px;
+  --grid-gap: 15.75px;
+  --card-padding: 15.75px;
+  background: #f1fbfc;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 15.75px;
+  line-height: 1.48;
+  padding-bottom: 28.125px;
+  overflow-wrap: anywhere;
 }
 
-* {
+/* Reset lokal */
+.psn-home,
+.psn-home * {
+  box-sizing: border-box;
+}
+.psn-home h1,
+.psn-home h2,
+.psn-home h3,
+.psn-home h4,
+.psn-home p {
+  margin: 0;
+}
+.psn-home img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.psn-home button,
+.psn-home a {
+  font: inherit;
+}
+.psn-home button {
+  cursor: pointer;
+}
+.psn-home button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.psn-home :focus-visible {
+  outline: 2px solid #159b69;
+  outline-offset: 3px;
+}
+.psn-home svg {
+  flex-shrink: 0;
+}
+.psn-home h3 {
+  font-size: 18px;
+  line-height: 1.3;
+}
+.psn-home h4 {
+  font-size: 15.75px;
+  line-height: 1.35;
+}
+
+/* 01 — Layout, judul dan tombol */
+.psn-home .section {
+  width: 100%;
+  max-width: var(--content-width);
+  margin: var(--section-gap) auto 0;
+  padding: 0 var(--gutter);
+  scroll-margin-top: 90px;
+}
+.psn-home .section-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 13.5px;
+  margin-bottom: 12.375px;
+}
+.psn-home .section-title > div {
+  flex: 1;
+  min-width: 0;
+}
+.psn-home .section-title h2 {
+  font-size: clamp(23.625px, 1.969vw, 30.375px);
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  font-weight: 800;
+}
+.psn-home .section-title p {
+  width: 100%;
+  max-width: none;
+  color: var(--muted);
+  margin-top: 4.5px;
+  font-size: 14.625px;
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+.psn-home .eyebrow {
+  display: inline-block;
+  background: #b9f2cc;
+  color: #12663a;
+  border-radius: 30px;
+  padding: 3.375px 10.125px;
+  font-size: 11.25px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+}
+.psn-home .btn-primary,
+.psn-home .btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 40.5px;
+  padding: 7.875px 18px;
+  border-radius: 30px;
+  text-decoration: none;
+  font-size: 13.5px;
+  font-weight: 600;
+  border: 1px solid var(--green);
+  text-align: center;
+  line-height: 1.35;
+}
+.psn-home .btn-primary {
+  background: var(--green);
+  color: #fff;
+}
+.psn-home .btn-primary:hover:not(:disabled) {
+  background: #106c36;
+}
+.psn-home .btn-outline {
+  background: transparent;
+  color: var(--green);
+}
+.psn-home .btn-outline:hover {
+  background: #e1f7e9;
+}
+.psn-home .full {
+  width: 100%;
+}
+.psn-home
+  :is(
+    .profile-grid,
+    .map-layout,
+    .progress-grid,
+    .news-grid,
+    .schedule-grid,
+    .prevention-main-grid,
+    .prevention-plus-grid
+  ) {
+  display: grid;
+  gap: var(--grid-gap);
+  align-items: stretch;
+  min-width: 0;
+}
+.psn-home
+  :is(
+    .profile-grid,
+    .map-layout,
+    .progress-grid,
+    .news-grid,
+    .schedule-grid,
+    .prevention-main-grid,
+    .prevention-plus-grid
+  )
+  > * {
+  min-width: 0;
+}
+.psn-home
+  :is(
+    .profile-main,
+    .mini-stats,
+    .legend,
+    .chart-card,
+    .summary-card,
+    .prevention-main-card,
+    .prevention-plus-panel,
+    .schedule-card,
+    .activity-card
+  ) {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: var(--card-padding);
+  min-width: 0;
+}
+
+/* 02 — Hero */
+.psn-home .hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+
+  align-items: center;
+  justify-content: center;
+
+  gap: clamp(24px, 3vw, 42px);
+  min-height: 420px;
+
+  width: 100%;
+  padding: 30px var(--content-inset);
+
+  box-sizing: border-box;
+
+  background: linear-gradient(180deg, #c8fae8 0%, #e3faf1 55%, #f1fbfc 100%);
+
+  scroll-margin-top: 80px;
+}
+
+/* Konten sebelah kiri */
+.psn-home .hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+
+  align-self: stretch;
+  min-width: 0;
+  margin: 0;
+}
+
+/* Label informasi */
+.psn-home .hero-copy .eyebrow {
+  display: inline-flex;
+  align-items: center;
+
+  margin: 0;
+  padding: 6px 12px;
+
+  background: rgba(25, 141, 72, 0.09);
+  color: #168347;
+  border-radius: 6px;
+
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  line-height: 1.3;
+}
+
+/* Judul utama */
+.psn-home .hero h1 {
+  width: 100%;
+  max-width: 680px;
+
+  margin: 14px 0 16px;
+
+  font-size: clamp(32px, 3.2vw, 49px);
+  font-weight: 800;
+  line-height: 1.16;
+  letter-spacing: -0.035em;
+
+  text-wrap: balance;
+}
+
+/* Deskripsi */
+.psn-home .hero-copy p {
+  width: 100%;
+  max-width: 600px;
+
+  margin: 0;
+
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--muted);
+
+  text-align: left;
+}
+
+/* Kontainer tombol */
+.psn-home .hero-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 12px;
+  margin-top: 24px;
+}
+
+/* Tombol hero */
+.psn-home .hero-actions .btn-primary,
+.psn-home .hero-actions .btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 9px;
+  min-height: 44px;
+  padding: 11px 18px;
+
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  text-decoration: none;
+
   box-sizing: border-box;
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  margin: 0;
-  font-family: Inter, Arial, sans-serif;
-  color: var(--text);
-  background: var(--background);
-}
-
-html,
-body,
-#root {
-  width: 100%;
-  max-width: 100%;
-  margin: 0;
-}
-
-body {
-  overflow-x: hidden;
-}
-
-#root {
-  overflow-x: clip;
-}
-
-img,
-svg,
-canvas,
-video {
-  max-width: 100%;
-}
-
-.hero,
-.profile-grid,
-.profile-main,
-.mini-stats,
-.map-layout,
-.map-side,
-.progress-grid,
-.chart-card,
-.summary-card,
-.news-grid,
-.news-list,
-.schedule-grid,
-.schedule-card,
-.activity-card,
-.prevention-main-grid,
-.prevention-plus-grid {
-  min-width: 0;
-}
-
-button,
-a {
-  font: inherit;
-}
-
-button {
-  cursor: pointer;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-img {
-  display: block;
-  max-width: 100%;
-}
-
-/* GENERAL */
-
-.section {
-  max-width: 1300px;
-  margin: auto;
-  padding: 20px 28px;
-}
-
-.section-title {
+.psn-home .hero-image {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 20px;
-  margin-bottom: 10px;
-}
-
-.section-title h2 {
-  font-size: 25px;
-  margin: 0 0 8px;
-  letter-spacing: -0.5px;
-}
-
-.section-title p {
+  justify-content: flex-end;
+  align-self: stretch;
+  width: 100%;
+  min-width: 0;
   margin: 0;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.7;
 }
 
-.eyebrow {
-  display: inline-block;
-  color: var(--primary);
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 1.5px;
+.psn-home .hero-image img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 360px;
+
+  object-fit: contain;
+  object-position: center;
+
+  margin: 0;
+  border-radius: 18px;
+  aspect-ratio: auto;
 }
 
-.btn-primary,
-.btn-outline {
-  min-height: 43px;
-  display: inline-flex;
-  justify-content: center;
+/* 03 — Profil dan statistik */
+.psn-home .profile-grid {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+.psn-home .profile-main {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  gap: 20px;
   align-items: center;
-  gap: 9px;
-  padding: 0 18px;
-  border-radius: 8px;
-  font-size: 12px;
-  font-weight: 700;
-  transition: 0.2s;
 }
-
-.btn-primary {
-  border: 1px solid var(--primary);
-  background: var(--primary);
-  color: white;
-}
-
-.btn-outline {
-  border: 1px solid rgba(255, 255, 255, 0.65);
-  color: white;
+.psn-home .office-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: auto;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 15px;
   background: transparent;
 }
-
-.btn-outline:hover {
-  background: rgba(255, 255, 255, 0.12);
-}
-
-.btn-primary.full {
-  width: 100%;
-}
-
-/* HERO */
-
-.hero {
-  min-height: 421px;
-  padding: 65px 8%;
-  display: grid;
-  grid-template-columns: 1fr 0.9fr;
-  align-items: center;
-  gap: 55px;
-  background:
-    radial-gradient(circle at 5% 10%, #e5f6ed 0, transparent 38%),
-    linear-gradient(120deg, #f3faf5, #eaf5ee);
-}
-
-.hero-copy {
-  max-width: 560px;
-}
-
-.hero-copy h1 {
-  max-width: 520px;
-  margin: 16px 0;
-  font-size: clamp(34px, 4vw, 48px);
-  line-height: 1.15;
-  letter-spacing: -1.5px;
-}
-
-.hero-copy p {
-  max-width: 490px;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.9;
-}
-
-.hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 27px;
-}
-
-.hero .btn-outline {
-  color: var(--primary);
-  border-color: #a7c9b6;
-}
-
-.hero .btn-outline:hover {
-  background: var(--primary-light);
-}
-
-.hero-image {
-  height: 320px;
-  position: relative;
-  border-radius: 18px;
-  overflow: hidden;
-  box-shadow: var(--shadow);
-}
-
-.hero-image img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* PROFILE */
-
-.profile-grid {
-  display: grid;
-  grid-template-columns: 1.8fr 1fr;
-  gap: 12px;
-  align-items: stretch;
-}
-
-/* Card utama profil */
-.profile-main {
-  display: grid;
-  grid-template-columns: 1.1fr 1fr;
-  gap: 24px;
-  align-items: stretch;
-
-  padding: 14px;
-  background: white;
-  border: 1px solid var(--border);
-  border-radius: 13px;
-
-  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.08);
+.psn-home .profile-card {
   min-width: 0;
 }
-
-/* Foto kelurahan */
-.office-img {
-  width: 100%;
-  height: 100%;
-  min-height: 320px;
-  object-fit: cover;
-  border-radius: 13px;
+.psn-home .profile-card h2 {
+  font-size: clamp(23.625px, 2.137vw, 31.5px);
+  line-height: 1.16;
+  margin: 5.625px 0 9px;
 }
-
-/* Deskripsi profil */
-.profile-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-
-  padding: 5px 7px 5px 0;
-  min-width: 0;
-}
-
-.profile-card h2 {
-  margin: 9px 0 12px !important;
-  font-size: 28px !important;
-  line-height: 1.15 !important;
-  font-weight: 800;
-  text-align: left;
-  letter-spacing: -0.7px;
-}
-
-.profile-card h2 em {
-  display: inline-block;
-  font-size: 28px !important;
-  color: var(--primary);
+.psn-home .profile-card em {
   font-style: normal;
-  font-weight: 800;
-}
-
-.profile-card p {
-  color: var(--muted);
-  font-size: 11.5px;
-  line-height: 1.65;
-  text-align: justify;
-  margin: 0 0 15px;
-}
-
-.profile-card .eyebrow {
-  align-self: flex-start;
-}
-
-/* Tombol */
-.profile-card .btn-primary {
-  margin-top: auto;
-  width: 100%;
-  border-radius: 30px;
-}
-
-/* Statistik 2 x 2 */
-.mini-stats {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: 1fr 1fr;
-  gap: 12px;
-  min-width: 0;
-}
-
-/* Card statistik */
-.stat-card {
-  min-width: 0;
-  min-height: 145px;
-
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 12px;
-
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: white;
-
-  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.05);
-}
-
-.stat-icon {
-  width: 60px;
-  height: 60px;
-
-  display: grid;
-  place-items: center;
-
-  border-radius: 11px;
-  flex-shrink: 0;
-}
-
-.stat-icon svg {
-  width: 40px;
-  height: 40px;
-}
-
-.stat-icon.blue {
-  color: #3987d9;
-  background: #dceeff;
-}
-
-.stat-icon.red {
-  color: var(--red);
-  background: #ffe1e2;
-}
-
-.stat-icon.yellow {
-  color: #bd8b23;
-  background: #fff2a5;
-}
-
-.stat-icon.green {
   color: var(--green);
-  background: #c9f7d1;
 }
-
-.stat-info {
+.psn-home .profile-card p {
+  text-align: justify;
+  font-size: 14.625px;
+  margin-bottom: 12.375px;
+}
+.psn-home .mini-stats {
+  display: grid;
+  gap: 7.875px;
+  padding: 9px;
+}
+.psn-home .stat-card,
+.psn-home .summary-item {
+  display: flex;
+  align-items: center;
+  gap: 10.125px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7.875px 10.125px;
   min-width: 0;
 }
-
-.stat-card small {
+.psn-home .stat-card > div,
+.psn-home .summary-item > div {
+  min-width: 0;
+}
+.psn-home .stat-card small,
+.psn-home .summary-item small {
   display: block;
   color: var(--muted);
-  font-size: 15px;
-  line-height: 1.4;
+  font-size: 12.375px;
 }
-
-.stat-card strong {
+.psn-home .stat-card strong {
   display: block;
-  margin-top: 4px;
-  font-size: 25px;
-  font-weight: 800;
+  font-size: clamp(19.125px, 1.631vw, 25.875px);
   line-height: 1.2;
 }
-
-/* MAP */
-.map-layout {
+.psn-home .stat-icon,
+.psn-home .prevention-plus-icon,
+.psn-home .prevention-main-icon {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 250px;
-  gap: 15px;
+  place-items: center;
+  flex-shrink: 0;
+  width: 48.375px;
+  aspect-ratio: 1;
+  border-radius: 8px;
+}
+.psn-home .stat-icon svg {
+  width: 55%;
+  height: 55%;
+}
+.psn-home .blue {
+  background: #d5ebff;
+  color: #175b93;
+}
+.psn-home .red {
+  background: #ffd5d5;
+  color: #a62835;
+}
+.psn-home .yellow {
+  background: #fff0ba;
+  color: #806300;
+}
+.psn-home .green,
+.psn-home .prevention-main-icon {
+  background: #c7f2cc;
+  color: #176c39;
+}
+.psn-home .purple {
+  background: #ecd9fa;
+  color: #803a9d;
+}
+.psn-home .teal {
+  background: #c8f3ed;
+  color: #167a70;
+}
+
+/* 04 — Peta Leaflet */
+
+.psn-home .map-layout,
+.psn-home .progress-grid {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+
+.psn-home .map-layout {
   align-items: stretch;
 }
 
-.map-canvas {
+/* Kontainer peta */
+.psn-home .map-canvas {
   position: relative;
-  width: 100%;
-  height: 100%;
+  min-width: 0;
   min-height: 420px;
+  border-radius: var(--radius);
   overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: #e8f1ed;
-  z-index: 1;
+  isolation: isolate;
+  background: #e5efeb;
 }
 
-.leaflet-map {
+.psn-home .leaflet-map {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  min-height: 420px;
-  border-radius: 12px;
+  z-index: 0;
 }
 
-.leaflet-container {
-  width: 100%;
-  height: 100%;
-  font-family: inherit;
-  background: #e8f1ed;
-  z-index: 1;
-}
-
-.rw-label {
-  background: transparent;
-  border: none;
-  box-shadow: none;
-}
-
-.rw-label::before {
-  display: none;
-}
-
-.rw-label div {
-  display: inline-block;
-  background: rgba(255, 255, 255, 0.95);
-  color: #065f46;
-  border: 1px solid #047857;
-  border-radius: 5px;
-  padding: 4px 7px;
-  font-size: 12px;
-  font-weight: bold;
-  text-align: center;
-  white-space: nowrap;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
-}
-
-.popup-rw h3 {
-  color: #047857;
-  margin: 0 0 10px;
-  font-size: 16px;
-}
-
-.popup-rw p {
-  margin: 6px 0;
-  font-size: 12px;
-  color: #334155;
-}
-
-.map-credit {
+/* Status pemuatan peta */
+.psn-home .map-status {
   position: absolute;
-  right: 10px;
-  bottom: 10px;
   z-index: 500;
-  padding: 6px 9px;
-  border-radius: 5px;
-  background: white;
-  color: var(--muted);
-  font-size: 9px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  top: 11.25px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 75%;
+  background: #fff;
+  padding: 9px;
+  border-radius: 7px;
+  box-shadow: var(--shadow);
+  font-size: 13.5px;
 }
 
-.map-status {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  z-index: 500;
-  max-width: calc(100% - 24px);
-  padding: 9px 12px;
-  border-radius: 6px;
-  background: white;
-  color: #334155;
-  font-size: 11px;
-  line-height: 1.5;
-  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.15);
+.psn-home .map-error,
+.psn-home .news-error {
+  color: #a52727;
 }
 
-.map-error {
-  color: #dc2626;
-}
-
-.map-side {
+/* Panel sebelah kanan */
+.psn-home .map-side {
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 12px;
   min-width: 0;
 }
 
-.legend,
-.area-detail {
-  padding: 20px;
-  background: white;
-  border: 1px solid var(--border);
-  border-radius: 12px;
+/* Keterangan peta */
+.psn-home .legend {
+  display: grid;
+  gap: 9px;
+  padding: 16px 18px;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
-.legend b {
-  display: block;
-  margin-bottom: 15px;
-  font-size: 13px;
+.psn-home .legend > b {
+  font-size: 15px;
+  margin-bottom: 2px;
 }
 
-.legend span {
+.psn-home .legend span,
+.psn-home .chart-legend span {
   display: flex;
   align-items: center;
-  gap: 9px;
-  margin: 11px 0;
-  color: var(--muted);
-  font-size: 11px;
+  gap: 7.875px;
 }
 
-.dot {
-  width: 9px;
-  height: 9px;
+.psn-home .legend small {
+  color: var(--muted);
+  font-size: 12.375px;
+  line-height: 1.5;
+}
+
+/* Indikator warna */
+.psn-home .dot {
   display: inline-block;
+  width: 12.375px;
+  height: 12.375px;
   border-radius: 50%;
   flex-shrink: 0;
 }
 
-.green-dot {
-  background: var(--green);
+.psn-home .green-dot {
+  background: #23c65b;
 }
 
-.yellow-dot {
-  background: var(--yellow);
+.psn-home .yellow-dot {
+  background: #f5d638;
 }
 
-.red-dot {
-  background: var(--red);
+.psn-home .red-dot {
+  background: #ef5148;
 }
 
-.area-detail {
-  min-width: 0;
-}
-
-.area-detail h3 {
-  margin: 8px 0 18px;
-  font-size: 22px;
-  color: var(--text);
-  overflow-wrap: anywhere;
-}
-
-.detail-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--border);
-  font-size: 11px;
-}
-
-.detail-row span {
-  color: var(--muted);
-}
-
-.detail-row b {
-  text-align: right;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-
-.map-detail-note {
-  margin: 15px 0 0;
-  color: var(--muted);
-  font-size: 10px;
-  line-height: 1.6;
-}
-
-/* PROGRESS */
-
-.progress-grid {
-  display: grid;
-  grid-template-columns: 1.5fr 0.8fr;
-  gap: 20px;
-}
-
-.chart-card,
-.summary-card {
-  padding: 23px;
-  background: white;
-  border: 1px solid var(--border);
-  border-radius: 13px;
-}
-
-.chart-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 15px;
-}
-
-.big-number {
-  font-size: 32px;
-}
-
-.growth {
-  margin-left: 10px;
-  color: var(--green);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.chart-heading small {
-  display: block;
-  margin-top: 5px;
-  color: var(--muted);
-  font-size: 10px;
-}
-
-.period-btn {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 12px;
-  background: white;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  color: var(--muted);
-  font-size: 10px;
-}
-
-.chart-wrap {
-  width: 100%;
-  height: 245px;
-  margin-top: 18px;
-}
-
-.chart-legend {
-  display: flex;
-  justify-content: center;
-  gap: 25px;
-  color: var(--muted);
-  font-size: 10px;
-}
-
-.chart-legend span {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.dash {
-  width: 20px;
-  border-top: 2px dashed var(--yellow);
-}
-
-.summary-card h3 {
-  margin: 0 0 20px;
-  font-size: 15px;
-}
-
-.summary-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 13px 0;
-  border-bottom: 1px solid var(--border);
-}
-
-.summary-item svg {
-  width: 19px;
-  color: var(--primary);
-}
-
-.summary-item small,
-.summary-item b {
-  display: block;
-}
-
-.summary-item small {
-  color: var(--muted);
-  font-size: 10px;
-}
-
-.summary-item b {
-  margin-top: 4px;
-  font-size: 15px;
-}
-
-.progress-label {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: 20px;
-  font-size: 10px;
-}
-
-.progress-track {
-  height: 8px;
-  margin-top: 10px;
-  overflow: hidden;
-  border-radius: 10px;
-  background: #edf1ed;
-}
-
-.progress-track i {
-  display: block;
-  width: 92.3%;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--green);
-}
-
-.hint {
-  display: flex;
-  align-items: flex-start;
-  gap: 7px;
-  color: #b17a20;
-  font-size: 10px;
-  line-height: 1.6;
-  margin-top: 15px;
-}
-
-/* SECTION PENCEGAHAN DBD */
-.prevention-section {
-  width: 100%;
-}
-
-.prevention-main-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
-  margin-bottom: 22px;
-}
-
-.prevention-main-card {
+/* Detail wilayah */
+.psn-home .area-detail {
   display: flex;
   flex-direction: column;
-  padding: 24px;
-  background: white;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
-}
+  justify-content: space-between;
+  flex: 1;
+  gap: 8px;
 
-.prevention-main-icon {
-  width: 76px;
-  height: 76px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 12px;
-  border-radius: 17px;
-  background: #a8eabb;
-  color: #176331;
-}
-
-.prevention-number {
-  margin-bottom: 5px;
-  color: #168044;
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.prevention-main-card h3 {
-  margin: 0 0 7px;
-  color: var(--text);
-  font-size: 19px;
-  font-weight: 800;
-}
-
-.prevention-description {
-  margin: 0;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.65;
-  text-align: justify;
-}
-
-.prevention-tip {
-  display: flex;
-  align-items: flex-start;
-  gap: 7px;
-  margin-top: 16px;
-  padding: 15px;
-  background: #f1f8f8;
-  border-radius: 12px;
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.6;
-}
-
-.prevention-tip b {
-  flex-shrink: 0;
-  color: var(--text);
-}
-
-/* LANGKAH PLUS */
-.prevention-plus-panel {
-  padding: 25px;
-  background: white;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
-}
-
-.prevention-plus-panel > h3 {
-  margin: 0 0 24px;
-  color: var(--text);
-  font-size: 19px;
-  font-weight: 800;
-}
-
-.prevention-plus-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
-}
-
-.prevention-plus-card {
-  display: flex;
-  align-items: flex-start;
-  gap: 15px;
   min-width: 0;
-  padding: 17px;
-  border: 1px solid var(--border);
-  border-radius: 13px;
-  transition:
-    border-color 0.2s,
-    transform 0.2s;
+  padding: 18px;
+
+  background: #e1eff7;
+  border-radius: var(--radius);
 }
 
-.prevention-plus-card:hover {
-  border-color: var(--primary);
-  transform: translateY(-2px);
+.psn-home .area-detail h3 {
+  font-size: 20px;
+  line-height: 1.3;
+  margin: 3px 0 5px;
 }
 
-.prevention-plus-icon {
-  width: 54px;
-  height: 54px;
-  min-width: 54px;
+/* Baris informasi wilayah */
+.psn-home .detail-row,
+.psn-home .progress-label {
   display: flex;
+  justify-content: space-between;
+  gap: 9px;
+  margin: 5.625px 0;
+  font-size: 13.5px;
+}
+
+.psn-home .area-detail .detail-row {
   align-items: center;
-  justify-content: center;
-  border-radius: 13px;
-}
-
-.prevention-plus-icon.green {
-  background: #a8eabb;
-  color: #176331;
-}
-
-.prevention-plus-icon.blue {
-  background: #b5d2f5;
-  color: #153e9c;
-}
-
-.prevention-plus-icon.purple {
-  background: #e9b0ed;
-  color: #78177f;
-}
-
-.prevention-plus-icon.red {
-  background: #fac3c3;
-  color: #b91c1c;
-}
-
-.prevention-plus-icon.teal {
-  background: #a8eadb;
-  color: #08745f;
-}
-
-.prevention-plus-icon.yellow {
-  background: #f5ff91;
-  color: #777b00;
-}
-
-.prevention-plus-card h4 {
-  margin: 2px 0 5px;
-  color: var(--text);
+  margin: 0;
+  padding: 5px 0;
   font-size: 14px;
-  font-weight: 800;
+}
+
+/* Tombol detail */
+.psn-home .area-detail .full {
+  margin-top: 8px;
+  min-height: 40px;
+}
+
+/* 05 — Grafik ABJ */
+.psn-home #perkembangan {
+  --abj-green: #168b46;
+  --abj-chart-green: #20b96b;
+  --abj-target: #e5a63a;
+  --abj-border: var(--line, #dce8e3);
+  --abj-text: var(--ink, #12231c);
+  --abj-muted: var(--muted, #52665e);
+}
+
+/* Layout utama */
+
+.psn-home #perkembangan .progress-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: var(--grid-gap, 16px);
+}
+
+/* Kartu grafik dan ringkasan */
+
+.psn-home #perkembangan .chart-card,
+.psn-home #perkembangan .summary-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+  padding: var(--card-padding, 16px);
+  background: #ffffff;
+  border: 1px solid var(--abj-border);
+  border-radius: var(--radius, 15px);
+  box-shadow: var(--shadow, 0 3px 8px rgba(23, 62, 48, 0.08));
+  box-sizing: border-box;
+}
+
+/* Header grafik */
+
+.psn-home #perkembangan .chart-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.psn-home #perkembangan .abj-heading-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 1;
+  min-width: 0;
+  gap: 4px;
+}
+
+.psn-home #perkembangan .abj-heading-label {
+  display: block;
+  color: var(--abj-muted);
+  font-size: 13.5px;
+  font-weight: 500;
   line-height: 1.4;
 }
 
-.prevention-plus-card p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.65;
-  text-align: justify;
-}
-
-/* NEWS */
-
-.text-link {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--primary);
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.news-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 22px;
-}
-
-.featured-news {
-  height: 400px;
-  position: relative;
-  overflow: hidden;
-  border-radius: 13px;
-}
-
-.featured-news img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.featured-overlay {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding: 25px;
-  color: white;
-  background: linear-gradient(transparent 15%, rgba(0, 0, 0, 0.78));
-}
-
-.tag {
-  width: fit-content;
-  padding: 6px 9px;
-  border-radius: 5px;
-  background: var(--primary);
-  color: white;
-  font-size: 9px;
-  font-weight: 700;
-  text-transform: uppercase;
-}
-
-.featured-overlay small {
-  margin-top: 12px;
-  font-size: 10px;
-}
-
-.featured-overlay h3 {
-  margin: 8px 0;
-  font-size: 23px;
-}
-
-.featured-overlay p {
-  max-width: 440px;
-  margin: 0;
-  font-size: 11px;
-  line-height: 1.7;
-}
-
-.news-list {
-  display: flex;
-  flex-direction: column;
-  gap: 13px;
-}
-
-.news-row {
-  min-height: 108px;
-  display: flex;
-  gap: 14px;
-  padding: 10px;
-  background: white;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-}
-
-.news-row img {
-  width: 120px;
-  min-width: 120px;
-  height: 105px;
-  object-fit: cover;
-  border-radius: 7px;
-}
-
-.news-row > div {
-  min-width: 0;
-}
-
-.muted-tag {
-  display: inline-block;
-  padding: 4px 7px;
-  background: var(--primary-light);
-  color: var(--primary);
-}
-
-.news-row small {
-  margin-left: 8px;
-  color: var(--muted);
-  font-size: 9px;
-}
-
-.news-row h3 {
-  margin: 7px 0 4px;
-  font-size: 12px;
-}
-
-.news-row p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 10px;
-  line-height: 1.6;
-}
-
-/* SCHEDULE */
-
-.schedule-grid {
-  display: grid;
-  grid-template-columns: 1fr 0.9fr;
-  gap: 20px;
-}
-
-.schedule-card,
-.activity-card {
-  padding: 22px;
-  background: white;
-  border: 1px solid var(--border);
-  border-radius: 13px;
-}
-
-.schedule-description {
-  margin: -5px 0 18px;
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.7;
-}
-
-.card-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 18px;
-}
-
-.card-head b {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-}
-
-.card-head b svg {
-  color: var(--primary);
-}
-
-.card-head > span {
-  color: var(--muted);
-  font-size: 10px;
-}
-
-/* Jadwal PSN */
-.schedule-days {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin: 22px 0;
-}
-
-.schedule-day {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 17px 14px;
-  background: var(--primary-light);
-  border-radius: 10px;
-  color: var(--primary);
-  font-size: 13px;
-}
-
-.schedule-day svg {
-  flex-shrink: 0;
-}
-
-/* Informasi Cegah DBD */
-.schedule-note {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 16px;
-  background: var(--primary-light);
-  border-radius: 10px;
-  color: var(--primary);
-}
-
-.schedule-note svg {
-  flex-shrink: 0;
-}
-
-.schedule-note b {
-  font-size: 13px;
-}
-
-.schedule-note p {
-  margin: 6px 0 0;
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.7;
-}
-
-/* Dokumentasi Kegiatan */
-.activity-image {
-  position: relative;
-  height: 270px;
-  overflow: hidden;
-  border-radius: 10px;
-}
-
-.activity-image img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.activity-image > div {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  padding: 35px 15px 15px;
-  color: white;
-  background: linear-gradient(transparent, rgba(0, 0, 0, 0.75));
-}
-
-.activity-image b,
-.activity-image small {
+.psn-home #perkembangan .big-number {
   display: block;
+  color: var(--abj-text);
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
 }
 
-.activity-image b {
-  font-size: 13px;
+.psn-home #perkembangan .chart-heading small {
+  display: block;
+  margin: 2px 0 0;
+  color: var(--abj-muted);
+  font-size: 13.5px;
+  line-height: 1.5;
 }
 
-.activity-image small {
-  margin-top: 5px;
-  font-size: 10px;
-  opacity: 0.9;
-}
+/* Filter periode */
 
-.activity-image {
-  height: 270px;
+.psn-home #perkembangan .abj-filter-wrapper {
   position: relative;
-  overflow: hidden;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.psn-home #perkembangan .period-btn {
+  display: block;
+  min-width: 160px;
+  max-width: 100%;
+  min-height: 34px;
+  padding: 7px 32px 7px 13px;
+  color: var(--abj-text);
+  background: #ffffff;
+  border: 1px solid var(--abj-border);
+  border-radius: 20px;
+  font-family: inherit;
+  font-size: 12.375px;
+  font-weight: 500;
+  line-height: 1.5;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.psn-home #perkembangan .period-btn:hover {
+  background: #f6fbf8;
+  border-color: #9bcbb0;
+}
+
+.psn-home #perkembangan .period-btn:focus-visible,
+.psn-home #perkembangan .abj-filter-field select:focus-visible {
+  outline: none;
+  border-color: var(--abj-green);
+  box-shadow: 0 0 0 3px rgba(22, 139, 70, 0.12);
+}
+
+.psn-home #perkembangan .abj-select-icon {
+  position: absolute;
+  top: 50%;
+  right: 11px;
+  width: 15px;
+  height: 15px;
+  color: var(--abj-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* Filter kustom */
+
+.psn-home #perkembangan .abj-custom-filter {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 15px;
+  padding: 12px;
+  background: #f6fbf8;
+  border: 1px solid #e0ebe4;
   border-radius: 9px;
 }
 
-.activity-image img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.psn-home #perkembangan .abj-filter-field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 6px;
 }
 
-.activity-image > div {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  padding: 17px;
-  color: white;
-  background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+.psn-home #perkembangan .abj-filter-field label {
+  font-size: 11.5px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
-.activity-image b,
-.activity-image small {
+.psn-home #perkembangan .abj-filter-field select {
   display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 37px;
+  padding: 8px 30px 8px 10px;
+  color: var(--abj-text);
+  background: #ffffff;
+  border: 1px solid var(--abj-border);
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 12.5px;
+  line-height: 1.4;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  text-overflow: ellipsis;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
-.activity-image b {
-  font-size: 13px;
+.psn-home #perkembangan .abj-filter-field select:hover {
+  border-color: #9bcbb0;
 }
 
-.activity-image small {
-  margin-top: 5px;
-  font-size: 10px;
+.psn-home #perkembangan .abj-filter-field select:disabled {
+  color: #94a3b8;
+  background: #f1f5f9;
+  cursor: not-allowed;
 }
 
-/* HELP BUTTON */
+/* Area grafik */
 
-.help-fab {
-  position: fixed;
-  right: 24px;
-  bottom: 24px;
-  z-index: 90;
-  width: 48px;
-  height: 48px;
-  display: grid;
-  place-items: center;
-  border: 0;
+.psn-home #perkembangan .chart-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 0 220px;
+  width: 100%;
+  min-width: 0;
+  height: 220px;
+  min-height: 220px;
+  margin-top: 12px;
+}
+
+.psn-home #perkembangan .chart-wrap .recharts-responsive-container {
+  min-width: 0;
+}
+
+.psn-home #perkembangan .chart-wrap .recharts-wrapper {
+  outline: none;
+}
+
+.psn-home #perkembangan .chart-wrap .recharts-surface {
+  overflow: visible;
+}
+
+/* Tooltip grafik */
+
+.psn-home #perkembangan .abj-tooltip {
+  min-width: 190px;
+  max-width: 270px;
+  padding: 12px;
+  color: var(--abj-text);
+  background: #ffffff;
+  border: 1px solid var(--abj-border);
+  border-radius: 9px;
+  box-shadow: 0 4px 16px rgba(23, 62, 48, 0.12);
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.psn-home #perkembangan .abj-tooltip > strong {
+  display: block;
+  margin-bottom: 9px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e7efeb;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.psn-home #perkembangan .abj-tooltip-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-top: 6px;
+}
+
+.psn-home #perkembangan .abj-tooltip-row span {
+  color: var(--abj-muted);
+}
+
+.psn-home #perkembangan .abj-tooltip-row b {
+  color: var(--abj-green);
+  font-weight: 600;
+}
+
+/* Legenda grafik */
+
+.psn-home #perkembangan .chart-legend {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-top: 10px;
+  color: var(--abj-text);
+  font-size: 12.375px;
+}
+
+.psn-home #perkembangan .chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.psn-home #perkembangan .chart-legend .dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
   border-radius: 50%;
-  color: white;
-  background: var(--primary);
-  box-shadow: var(--shadow);
 }
 
-.help-fab:hover {
-  background: var(--primary-dark);
+.psn-home #perkembangan .chart-legend .green-dot {
+  background: var(--abj-chart-green);
 }
 
-/* RESPONSIVE */
+.psn-home #perkembangan .dash {
+  display: inline-block;
+  width: 23px;
+  flex-shrink: 0;
+  border-top: 2px dashed var(--abj-target);
+}
 
-/* Laptop dan tablet besar */
-@media (max-width: 1050px) {
-  .topbar {
-    padding: 0 3%;
-    gap: 15px;
-  }
+/* Keterangan data grafik */
 
-  .nav {
-    gap: 13px;
-  }
+.psn-home #perkembangan .abj-chart-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin-top: 13px;
+  padding-top: 11px;
+  color: var(--abj-muted);
+  border-top: 1px solid #e7efeb;
+  font-size: 11.5px;
+  line-height: 1.6;
+}
 
-  .nav a {
-    font-size: 10px;
-  }
+.psn-home #perkembangan .abj-chart-note > svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #64748b;
+}
 
-  .profile-grid {
-    grid-template-columns: 1fr;
-  }
+.psn-home #perkembangan .abj-chart-note > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
 
-  .mini-stats {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-template-rows: auto;
-  }
+/* Ringkasan pemeriksaan */
 
-  .prevention-main-grid,
-  .prevention-plus-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+.psn-home #perkembangan .summary-card {
+  justify-content: flex-start;
+  align-self: stretch;
+  gap: 10px;
+}
+
+.psn-home #perkembangan .abj-summary-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.psn-home #perkembangan .summary-card h3 {
+  margin: 0;
+  color: var(--abj-text);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.psn-home #perkembangan .abj-summary-heading > small {
+  display: block;
+  color: var(--abj-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.psn-home #perkembangan .abj-summary-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+/* Item statistik */
+
+.psn-home #perkembangan .summary-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 54px;
+  margin: 0;
+  padding: 7px 10px;
+  background: #ffffff;
+  border: 1px solid var(--abj-border);
+  border-radius: 9px;
+  box-sizing: border-box;
+}
+
+.psn-home #perkembangan .abj-summary-value {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+}
+
+.psn-home #perkembangan .summary-item small {
+  display: block;
+  color: var(--abj-muted);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.psn-home #perkembangan .summary-item b {
+  display: block;
+  color: var(--abj-text);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* Ikon statistik */
+
+.psn-home #perkembangan .summary-item .stat-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 8px;
+}
+
+.psn-home #perkembangan .summary-item .stat-icon svg {
+  width: 21px;
+  height: 21px;
+  stroke-width: 1.8;
+}
+
+.psn-home #perkembangan .stat-icon.yellow {
+  color: #8b690d;
+  background: #fff0b7;
+}
+
+.psn-home #perkembangan .stat-icon.red {
+  color: #a52737;
+  background: #fbd5d8;
+}
+
+.psn-home #perkembangan .stat-icon.blue {
+  color: #176493;
+  background: #d3eafa;
+}
+
+.psn-home #perkembangan .stat-icon.green {
+  color: #168b46;
+  background: #d9f2e3;
+}
+
+/* Capaian target ABJ */
+
+.psn-home #perkembangan .abj-target-section {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  gap: 7px;
+  margin-top: 0;
+  padding-top: 2px;
+}
+
+.psn-home #perkembangan .progress-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  color: var(--abj-text);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.psn-home #perkembangan .progress-label b {
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.psn-home #perkembangan .progress-track {
+  width: 100%;
+  height: 9px;
+  flex-shrink: 0;
+  background: #dce8e3;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.psn-home #perkembangan .progress-track i {
+  display: block;
+  max-width: 100%;
+  height: 100%;
+  background: #22b86a;
+  border-radius: 20px;
+  transition: width 0.35s ease;
+}
+
+/* Informasi capaian target */
+
+.psn-home #perkembangan .hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 9px 11px;
+  border-radius: 7px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.psn-home #perkembangan .hint svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.psn-home #perkembangan .hint-warning {
+  color: #855c13;
+  background: #fff6d9;
+}
+
+.psn-home #perkembangan .hint-success {
+  color: #168b46;
+  background: #e5f7ed;
+}
+
+.psn-home #perkembangan .hint-empty {
+  color: #64748b;
+  background: #f1f5f9;
+}
+
+/* Loading dan data kosong */
+
+.psn-home #perkembangan .abj-chart-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 0;
+  gap: 10px;
+  padding: 20px;
+  color: #64748b;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.psn-home #perkembangan .abj-chart-state > svg {
+  color: #94a3b8;
+}
+
+.psn-home #perkembangan .abj-chart-state strong {
+  color: var(--abj-text);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.psn-home #perkembangan .abj-chart-state p {
+  max-width: 320px;
+  margin: 0;
+  color: var(--abj-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.psn-home #perkembangan .abj-chart-error > svg {
+  color: #dc2626;
+}
+
+.psn-home #perkembangan .abj-chart-state > .abj-loading-icon {
+  color: var(--abj-green);
+  animation: abj-spin 0.9s linear infinite;
+}
+
+@keyframes abj-spin {
+  to {
+    transform: rotate(360deg);
   }
+}
+
+/* Tombol coba lagi */
+
+.psn-home #perkembangan .abj-retry-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 4px;
+  padding: 8px 14px;
+  color: #ffffff;
+  background: var(--abj-green);
+  border: none;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.psn-home #perkembangan .abj-retry-button:hover {
+  background: #126d37;
+}
+
+.psn-home #perkembangan .abj-retry-button:focus-visible {
+  outline: 2px solid var(--abj-green);
+  outline-offset: 3px;
+}
+
+/* Peringatan pembaruan data */
+
+.psn-home #perkembangan .abj-refresh-warning {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 10px;
+  padding: 9px 10px;
+  color: #855c13;
+  background: #fff6d9;
+  border-radius: 7px;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.psn-home #perkembangan .abj-refresh-warning svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.psn-home #perkembangan .abj-refresh-warning span {
+  flex: 1;
+}
+
+.psn-home #perkembangan .abj-refresh-warning button {
+  padding: 0;
+  color: #855c13;
+  background: transparent;
+  border: none;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Penyesuaian tinggi dan jarak kartu */
+.psn-home #perkembangan .summary-card > :last-child,
+.psn-home #perkembangan .abj-target-section > :last-child {
+  margin-bottom: 0;
+}
+
+.psn-home #perkembangan .hint p {
+  margin: 0;
 }
 
 /* Tablet */
-@media (max-width: 900px) {
-  .hero {
-    gap: 30px;
-    padding-left: 5%;
-    padding-right: 5%;
-  }
-
-  .profile-main {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .map-layout {
+@media (max-width: 1024px) {
+  .psn-home #perkembangan .progress-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .map-canvas,
-  .leaflet-map {
-    min-height: 350px;
-    height: 350px;
-  }
-
-  .map-side {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .progress-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .schedule-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .news-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .featured-news {
-    height: 330px;
-  }
-}
-
-/* Tablet kecil dan HP */
-@media (max-width: 760px) {
-  .topbar {
-    position: relative;
-    min-height: 70px;
-    padding: 0 18px;
-  }
-
-  .brand-divider,
-  .psn-mark {
-    display: none;
-  }
-
-  .mobile-menu {
-    display: block;
-    margin-left: auto;
-  }
-
-  .nav {
-    display: none;
-    position: absolute;
-    top: 70px;
-    left: 0;
-    right: 0;
-    width: 100%;
-    padding: 18px;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0;
-    background: white;
-    border-bottom: 1px solid var(--border);
-    box-shadow: var(--shadow);
-    z-index: 1000;
-  }
-
-  .nav.open {
-    display: flex;
-  }
-
-  .nav a {
-    padding: 13px 5px;
-    font-size: 13px;
-  }
-
-  .login-btn {
-    justify-content: center;
-    margin-top: 10px;
-  }
-
-  .hero {
-    width: 100%;
-    grid-template-columns: minmax(0, 1fr);
-    padding: 40px 22px;
-    gap: 25px;
-  }
-
-  .hero-copy,
-  .hero-copy h1,
-  .hero-copy p {
-    max-width: 100%;
-    min-width: 0;
-  }
-
-  .hero-copy h1 {
-    font-size: 36px;
-  }
-
-  .hero-image {
-    width: 100%;
-    height: 240px;
-  }
-
-  .section {
-    width: 100%;
-    padding: 35px 20px;
-  }
-
-  .section-title h2 {
-    font-size: 21px;
-  }
-
-  .profile-grid,
-  .map-layout,
-  .progress-grid,
-  .news-grid,
-  .schedule-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .profile-main {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .office-img {
-    width: 100%;
-    min-height: 220px;
-    max-height: 250px;
-  }
-
-  .profile-card {
-    padding: 5px;
-  }
-
-  .mini-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .map-side {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .map-canvas,
-  .leaflet-map {
-    width: 100%;
-    min-height: 320px;
-    height: 320px;
-  }
-
-  .featured-news {
-    height: 300px;
-  }
-
-  .prevention-main-grid,
-  .prevention-plus-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .footer-inner {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 25px;
+  .psn-home #perkembangan .chart-wrap {
+    flex-basis: 260px;
+    height: 260px;
+    min-height: 260px;
   }
 }
 
 /* HP */
 @media (max-width: 600px) {
-  .section {
-    padding: 30px 16px;
-  }
-
-  .hero {
-    padding: 35px 18px;
-  }
-
-  .hero-copy h1 {
-    font-size: 32px;
-  }
-
-  .hero-image {
-    height: 210px;
-  }
-
-  .map-canvas,
-  .leaflet-map {
-    min-height: 350px;
-    height: 350px;
-  }
-
-  .map-side {
+  .psn-home #perkembangan .progress-grid {
     gap: 12px;
   }
 
-  .legend,
-  .area-detail {
-    padding: 15px;
-  }
-
-  .rw-label div {
-    padding: 3px 5px;
-    font-size: 10px;
-  }
-
-  .map-credit {
-    right: 7px;
-    bottom: 7px;
-    font-size: 8px;
-  }
-
-  .mini-stats {
-    gap: 9px;
-  }
-
-  .stat-card {
+  .psn-home #perkembangan .chart-card,
+  .psn-home #perkembangan .summary-card {
     padding: 12px;
   }
 
-  .stat-icon {
-    width: 48px;
-    height: 48px;
-  }
-
-  .stat-icon svg {
-    width: 30px;
-    height: 30px;
-  }
-
-  .stat-card small {
-    font-size: 12px;
-  }
-
-  .stat-card strong {
-    font-size: 20px;
-  }
-
-  .chart-card,
-  .summary-card {
-    padding: 16px;
-  }
-
-  .chart-heading {
-    flex-direction: column;
-  }
-
-  .chart-wrap {
-    width: 100%;
-    min-width: 0;
-    overflow: hidden;
-  }
-
-  .chart-legend {
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-
-  .prevention-main-card,
-  .prevention-plus-panel {
-    padding: 18px;
-  }
-
-  .prevention-plus-card {
-    padding: 13px;
-  }
-
-  .featured-news {
-    height: 270px;
-  }
-
-  .featured-overlay {
-    padding: 17px;
-  }
-
-  .featured-overlay h3 {
-    font-size: 19px;
-  }
-
-  .news-row {
+  .psn-home #perkembangan .chart-heading {
     gap: 10px;
   }
 
-  .news-row img {
-    width: 90px;
-    min-width: 90px;
-    height: 95px;
+  .psn-home #perkembangan .big-number {
+    font-size: 30px;
   }
 
-  .news-row p {
-    display: none;
-  }
-
-  .schedule-days {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 9px;
-  }
-
-  .schedule-day {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-    padding: 13px;
-    font-size: 12px;
-  }
-
-  .activity-image {
-    height: 220px;
-  }
-
-  .footer-inner {
+  .psn-home #perkembangan .abj-custom-filter {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .help-fab {
-    right: 15px;
-    bottom: 15px;
-  }
-}
-
-/* HP kecil */
-@media (max-width: 380px) {
-  .hero-copy h1 {
-    font-size: 28px;
-  }
-
-  .section {
-    padding-left: 13px;
-    padding-right: 13px;
-  }
-
-  .mini-stats {
-    gap: 7px;
-  }
-
-  .stat-card {
+    gap: 8px;
+    margin-top: 10px;
     padding: 10px;
   }
 
-  .stat-card strong {
+  .psn-home #perkembangan .chart-wrap {
+    flex-basis: 240px;
+    height: 240px;
+    min-height: 240px;
+  }
+
+  .psn-home #perkembangan .summary-item {
+    min-height: 48px;
+    gap: 10px;
+  }
+
+  .psn-home #perkembangan .summary-item .stat-icon {
+    width: 38px;
+    height: 38px;
+  }
+
+  .psn-home #perkembangan .summary-item b {
     font-size: 18px;
   }
 
-  .schedule-day {
+  .psn-home #perkembangan .summary-item small,
+  .psn-home #perkembangan .progress-label,
+  .psn-home #perkembangan .progress-label b {
+    font-size: 12.5px;
+  }
+
+  .psn-home #perkembangan .hint {
+    font-size: 12px;
+  }
+
+  .psn-home #perkembangan .abj-chart-state {
+    min-height: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .psn-home #perkembangan .abj-chart-state > .abj-loading-icon {
+    animation: none;
+  }
+
+  .psn-home #perkembangan .progress-track i {
+    transition: none;
+  }
+}
+
+/* Filter bersama dan pemilihan periode */
+.psn-home #perkembangan .chart-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: start;
+  gap: 12px;
+}
+.psn-home #perkembangan .abj-toolbar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  align-self: flex-start;
+
+  gap: 6px;
+  padding: 7px;
+
+  height: auto;
+  min-height: 0;
+
+  background: #f6fbf8;
+  border: 1px solid #dce8e3;
+  border-radius: 10px;
+}
+.psn-home #perkembangan .abj-toolbar .abj-custom-filter {
+  grid-column: 1 / -1;
+
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+
+  background: transparent;
+  border: 0;
+}
+.psn-home #perkembangan .abj-toolbar .abj-filter-wrapper {
+  width: 100%;
+}
+.psn-home #perkembangan .abj-toolbar select {
+  width: 100%;
+  min-width: 0;
+  min-height: 30px;
+  height: 30px;
+
+  padding: 4px 25px 4px 9px;
+
+  font-size: 12px;
+  box-sizing: border-box;
+}
+.psn-home #perkembangan .abj-toolbar .abj-filter-field {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.psn-home #perkembangan .abj-toolbar .abj-filter-field label {
+  font-size: 11.5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.psn-home #perkembangan .abj-toolbar .abj-filter-field .abj-filter-wrapper {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+.psn-home #perkembangan .abj-toolbar .abj-filter-field select {
+  padding: 6px 24px 6px 8px;
+  font-size: 12px;
+}
+.psn-home #perkembangan .chart-card {
+  container-type: inline-size;
+}
+@container (max-width: 740px) {
+  .psn-home #perkembangan .chart-heading {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container (max-width: 490px) {
+  .psn-home #perkembangan .abj-toolbar .abj-custom-filter {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .psn-home #perkembangan .abj-toolbar .abj-filter-field label {
+    min-width: 78px;
+  }
+}
+.psn-home #perkembangan .chart-wrap {
+  flex: 1 0 190px;
+  height: 190px;
+  min-height: 190px;
+}
+.psn-home #perkembangan .abj-point {
+  cursor: pointer;
+}
+.psn-home #perkembangan .abj-point:focus-visible {
+  outline: 2px solid #168b46;
+}
+.psn-home #perkembangan .abj-reset {
+  align-self: flex-start;
+  border: 1px solid var(--abj-border);
+  border-radius: 6px;
+  background: #f6fbf8;
+  color: var(--abj-green);
+  padding: 4px 9px;
+  font: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+.psn-home #perkembangan .abj-reset:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.psn-home #perkembangan .abj-target-section {
+  margin: 0;
+  flex: 0 0 auto;
+}
+.psn-home #perkembangan .summary-card {
+  gap: 10px;
+}
+
+/* 06 — Edukasi 3M Plus */
+.psn-home .prevention-main-grid,
+.psn-home .prevention-plus-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.psn-home .prevention-main-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5.625px;
+}
+.psn-home .prevention-main-icon {
+  width: 48.375px;
+}
+.psn-home .prevention-main-icon svg {
+  width: 28.125px;
+  height: 28.125px;
+}
+.psn-home .prevention-number {
+  font-size: 12.375px;
+  color: var(--green);
+  font-weight: 600;
+  margin-top: 1.125px;
+}
+.psn-home .prevention-main-card h3 {
+  font-size: 15.75px;
+}
+.psn-home .prevention-description,
+.psn-home .prevention-plus-info p {
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.psn-home .prevention-tip {
+  margin-top: auto;
+  background: #f0f8f5;
+  border-radius: 6px;
+  padding: 9px;
+  font-size: 12.375px;
+}
+.psn-home .prevention-tip b {
+  margin-right: 4.5px;
+}
+.psn-home .prevention-plus-panel {
+  margin-top: 12.375px;
+}
+.psn-home .prevention-plus-panel > h3 {
+  margin-bottom: 10.125px;
+  font-size: 15.75px;
+}
+.psn-home .prevention-plus-grid {
+  gap: 9px;
+}
+.psn-home .prevention-plus-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 9px;
+  min-width: 0;
+}
+.psn-home .prevention-plus-icon {
+  width: 38.25px;
+}
+.psn-home .prevention-plus-icon svg {
+  width: 23.625px;
+  height: 23.625px;
+}
+.psn-home .prevention-plus-info {
+  min-width: 0;
+}
+.psn-home .prevention-plus-info h4 {
+  font-size: 13.5px;
+  margin-bottom: 3.375px;
+}
+
+/* ==========================================================
+   07 — INFORMASI TERBARU
+   ========================================================== */
+
+.psn-home .news-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: var(--grid-gap);
+  align-items: stretch;
+}
+
+/* ==========================================================
+   BERITA UTAMA
+   ========================================================== */
+
+.psn-home .featured-news {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+
+  min-width: 0;
+  min-height: 400px;
+
+  background: var(--dark);
+  color: #ffffff;
+  border-radius: var(--radius);
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow: var(--shadow);
+}
+
+/* Foto memenuhi seluruh kartu berita utama */
+.psn-home .featured-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+/* Gambar berita utama */
+.psn-home .featured-news .featured-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+
+  max-height: none;
+  aspect-ratio: auto;
+
+  object-fit: cover;
+  object-position: center;
+}
+
+/* Placeholder jika gambar tidak tersedia */
+.psn-home .featured-media .news-image-placeholder {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  aspect-ratio: auto;
+  background: #dce8e3;
+  color: var(--muted);
+  border-radius: 0;
+}
+
+/* Label kategori berita utama */
+.psn-home .featured-media .tag {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 3;
+}
+
+/* ==========================================================
+   LABEL KATEGORI
+   ========================================================== */
+
+.psn-home .tag {
+  display: inline-block;
+  background: #198d48;
+  color: #ffffff;
+  border-radius: 20px;
+  padding: 4px 10px;
+  font-size: 11.25px;
+  font-weight: 600;
+}
+
+/* ==========================================================
+   OVERLAY BERITA UTAMA
+   ========================================================== */
+
+.psn-home .featured-overlay {
+  position: relative;
+  z-index: 1;
+
+  width: 100%;
+  margin-top: 60px;
+  padding: 55px 20px 20px;
+
+  background: linear-gradient(
+    to bottom,
+    rgba(18, 65, 43, 0) 0%,
+    rgba(18, 65, 43, 0.35) 30%,
+    rgba(18, 65, 43, 0.65) 65%,
+    rgba(18, 65, 43, 0.88) 100%
+  );
+}
+
+/* Tanggal berita utama */
+.psn-home .featured-overlay small {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.375px;
+  color: rgba(255, 255, 255, 0.95);
+}
+
+/* Judul berita utama */
+.psn-home .featured-overlay h3 {
+  font-size: 22.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 7px 0;
+  color: #ffffff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+/* Ringkasan berita utama */
+.psn-home .featured-overlay p {
+  color: #f0f8f3;
+  font-size: 14.625px;
+  line-height: 1.55;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* ==========================================================
+   DAFTAR BERITA SEBELAH KANAN
+   ========================================================== */
+
+.psn-home .news-list {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+
+  min-width: 0;
+  padding: 15px;
+
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.psn-home .news-list:empty {
+  display: none;
+}
+
+/* Setiap baris berita */
+.psn-home .news-row {
+  display: grid;
+  grid-template-columns: minmax(0, 103.5px) minmax(0, 1fr);
+  gap: 13px;
+  align-items: start;
+
+  min-width: 0;
+  padding-bottom: 14px;
+
+  border-bottom: 1px solid var(--line);
+}
+
+/* Hilangkan garis pada berita terakhir */
+.psn-home .news-row:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.psn-home .news-row > div {
+  min-width: 0;
+}
+
+/* ==========================================================
+   THUMBNAIL BERITA
+   ========================================================== */
+
+.psn-home .news-thumb {
+  overflow: hidden;
+  border-radius: 9px;
+}
+
+.psn-home .news-thumb img,
+.psn-home .news-thumb .news-image-placeholder {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+
+  object-fit: cover;
+  object-position: center;
+
+  border-radius: 9px;
+  background: transparent;
+}
+
+.psn-home .news-thumb .news-image-placeholder {
+  display: grid;
+  place-items: center;
+  background: #f1f6f3;
+}
+
+/* ==========================================================
+   INFORMASI BERITA
+   ========================================================== */
+
+.psn-home .news-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* Label kategori berita lainnya */
+.psn-home .muted-tag {
+  background: #ffd9d9;
+  color: #9a2931;
+}
+
+/* Tanggal berita */
+.psn-home .news-row small {
+  font-size: 11.25px;
+  color: var(--muted);
+}
+
+/* Judul berita */
+.psn-home .news-row h3 {
+  font-size: 16.875px;
+  font-weight: 700;
+  line-height: 1.35;
+  margin: 5px 0;
+  color: var(--ink);
+}
+
+/* Ringkasan berita */
+.psn-home .news-row p {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* ==========================================================
+   TOMBOL LIHAT SEMUA
+   ========================================================== */
+
+.psn-home .text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+
+  border: 0;
+  padding: 5px 0;
+  background: none;
+
+  color: var(--green);
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: normal;
+  text-align: right;
+  cursor: pointer;
+}
+
+/* ==========================================================
+   LOADING, ERROR DAN PLACEHOLDER
+   ========================================================== */
+
+.psn-home .news-empty,
+.psn-home .news-error,
+.psn-home .news-image-placeholder {
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  background: #ffffff;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 13.5px;
+}
+
+.psn-home .news-error {
+  color: #a52727;
+}
+
+/* ==========================================================
+   08 — JADWAL DAN DOKUMENTASI PSN
+   ========================================================== */
+
+.psn-home .schedule-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: stretch;
+}
+
+/* Kartu jadwal */
+.psn-home .schedule-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 18px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/* Header kartu */
+.psn-home .card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.psn-home .card-head b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.psn-home .card-head b svg {
+  width: 18px;
+  height: 18px;
+  color: #168567;
+  flex-shrink: 0;
+}
+
+.psn-home .card-head span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+/* Deskripsi jadwal */
+.psn-home .schedule-description {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Jadwal Selasa dan Jumat */
+.psn-home .schedule-days {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 12px;
+  margin: 18px 0;
+}
+
+.psn-home .schedule-day {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+
+  min-width: 0;
+  min-height: 59px;
+  padding: 12px 14px;
+
+  background: #e5f5ed;
+  color: #168567;
+  border: none;
+  border-radius: 9px;
+
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.psn-home .schedule-day b {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.psn-home .schedule-day svg {
+  width: 22px;
+  height: 22px;
+  color: #168567;
+  flex-shrink: 0;
+}
+
+/* Informasi Bersama Cegah DBD */
+.psn-home .schedule-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+
+  min-width: 0;
+  padding: 14px;
+
+  background: #e5f5ed;
+  border: none;
+  border-radius: 9px;
+
+  color: #168567;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.psn-home .schedule-note svg {
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  color: #168567;
+  flex-shrink: 0;
+}
+
+.psn-home .schedule-note > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.psn-home .schedule-note b {
+  display: block;
+  color: #168567;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.psn-home .schedule-note p {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+.psn-home .activity-image {
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #e4eee8;
+}
+.psn-home .activity-image img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  max-height: 230px;
+  object-fit: contain;
+}
+.psn-home .activity-image > div {
+  background: var(--dark);
+  color: #fff;
+  padding: 11.25px 13.5px;
+}
+.psn-home .activity-image small {
+  display: block;
+  margin-top: 3.375px;
+  font-size: 13.5px;
+}
+.psn-home .help-fab {
+  position: fixed;
+  right: 20.25px;
+  bottom: 20.25px;
+  z-index: 800;
+  display: grid;
+  place-items: center;
+  width: 47.25px;
+  height: 47.25px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--green);
+  color: #fff;
+  box-shadow: var(--shadow);
+}
+
+/* 09 — Penyesuaian responsif */
+/* ==========================================================
+   09 — RESPONSIVE DESIGN
+
+   1920px ke atas : Monitor Full HD / Ultra Wide
+   1440–1919px   : Desktop
+   1200–1439px   : Laptop
+   1024–1199px   : Laptop kecil
+   768–1023px    : Tablet
+   576–767px     : Tablet portrait / HP landscape
+   381–575px     : Smartphone
+   380px ke bawah: Smartphone kecil
+========================================================== */
+
+/* ==========================================================
+   01 — MONITOR FULL HD DAN LAYAR BESAR
+========================================================== */
+
+@media (min-width: 1920px) {
+  .psn-home {
+    --content-width: 1440px;
+    --gutter: 28px;
+    --section-gap: 44px;
+    --grid-gap: 18px;
+    --card-padding: 18px;
+  }
+
+  .psn-home .hero {
+    min-height: 460px;
+    gap: 48px;
+    padding-block: 36px;
+  }
+
+  .psn-home .hero h1 {
+    font-size: 49.5px;
+  }
+
+  .psn-home .hero-image img {
+    max-height: 390px;
+  }
+
+  .psn-home .map-canvas {
+    min-height: 450px;
+  }
+
+  .psn-home .chart-card,
+  .psn-home .summary-card {
+    min-height: 450px;
+  }
+
+  .psn-home .featured-news {
+    min-height: 430px;
+  }
+}
+
+/* ==========================================================
+   02 — DESKTOP
+========================================================== */
+
+@media (min-width: 1440px) and (max-width: 1919px) {
+  .psn-home {
+    --content-width: 1395px;
+    --gutter: 24px;
+    --section-gap: 40px;
+    --grid-gap: 16px;
+    --card-padding: 16px;
+  }
+
+  .psn-home .hero {
+    min-height: 420px;
+    gap: 36px;
+  }
+
+  .psn-home .hero-image img {
+    max-height: 360px;
+  }
+}
+
+/* ==========================================================
+   03 — LAPTOP
+========================================================== */
+
+@media (min-width: 1200px) and (max-width: 1439px) {
+  .psn-home {
+    --content-width: 1320px;
+    --gutter: 22px;
+    --section-gap: 34px;
+    --grid-gap: 15px;
+    --card-padding: 15px;
+  }
+
+  .psn-home .hero {
+    min-height: 380px;
+    gap: 30px;
+    padding-block: 26px;
+  }
+
+  .psn-home .hero h1 {
+    font-size: clamp(36px, 3.2vw, 46px);
+  }
+
+  .psn-home .hero-image img {
+    max-height: 330px;
+  }
+
+  .psn-home .profile-main {
+    gap: 16px;
+  }
+
+  .psn-home .office-img {
+    max-height: 320px;
+  }
+
+  .psn-home .map-canvas {
+    min-height: 400px;
+  }
+
+  .psn-home .chart-card,
+  .psn-home .summary-card {
+    min-height: 400px;
+  }
+}
+
+/* ==========================================================
+   04 — LAPTOP KECIL
+========================================================== */
+
+@media (max-width: 1199px) {
+  .psn-home {
+    --gutter: 20px;
+    --section-gap: 32px;
+    --grid-gap: 14px;
+    --card-padding: 14px;
+  }
+
+  /* Hero */
+
+  .psn-home .hero {
+    grid-template-columns:
+      minmax(0, 1.05fr)
+      minmax(0, 1fr);
+
+    min-height: 350px;
+    gap: 26px;
+    padding-block: 26px;
+  }
+
+  .psn-home .hero h1 {
+    font-size: clamp(32px, 3.5vw, 42px);
+  }
+
+  .psn-home .hero-copy p {
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  .psn-home .hero-image img {
+    max-height: 310px;
+  }
+
+  /* Profil */
+
+  .psn-home .profile-grid {
+    grid-template-columns:
+      minmax(0, 2fr)
+      minmax(0, 1fr);
+  }
+
+  .psn-home .profile-main {
+    gap: 14px;
+  }
+
+  .psn-home .office-img {
+    max-height: 300px;
+  }
+
+  .psn-home .profile-card p {
+    font-size: 14px;
+  }
+
+  /* Statistik */
+
+  .psn-home .stat-card {
+    gap: 8px;
+    padding: 9px;
+  }
+
+  .psn-home .stat-card strong {
+    font-size: 21px;
+  }
+
+  .psn-home .stat-icon {
+    width: 42px;
+  }
+
+  /* Peta dan grafik */
+
+  .psn-home .map-layout,
+  .psn-home .progress-grid {
+    grid-template-columns:
+      minmax(0, 1.7fr)
+      minmax(0, 1fr);
+  }
+
+  .psn-home .map-canvas {
+    min-height: 390px;
+  }
+
+  .psn-home .chart-card,
+  .psn-home .summary-card {
+    min-height: 390px;
+  }
+
+  .psn-home .chart-wrap {
+    height: 280px;
+    min-height: 280px;
+  }
+
+  .psn-home .legend,
+  .psn-home .area-detail {
+    padding: 14px;
+  }
+
+  /* Berita */
+
+  .psn-home .news-row {
+    grid-template-columns:
+      minmax(0, 90px)
+      minmax(0, 1fr);
+
+    gap: 10px;
+  }
+
+  .psn-home .news-row h3 {
+    font-size: 16px;
+  }
+
+  .psn-home .featured-news {
+    min-height: 380px;
+  }
+}
+
+/* ==========================================================
+   05 — TABLET LANDSCAPE
+========================================================== */
+
+@media (max-width: 1023px) {
+  .psn-home {
+    --gutter: 20px;
+    --section-gap: 30px;
+    --grid-gap: 13px;
+    --card-padding: 14px;
+  }
+
+  /* Hero */
+
+  .psn-home .hero {
+    min-height: 320px;
+    gap: 22px;
+    padding-block: 24px;
+  }
+
+  .psn-home .hero h1 {
+    font-size: clamp(30px, 3.8vw, 38px);
+  }
+
+  .psn-home .hero-copy p {
+    font-size: 14.5px;
+  }
+
+  .psn-home .hero-actions {
+    gap: 8px;
+    margin-top: 18px;
+  }
+
+  .psn-home .hero-actions .btn-primary,
+  .psn-home .hero-actions .btn-outline {
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+
+  .psn-home .hero-image img {
+    max-height: 290px;
+  }
+
+  /* Profil */
+
+  .psn-home .profile-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .psn-home .profile-main {
+    grid-template-columns:
+      minmax(0, 0.85fr)
+      minmax(0, 1fr);
+
+    gap: 20px;
+  }
+
+  .psn-home .office-img {
+    height: 100%;
+    max-height: 320px;
+  }
+
+  .psn-home .mini-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .psn-home .stat-card {
+    align-items: center;
+    gap: 8px;
+    padding: 10px 8px;
+  }
+
+  .psn-home .stat-card strong {
+    font-size: 20px;
+  }
+
+  .psn-home .stat-card small {
+    font-size: 11.5px;
+  }
+
+  .psn-home .stat-icon {
+    width: 38px;
+  }
+
+  /* Peta dan grafik */
+
+  .psn-home .map-layout,
+  .psn-home .progress-grid {
+    grid-template-columns:
+      minmax(0, 1.5fr)
+      minmax(0, 1fr);
+  }
+
+  .psn-home .map-canvas {
+    min-height: 380px;
+  }
+
+  .psn-home .area-detail h3 {
+    font-size: 18px;
+  }
+
+  .psn-home .area-detail .detail-row {
+    font-size: 13px;
+  }
+
+  .psn-home .legend {
+    font-size: 13px;
+  }
+
+  .psn-home .chart-card,
+  .psn-home .summary-card {
+    min-height: 380px;
+  }
+
+  .psn-home .chart-wrap {
+    height: 260px;
+    min-height: 260px;
+  }
+
+  .psn-home .summary-item {
+    gap: 9px;
+  }
+
+  .psn-home .summary-item small {
+    font-size: 12px;
+  }
+
+  .psn-home .summary-item b {
+    font-size: 18px;
+  }
+
+  /* Edukasi */
+
+  .psn-home .prevention-main-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .psn-home .prevention-plus-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Berita */
+
+  .psn-home .news-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .psn-home .news-list {
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .psn-home .news-row {
+    grid-template-columns:
+      minmax(0, 78px)
+      minmax(0, 1fr);
+
+    gap: 10px;
+  }
+
+  .psn-home .news-row h3 {
+    font-size: 15px;
+  }
+
+  .psn-home .news-row p {
+    font-size: 12.5px;
+  }
+
+  .psn-home .featured-overlay {
+    padding: 48px 16px 16px;
+  }
+
+  .psn-home .featured-overlay h3 {
+    font-size: 21px;
+  }
+
+  /* Jadwal */
+
+  .psn-home .schedule-grid {
+    gap: 14px;
+  }
+
+  .psn-home .schedule-card {
+    padding: 14px;
+  }
+
+  .psn-home .schedule-days {
+    gap: 8px;
+  }
+
+  .psn-home .schedule-day {
+    gap: 8px;
+    padding: 10px;
+  }
+}
+
+/* ==========================================================
+   06 — TABLET PORTRAIT / TABLET KECIL
+
+   Peta, grafik, berita dan jadwal mulai menjadi satu kolom.
+========================================================== */
+
+@media (max-width: 900px) {
+  .psn-home .map-layout,
+  .psn-home .progress-grid,
+  .psn-home .news-grid,
+  .psn-home .schedule-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Peta */
+
+  .psn-home .map-canvas {
+    min-height: 390px;
+  }
+
+  .psn-home .map-side {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: var(--grid-gap);
+  }
+
+  .psn-home .map-side > * {
+    min-width: 0;
+  }
+
+  .psn-home .legend,
+  .psn-home .area-detail {
+    padding: 16px;
+  }
+
+  /* Grafik */
+
+  .psn-home .chart-card,
+  .psn-home .summary-card {
+    min-height: 0;
+  }
+
+  .psn-home .chart-wrap {
+    flex: none;
+    height: 300px;
+    min-height: 300px;
+  }
+
+  .psn-home .summary-card {
+    gap: 12px;
+  }
+
+  /* Berita */
+
+  .psn-home .featured-news {
+    min-height: 390px;
+  }
+
+  .psn-home .featured-news .featured-media img {
+    height: 100%;
+    max-height: none;
+    object-fit: cover;
+  }
+
+  .psn-home .news-list {
+    padding: 15px;
+  }
+
+  .psn-home .news-row {
+    grid-template-columns:
+      minmax(0, 105px)
+      minmax(0, 1fr);
+
+    gap: 14px;
+  }
+
+  .psn-home .news-row h3 {
+    font-size: 16px;
+  }
+
+  .psn-home .news-row p {
+    font-size: 13.5px;
+  }
+
+  /* Jadwal */
+
+  .psn-home .schedule-card {
+    padding: 16px;
+  }
+
+  .psn-home .activity-image img {
+    max-height: 340px;
+  }
+}
+
+/* ==========================================================
+   07 — TABLET PORTRAIT DAN SMARTPHONE LANDSCAPE
+========================================================== */
+
+@media (max-width: 767px) {
+  .psn-home {
+    --gutter: 18px;
+    --section-gap: 28px;
+    --grid-gap: 12px;
+    --card-padding: 14px;
+
+    font-size: 15px;
+  }
+
+  /* Hero */
+
+  .psn-home .hero {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    gap: 24px;
+    padding: 28px var(--gutter) 18px;
+  }
+
+  .psn-home .hero-copy {
+    align-items: flex-start;
+    width: 100%;
+  }
+
+  .psn-home .hero h1 {
+    max-width: 580px;
+    margin: 12px 0 14px;
+    font-size: clamp(32px, 5.5vw, 42px);
+    line-height: 1.17;
+    text-wrap: balance;
+  }
+
+  .psn-home .hero-copy p {
+    max-width: 100%;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  .psn-home .hero-actions {
+    width: 100%;
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .psn-home .hero-image {
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+  }
+
+  .psn-home .hero-image img {
+    width: 100%;
+    max-width: 580px;
+    height: auto;
+    max-height: 340px;
+    aspect-ratio: auto;
+    object-fit: contain;
+    border-radius: 15px;
+  }
+
+  /* Judul section */
+
+  .psn-home .section-title {
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .psn-home .section-title h2 {
+    font-size: 25px;
+  }
+
+  .psn-home .section-title p {
+    font-size: 14px;
+  }
+
+  /* Profil */
+
+  .psn-home .profile-main {
+    grid-template-columns:
+      minmax(0, 0.8fr)
+      minmax(0, 1fr);
+
+    gap: 14px;
+  }
+
+  .psn-home .office-img {
+    width: 100%;
+    height: 100%;
+    max-height: 300px;
+    object-fit: cover;
+  }
+
+  .psn-home .profile-card h2 {
+    font-size: 25px;
+  }
+
+  .psn-home .profile-card p {
+    font-size: 14px;
+  }
+
+  /* Statistik */
+
+  .psn-home .mini-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .psn-home .stat-card {
+    padding: 12px;
+  }
+
+  .psn-home .stat-icon {
+    width: 44px;
+  }
+
+  .psn-home .stat-card strong {
+    font-size: 22px;
+  }
+
+  .psn-home .stat-card small {
+    font-size: 12px;
+  }
+
+  /* Peta */
+
+  .psn-home .map-canvas {
+    min-height: 350px;
+  }
+
+  .psn-home .map-side {
+    gap: 12px;
+  }
+
+  /* Grafik */
+
+  .psn-home .chart-wrap {
+    height: 280px;
+    min-height: 280px;
+  }
+
+  .psn-home .chart-legend {
+    justify-content: center;
+  }
+
+  /* Edukasi */
+
+  .psn-home .prevention-main-grid,
+  .psn-home .prevention-plus-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .psn-home .prevention-main-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  /* Berita */
+
+  .psn-home .featured-news {
+    min-height: 360px;
+  }
+
+  .psn-home .featured-overlay h3 {
+    font-size: 21px;
+  }
+
+  .psn-home .featured-overlay p {
+    font-size: 14px;
+  }
+
+  /* Tombol */
+
+  .psn-home .btn-primary,
+  .psn-home .btn-outline {
+    min-height: 44px;
+  }
+
+  /* Jadwal */
+
+  .psn-home .activity-image img {
+    max-height: 300px;
+  }
+}
+
+/* ==========================================================
+   08 — SMARTPHONE
+========================================================== */
+
+@media (max-width: 575px) {
+  .psn-home {
+    --gutter: 15px;
+    --section-gap: 26px;
+    --grid-gap: 12px;
+    --card-padding: 13px;
+
+    font-size: 14px;
+    padding-bottom: 24px;
+  }
+
+  /* Layout umum */
+
+  .psn-home .section {
+    width: 100%;
+    min-width: 0;
+    padding-inline: var(--gutter);
+  }
+
+  .psn-home .section-title {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+    margin-bottom: 12px;
+  }
+
+  .psn-home .section-title > div {
+    flex: none;
+    width: 100%;
+  }
+
+  .psn-home .section-title h2 {
+    font-size: clamp(22px, 5.8vw, 26px);
+    line-height: 1.3;
+  }
+
+  .psn-home .section-title p {
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+
+  /* Hero */
+
+  .psn-home .hero {
+    gap: 20px;
+    padding: 24px var(--gutter) 12px;
+  }
+
+  .psn-home .hero-copy .eyebrow {
+    padding: 5px 10px;
+    font-size: 10.5px;
+  }
+
+  .psn-home .hero h1 {
+    max-width: 100%;
+    font-size: clamp(28px, 7.5vw, 36px);
+    line-height: 1.18;
+    letter-spacing: -0.03em;
+    margin: 12px 0;
+    text-wrap: initial;
+  }
+
+  .psn-home .hero-copy p {
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .psn-home .hero-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .psn-home .hero-actions .btn-primary,
+  .psn-home .hero-actions .btn-outline {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    gap: 6px;
+    padding: 10px 8px;
+    font-size: 12px;
+    white-space: normal;
+  }
+
+  .psn-home .hero-actions svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .psn-home .hero-image img {
+    width: 100%;
+    max-width: 100%;
+    max-height: 270px;
+    height: auto;
+    aspect-ratio: auto;
+    object-fit: contain;
+    border-radius: 13px;
+  }
+
+  /* Profil */
+
+  .psn-home .profile-grid,
+  .psn-home .profile-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .psn-home .profile-main {
+    gap: 15px;
+  }
+
+  .psn-home .office-img {
+    width: 100%;
+    height: auto;
+    max-height: 280px;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: 12px;
+  }
+
+  .psn-home .profile-card h2 {
+    font-size: 25px;
+    line-height: 1.25;
+  }
+
+  .psn-home .profile-card p {
+    font-size: 13.5px;
+    line-height: 1.7;
+    text-align: left;
+  }
+
+  /* Statistik */
+
+  .psn-home .mini-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .psn-home .stat-card {
+    min-width: 0;
+    gap: 8px;
+    padding: 10px 8px;
+  }
+
+  .psn-home .stat-icon {
+    width: 36px;
+  }
+
+  .psn-home .stat-card strong {
+    font-size: 20px;
+  }
+
+  .psn-home .stat-card small {
+    font-size: 11.5px;
+    line-height: 1.4;
+  }
+
+  /* Peta */
+
+  .psn-home .map-layout,
+  .psn-home .map-side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .psn-home .map-canvas {
+    min-height: 320px;
+  }
+
+  .psn-home .map-status {
+    max-width: calc(100% - 80px);
+    font-size: 12px;
+  }
+
+  .psn-home .legend {
+    padding: 14px;
+    font-size: 13px;
+  }
+
+  .psn-home .area-detail {
+    padding: 15px;
+    gap: 8px;
+  }
+
+  .psn-home .area-detail h3 {
+    font-size: 19px;
+  }
+
+  .psn-home .area-detail .detail-row {
+    font-size: 13px;
+  }
+
+  /* Grafik */
+
+  .psn-home .progress-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .psn-home .chart-card,
+  .psn-home .summary-card {
+    min-height: 0;
+    padding: 14px;
+  }
+
+  .psn-home .chart-heading {
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .psn-home .big-number {
+    font-size: 32px;
+  }
+
+  .psn-home .growth {
+    font-size: 12px;
+    margin-left: 4px;
+  }
+
+  .psn-home .chart-heading small {
+    font-size: 12px;
+  }
+
+  .psn-home .chart-wrap {
+    flex: none;
+    width: 100%;
+    height: 250px;
+    min-height: 250px;
+    margin-top: 12px;
+  }
+
+  .psn-home .chart-legend {
+    justify-content: center;
+    gap: 8px 12px;
     font-size: 11px;
   }
 
-  .news-row img {
-    width: 75px;
-    min-width: 75px;
-    height: 85px;
+  .psn-home .summary-item {
+    min-height: 52px;
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .psn-home .summary-item small {
+    font-size: 12px;
+  }
+
+  .psn-home .summary-item b {
+    font-size: 19px;
+  }
+
+  .psn-home .summary-item .stat-icon {
+    width: 38px;
+    height: 38px;
+  }
+
+  .psn-home .hint {
+    font-size: 12.5px;
+    padding: 10px;
+  }
+
+  /* Edukasi 3M Plus */
+
+  .psn-home .prevention-main-grid,
+  .psn-home .prevention-plus-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .psn-home .prevention-main-card:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+
+  .psn-home .prevention-main-card {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    align-items: start;
+    column-gap: 12px;
+    row-gap: 5px;
+    padding: 14px;
+  }
+
+  .psn-home .prevention-main-icon {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    width: 44px;
+  }
+
+  .psn-home .prevention-main-icon svg {
+    width: 25px;
+    height: 25px;
+  }
+
+  .psn-home .prevention-number,
+  .psn-home .prevention-main-card h3,
+  .psn-home .prevention-description {
+    grid-column: 2;
+  }
+
+  .psn-home .prevention-main-card h3 {
+    font-size: 15px;
+  }
+
+  .psn-home .prevention-description {
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .psn-home .prevention-tip {
+    grid-column: 1 / -1;
+    margin-top: 6px;
+    font-size: 12px;
+  }
+
+  .psn-home .prevention-plus-panel {
+    padding: 13px;
+  }
+
+  .psn-home .prevention-plus-card {
+    gap: 10px;
+    padding: 11px;
+  }
+
+  .psn-home .prevention-plus-info p {
+    font-size: 13px;
+  }
+
+  /* Informasi terbaru */
+
+  .psn-home .news-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .psn-home .featured-news {
+    min-height: 330px;
+  }
+
+  .psn-home .featured-news .featured-media img {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    object-fit: cover;
+  }
+
+  .psn-home .featured-overlay {
+    margin-top: 70px;
+    padding: 45px 15px 16px;
+  }
+
+  .psn-home .featured-overlay h3 {
+    font-size: 19px;
+    line-height: 1.35;
+  }
+
+  .psn-home .featured-overlay p {
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .psn-home .featured-overlay small {
+    font-size: 11px;
+  }
+
+  .psn-home .news-list {
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .psn-home .news-row {
+    grid-template-columns:
+      minmax(0, 90px)
+      minmax(0, 1fr);
+
+    gap: 11px;
+    padding-bottom: 12px;
+  }
+
+  .psn-home .news-row h3 {
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  .psn-home .news-row p {
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+
+  .psn-home .news-row small {
+    font-size: 10.5px;
+  }
+
+  .psn-home .news-meta {
+    justify-content: flex-start;
+    gap: 5px 8px;
+  }
+
+  .psn-home .tag {
+    padding: 4px 8px;
+    font-size: 10px;
+  }
+
+  .psn-home .text-link {
+    font-size: 13px;
+    text-align: left;
+  }
+
+  /* Jadwal dan dokumentasi */
+
+  .psn-home .schedule-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .psn-home .schedule-card {
+    padding: 14px;
+  }
+
+  .psn-home .card-head {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .psn-home .card-head b {
+    font-size: 14px;
+  }
+
+  .psn-home .schedule-description {
+    font-size: 13px;
+  }
+
+  .psn-home .schedule-days {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 14px 0;
+  }
+
+  .psn-home .schedule-day {
+    min-height: 52px;
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .psn-home .schedule-day b {
+    font-size: 13px;
+  }
+
+  .psn-home .schedule-day svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .psn-home .schedule-note {
+    padding: 12px;
+    gap: 9px;
+  }
+
+  .psn-home .schedule-note p {
+    font-size: 12.5px;
+  }
+
+  .psn-home .activity-image img {
+    width: 100%;
+    height: auto;
+    max-height: 250px;
+    aspect-ratio: 16 / 10;
+    object-fit: contain;
+  }
+
+  /* Floating button */
+
+  .psn-home .help-fab {
+    right: 14px;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* ==========================================================
+   09 — SMARTPHONE KECIL
+   Contoh: layar 360px dan 375px
+========================================================== */
+
+@media (max-width: 380px) {
+  .psn-home {
+    --gutter: 12px;
+    --section-gap: 24px;
+    --grid-gap: 10px;
+    --card-padding: 11px;
+
+    font-size: 13.5px;
+  }
+
+  /* Hero */
+
+  .psn-home .hero {
+    gap: 16px;
+    padding-top: 20px;
+  }
+
+  .psn-home .hero h1 {
+    font-size: clamp(25px, 8vw, 30px);
+    line-height: 1.2;
+  }
+
+  .psn-home .hero-copy p {
+    font-size: 13.5px;
+  }
+
+  .psn-home .hero-image img {
+    max-height: 220px;
+  }
+
+  .psn-home .hero-actions {
+    gap: 7px;
+  }
+
+  .psn-home .hero-actions .btn-primary,
+  .psn-home .hero-actions .btn-outline {
+    padding-inline: 7px;
+    font-size: 11.5px;
+  }
+
+  /* Judul */
+
+  .psn-home .section-title h2 {
+    font-size: 22px;
+  }
+
+  .psn-home .section-title p {
+    font-size: 12.5px;
+  }
+
+  /* Profil */
+
+  .psn-home .office-img {
+    max-height: 220px;
+  }
+
+  .psn-home .profile-card h2 {
+    font-size: 23px;
+  }
+
+  /* Statistik */
+
+  .psn-home .mini-stats {
+    gap: 6px;
+    padding: 6px;
+  }
+
+  .psn-home .stat-card {
+    gap: 6px;
+    padding: 8px 6px;
+  }
+
+  .psn-home .stat-icon {
+    width: 32px;
+  }
+
+  .psn-home .stat-card strong {
+    font-size: 18px;
+  }
+
+  .psn-home .stat-card small {
+    font-size: 10.5px;
+  }
+
+  /* Peta */
+
+  .psn-home .map-canvas {
+    min-height: 285px;
+  }
+
+  .psn-home .area-detail {
+    padding: 12px;
+  }
+
+  .psn-home .area-detail .detail-row {
+    font-size: 12px;
+  }
+
+  /* Grafik */
+
+  .psn-home .chart-card,
+  .psn-home .summary-card {
+    padding: 11px;
+  }
+
+  .psn-home .chart-wrap {
+    height: 220px;
+    min-height: 220px;
+  }
+
+  .psn-home .big-number {
+    font-size: 29px;
+  }
+
+  .psn-home .chart-legend {
+    gap: 7px;
+    font-size: 10.5px;
+  }
+
+  /* Berita */
+
+  .psn-home .featured-news {
+    min-height: 310px;
+  }
+
+  .psn-home .featured-overlay h3 {
+    font-size: 18px;
+  }
+
+  .psn-home .news-list {
+    padding: 10px;
+  }
+
+  .psn-home .news-row {
+    grid-template-columns:
+      minmax(0, 76px)
+      minmax(0, 1fr);
+
+    gap: 9px;
+  }
+
+  .psn-home .news-row h3 {
+    font-size: 14px;
+  }
+
+  .psn-home .news-row p {
+    font-size: 12px;
+  }
+
+  /* Jadwal */
+
+  .psn-home .schedule-card {
+    padding: 11px;
+  }
+
+  .psn-home .schedule-day {
+    padding: 9px 7px;
+    gap: 6px;
+  }
+
+  .psn-home .schedule-day b {
+    font-size: 12px;
+  }
+
+  .psn-home .activity-image img {
+    max-height: 210px;
+  }
+}
+
+/* ==========================================================
+   10 — SMARTPHONE SANGAT KECIL
+   Antisipasi layar 320px dan browser dengan zoom besar.
+========================================================== */
+
+@media (max-width: 340px) {
+  .psn-home {
+    --gutter: 10px;
+    --grid-gap: 9px;
+    --card-padding: 10px;
+  }
+
+  .psn-home .hero h1 {
+    font-size: 26px;
+  }
+
+  .psn-home .hero-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .psn-home .hero-actions .btn-primary,
+  .psn-home .hero-actions .btn-outline {
+    font-size: 13px;
+  }
+
+  .psn-home .mini-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .psn-home .stat-card {
+    padding: 10px;
+  }
+
+  .psn-home .stat-icon {
+    width: 38px;
+  }
+
+  .psn-home .stat-card strong {
+    font-size: 20px;
+  }
+
+  .psn-home .stat-card small {
+    font-size: 12px;
+  }
+
+  .psn-home .map-canvas {
+    min-height: 260px;
+  }
+
+  .psn-home .chart-wrap {
+    height: 200px;
+    min-height: 200px;
+  }
+
+  .psn-home .schedule-days {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .psn-home .news-row {
+    grid-template-columns:
+      minmax(0, 65px)
+      minmax(0, 1fr);
+  }
+}
+
+/* ==========================================================
+   11 — SMARTPHONE LANDSCAPE DENGAN LAYAR PENDEK
+========================================================== */
+
+@media (max-width: 950px) and (max-height: 500px) and (orientation: landscape) {
+  .psn-home .hero {
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(0, 0.85fr);
+
+    min-height: 0;
+    gap: 20px;
+    padding-block: 20px;
+  }
+
+  .psn-home .hero h1 {
+    font-size: clamp(25px, 4vw, 34px);
+  }
+
+  .psn-home .hero-copy p {
+    font-size: 13px;
+  }
+
+  .psn-home .hero-image img {
+    max-height: 240px;
+  }
+
+  .psn-home .map-canvas {
+    min-height: 300px;
+  }
+
+  .psn-home .chart-wrap {
+    height: 240px;
+    min-height: 240px;
+  }
+}
+
+/* ==========================================================
+   12 — PERANGKAT TOUCHSCREEN
+========================================================== */
+
+@media (hover: none) and (pointer: coarse) {
+  .psn-home .btn-primary,
+  .psn-home .btn-outline,
+  .psn-home .period-btn,
+  .psn-home .text-link {
+    min-height: 44px;
+  }
+
+  .psn-home .help-fab {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+/* ==========================================================
+   13 — AKSESIBILITAS
+========================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .psn-home *,
+  .psn-home *::before,
+  .psn-home *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
   }
 }

@@ -1,82 +1,320 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Users,
   ShieldCheck,
   Home,
   MapPin,
   Hash,
-  UserRound,
   ClipboardList,
   UserPlus,
-  FileText,
   RefreshCw,
 } from "lucide-react";
-
+import {
+  ResponsiveContainer,
+  LineChart,
+  Line,
+  LabelList,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ReferenceLine,
+  Legend,
+  PieChart,
+  Pie,
+  Cell,
+} from "recharts";
+import { apiRequest } from "../../services/api";
 import "../../assets/styles/SuperadminDashboard.css";
 
-const statistik = [
-  {
-    label: "Total pengguna",
-    value: 5,
-    icon: Users,
-    color: "blue",
-  },
-  {
-    label: "Angka bebas jentik",
-    value: 3,
-    icon: Hash,
-    color: "blue",
-  },
-  {
-    label: "Rumah diperiksa",
-    value: 2,
-    icon: Home,
-    color: "orange",
-  },
-  {
-    label: "Temuan positif",
-    value: 3,
-    icon: ShieldCheck,
-    color: "red",
-  },
-  {
-    label: "Wilayah prioritas",
-    value: 3,
-    icon: MapPin,
-    color: "green",
-  },
-];
+const TARGET_ABJ = 95;
+const API_LAPORAN = "/api/laporan-psn";
+const API_PENGGUNA = "/api/pengguna/statistics";
 
-const dataABJ = [
-  { minggu: "Minggu 1", nilai: 85 },
-  { minggu: "Minggu 2", nilai: 90.5 },
-  { minggu: "Minggu 3", nilai: 92.8 },
-  { minggu: "Minggu 4", nilai: 93.8 },
+const kategori = [
+  ["Rumah tangga", "rumah_tangga"],
+  ["Perkantoran", "perkantoran"],
+  ["Pendidikan", "pendidikan"],
+  ["Tempat umum", "tempat_umum"],
+  ["Olahraga", "tempat_olahraga"],
+  ["TPM", "tpm"],
+  ["Kesehatan", "kesehatan"],
 ];
+const warna = [
+  "#145c35",
+  "#2e9360",
+  "#83c8a0",
+  "#edb83f",
+  "#bd292e",
+  "#4788bb",
+  "#8666b1",
+];
+const angka = angkaPublik;
+const jumlah = (rows, field) =>
+  rows.reduce((a, r) => a + (angka(r[field]) ?? 0), 0);
+const format = (v) =>
+  v == null
+    ? "—"
+    : new Intl.NumberFormat("id-ID", { maximumFractionDigits: 2 }).format(v);
+const tanggal = (d) => d.toISOString().slice(0, 10);
+const geser = (d, n) => {
+  const x = new Date(d);
+  x.setUTCDate(x.getUTCDate() + n);
+  return x;
+};
+const rw = (r) =>
+  String(Number(String(r.nomor_rw ?? r.rw ?? "").replace(/^RW\s*/i, "")) || "");
+function extract(response) {
+  for (const v of [
+    response,
+    response?.data,
+    response?.data?.data,
+    response?.data?.laporan,
+    response?.laporan,
+    response?.users,
+    response?.data?.users,
+  ])
+    if (Array.isArray(v)) return v;
+  throw new Error("Format respons API tidak dikenali.");
+}
+function tanggalPublik(value) {
+  if (value === null || value === undefined || value === "") {
+    return null;
+  }
 
-const dataPemeriksaan = [
-  { minggu: "Minggu 1", bebas: 135, positif: 13 },
-  { minggu: "Minggu 2", bebas: 100, positif: 15 },
-  { minggu: "Minggu 3", bebas: 70, positif: 5 },
-  { minggu: "Minggu 4", bebas: 160, positif: 8 },
-];
+  if (value instanceof Date) {
+    return getTimestampDateKey(value);
+  }
 
-const dataTemuan = [
-  { rw: "RW 01", jumlah: 38, persen: 30, status: "Merah" },
-  { rw: "RW 02", jumlah: 29, persen: 23, status: "Merah" },
-  { rw: "RW 03", jumlah: 24, persen: 19, status: "Kuning" },
-  { rw: "RW 04", jumlah: 17, persen: 13, status: "Kuning" },
-  { rw: "RW 05", jumlah: 12, persen: 9, status: "Hijau" },
-  { rw: "RW 06", jumlah: 7, persen: 5, status: "Hijau" },
-];
+  const text = String(value)
+    .trim()
+    .toLowerCase()
+    .replace(
+      /^(senin|selasa|rabu|kamis|jumat|jum'at|sabtu|minggu|ahad)[,\s]+/i,
+      "",
+    );
 
-const dataTempat = [
-  { nama: "Bak mandi", jumlah: 38, persen: 30, warna: "#145c35" },
-  { nama: "Ember", jumlah: 38, persen: 30, warna: "#2e9360" },
-  { nama: "Dispenser", jumlah: 25, persen: 20, warna: "#83c8a0" },
-  { nama: "Barang bekas", jumlah: 14, persen: 11, warna: "#edb83f" },
-  { nama: "Lainnya", jumlah: 12, persen: 9, warna: "#bd292e" },
-];
+  const daftarBulan = {
+    januari: 1,
+    jan: 1,
+    februari: 2,
+    feb: 2,
+    maret: 3,
+    mar: 3,
+    april: 4,
+    apr: 4,
+    mei: 5,
+    juni: 6,
+    jun: 6,
+    juli: 7,
+    jul: 7,
+    agustus: 8,
+    agu: 8,
+    ags: 8,
+    september: 9,
+    sep: 9,
+    oktober: 10,
+    okt: 10,
+    november: 11,
+    nov: 11,
+    desember: 12,
+    des: 12,
+  };
+
+  let year;
+  let month;
+  let day;
+
+  const iso = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:$|[ t])/);
+
+  const numeric = text.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})(?:$|\s)/);
+
+  const written = text.match(/^(\d{1,2})\s+([a-z]+)\s+(\d{4})$/);
+
+  if (iso) {
+    year = Number(iso[1]);
+    month = Number(iso[2]);
+    day = Number(iso[3]);
+  } else if (numeric) {
+    const first = Number(numeric[1]);
+    const second = Number(numeric[2]);
+
+    year = Number(numeric[3]);
+
+    if (first > 12) {
+      day = first;
+      month = second;
+    } else {
+      month = first;
+      day = second;
+    }
+  } else if (written) {
+    day = Number(written[1]);
+    month = daftarBulan[written[2]];
+    year = Number(written[3]);
+  } else {
+    return null;
+  }
+
+  if (
+    !Number.isInteger(year) ||
+    !Number.isInteger(month) ||
+    !Number.isInteger(day) ||
+    year < 2000 ||
+    year > 2100 ||
+    month < 1 ||
+    month > 12 ||
+    day < 1 ||
+    day > 31
+  ) {
+    return null;
+  }
+
+  const date = new Date(Date.UTC(year, month - 1, day));
+
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day
+  ) {
+    return null;
+  }
+
+  return date.toISOString().slice(0, 10);
+}
+
+function angkaPublik(value) {
+  if (value === null || value === undefined || String(value).trim() === "") {
+    return null;
+  }
+
+  const number = Number(value);
+
+  if (!Number.isFinite(number) || number < 0) {
+    return null;
+  }
+
+  return number;
+}
+
+function abjPublik(value) {
+  const number = angkaPublik(value);
+
+  if (number === null || number > 100) {
+    return null;
+  }
+
+  return number;
+}
+
+function hitungAbjPublik(laporan) {
+  if (!Array.isArray(laporan) || laporan.length === 0) {
+    return null;
+  }
+
+  // Jika hanya ada satu laporan, gunakan ABJ asli.
+  if (laporan.length === 1) {
+    return abjPublik(laporan[0].abj_persen);
+  }
+
+  let totalBobot = 0;
+  let totalAbjTertimbang = 0;
+
+  const daftarAbj = [];
+
+  for (const item of laporan) {
+    const abj = abjPublik(item.abj_persen);
+
+    const bobot = angkaPublik(item.jumlah_dikunjungi_seluruhnya);
+
+    // Jangan menghasilkan ABJ gabungan yang
+    // seolah-olah lengkap jika laporan tidak lengkap.
+    if (abj === null) {
+      return null;
+    }
+
+    daftarAbj.push(abj);
+
+    if (bobot !== null && bobot > 0) {
+      totalBobot += bobot;
+      totalAbjTertimbang += abj * bobot;
+    }
+  }
+
+  const semuaMemilikiBobot = laporan.every((item) => {
+    const bobot = angkaPublik(item.jumlah_dikunjungi_seluruhnya);
+
+    return bobot !== null && bobot > 0;
+  });
+
+  if (semuaMemilikiBobot && totalBobot > 0) {
+    return totalAbjTertimbang / totalBobot;
+  }
+
+  // Jika seluruh laporan tidak memiliki bobot,
+  // gunakan rata-rata ABJ yang tersedia.
+  if (totalBobot === 0 && daftarAbj.length > 0) {
+    return daftarAbj.reduce((total, abj) => total + abj, 0) / daftarAbj.length;
+  }
+
+  // Sebagian laporan memiliki bobot dan sebagian tidak.
+  // Hindari menghasilkan rata-rata tertimbang yang keliru.
+  return null;
+}
+
+function getTimestampDateKey(value) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(value);
+  const get = (t) => parts.find((p) => p.type === t).value;
+  return `${get("year")}-${get("month")}-${get("day")}`;
+}
+function minggu(key, pemeriksaan = false) {
+  const d = new Date(key + "T00:00:00Z");
+  return tanggal(
+    geser(
+      d,
+      pemeriksaan && d.getUTCDay() === 4 ? 1 : -((d.getUTCDay() + 2) % 7),
+    ),
+  );
+}
+function rata(rows) {
+  const groups = new Map();
+  for (const r of rows) {
+    const key = `${minggu(tanggalPublik(r.tanggal_pelaksanaan), true)}:${rw(r)}`;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(r);
+  }
+  const values = [...groups.values()]
+    .map(hitungAbjPublik)
+    .filter((v) => v !== null);
+  return values.length
+    ? values.reduce((a, b) => a + b, 0) / values.length
+    : null;
+}
+function rentang(periode, today) {
+  const now = new Date(today + "T00:00:00Z");
+  const active = new Date(minggu(today) + "T00:00:00Z");
+  const y = now.getUTCFullYear(),
+    m = now.getUTCMonth();
+  if (periode === "Bulan Lalu" || periode === "Bulan Ini") {
+    const month = periode === "Bulan Lalu" ? m - 1 : m;
+    const first = new Date(Date.UTC(y, month, 1));
+    const last = new Date(Date.UTC(y, month + 1, 0));
+    const start = geser(first, (5 - first.getUTCDay() + 7) % 7);
+    const end = minggu(tanggal(last < active ? last : active));
+    return [tanggal(start), tanggal(geser(new Date(end + "T00:00:00Z"), 6))];
+  }
+  return [
+    tanggal(geser(active, periode === "1 Minggu Terakhir" ? 0 : -21)),
+    tanggal(geser(active, 6)),
+  ];
+}
 
 const aktivitas = [
   {
@@ -118,148 +356,168 @@ const aktivitas = [
   },
 ];
 
-function GrafikABJ() {
-  const points = dataABJ
-    .map((item, index) => {
-      const x = 55 + index * 100;
-      const y = 205 - ((item.nilai - 70) / 30) * 175;
-      return `${x},${y}`;
-    })
-    .join(" ");
-
-  return (
-    <svg
-      className="superadmin-chart-svg"
-      viewBox="0 0 440 250"
-      preserveAspectRatio="none"
-    >
-      {[70, 80, 90, 100].map((value) => {
-        const y = 205 - ((value - 70) / 30) * 175;
-
-        return (
-          <g key={value}>
-            <line
-              x1="55"
-              y1={y}
-              x2="425"
-              y2={y}
-              stroke="#aebbb5"
-              strokeWidth="1"
-            />
-            <text x="5" y={y + 4} className="chart-label">
-              {value}%
-            </text>
-          </g>
-        );
-      })}
-
-      {[1, 2, 3, 4].map((item, index) => (
-        <line
-          key={item}
-          x1={55 + index * 100}
-          y1="30"
-          x2={55 + index * 100}
-          y2="205"
-          stroke="#9aafa4"
-          strokeWidth="1"
-        />
-      ))}
-
-      <line
-        x1="55"
-        y1={205 - ((93.5 - 70) / 30) * 175}
-        x2="425"
-        y2={205 - ((93.5 - 70) / 30) * 175}
-        stroke="#f2a52c"
-        strokeWidth="1.5"
-        strokeDasharray="8 5"
-      />
-
-      <polyline
-        points={points}
-        fill="none"
-        stroke="#19b85c"
-        strokeWidth="2.5"
-      />
-
-      {dataABJ.map((item, index) => {
-        const x = 55 + index * 100;
-        const y = 205 - ((item.nilai - 70) / 30) * 175;
-
-        return (
-          <circle
-            key={item.minggu}
-            cx={x}
-            cy={y}
-            r="5.5"
-            fill="#20b960"
-            stroke="white"
-            strokeWidth="1.5"
-          />
-        );
-      })}
-
-      {dataABJ.map((item, index) => (
-        <text
-          key={item.minggu}
-          x={55 + index * 100}
-          y="222"
-          textAnchor="middle"
-          className="chart-bottom-label"
-        >
-          {item.minggu}
-        </text>
-      ))}
-    </svg>
-  );
-}
-
-function GrafikPemeriksaan() {
-  const maxValue = 180;
-
-  return (
-    <div className="superadmin-bar-chart">
-      <div className="superadmin-bar-yaxis">
-        <span>180%</span>
-        <span>90%</span>
-        <span>0%</span>
-      </div>
-
-      <div className="superadmin-bar-content">
-        <div className="superadmin-bar-grid">
-          <span />
-          <span />
-          <span />
-        </div>
-
-        {dataPemeriksaan.map((item) => (
-          <div className="superadmin-bar-column" key={item.minggu}>
-            <div
-              className="superadmin-bar-stack"
-              style={{
-                height: `${((item.bebas + item.positif) / maxValue) * 100}%`,
-              }}
-            >
-              <div
-                className="superadmin-bar-positive"
-                style={{
-                  height: `${(item.positif / (item.bebas + item.positif)) * 100}%`,
-                }}
-              />
-              <div className="superadmin-bar-free" />
-            </div>
-
-            <span className="superadmin-bar-label">{item.minggu}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 function SuperadminDashboard() {
   const [periode, setPeriode] = useState("4 Minggu Terakhir");
   const [wilayah, setWilayah] = useState("Semua RW");
+  const [laporan, setLaporan] = useState([]);
+  const [pengguna, setPengguna] = useState(null);
+  const [loadingPengguna, setLoadingPengguna] = useState(true);
+  const [errorPengguna, setErrorPengguna] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const [refresh, setRefresh] = useState(0);
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError("");
+    apiRequest(API_LAPORAN)
+      .then(extract)
+      .then((result) => {
+        if (active) setLaporan(result);
+      })
+      .catch((err) => {
+        if (active) {
+          setLaporan([]);
+          setError(err.message || "Gagal memuat laporan.");
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [refresh]);
+  useEffect(() => {
+    let active = true;
+    setLoadingPengguna(true);
+    setErrorPengguna("");
+    apiRequest(API_PENGGUNA)
+      .then((response) => {
+        const body =
+          response?.data?.success !== undefined ? response.data : response;
+        const total = (body?.data ?? body)?.total_pengguna;
+        if (
+          body?.success === false ||
+          total == null ||
+          total === "" ||
+          !Number.isSafeInteger(Number(total)) ||
+          Number(total) < 0
+        ) {
+          throw new Error("Respons statistik pengguna tidak valid.");
+        }
+        if (active) setPengguna(Number(total));
+      })
+      .catch((err) => {
+        if (active) {
+          setPengguna(null);
+          setErrorPengguna(err.message || "Gagal memuat statistik pengguna.");
+        }
+      })
+      .finally(() => {
+        if (active) setLoadingPengguna(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [refresh]);
+  const today = getTimestampDateKey(new Date());
+  const [awal, akhir] = rentang(periode, today);
+  const labelPeriode = `${awal} – ${akhir} | ${wilayah}`;
+  const rows = useMemo(
+    () =>
+      laporan.filter((r) => {
+        const d = tanggalPublik(r.tanggal_pelaksanaan);
+        if (!d || d > today || !rw(r)) return false;
+        const key = minggu(d, true);
+        return (
+          String(r.status_validasi).trim().toLowerCase() === "valid" &&
+          key >= awal &&
+          key <= akhir &&
+          key <= minggu(today) &&
+          (wilayah === "Semua RW" || rw(r) === String(Number(wilayah.slice(3))))
+        );
+      }),
+    [laporan, awal, akhir, wilayah, today],
+  );
+  const data = useMemo(() => {
+    const groups = new Map(),
+      wilayahMap = new Map();
+    for (
+      let d = minggu(awal);
+      d <= akhir;
+      d = tanggal(geser(new Date(d + "T00:00:00Z"), 7))
+    )
+      groups.set(d, []);
+    for (const r of rows) {
+      const key = minggu(tanggalPublik(r.tanggal_pelaksanaan), true);
+      groups.get(key)?.push(r);
+      const k = rw(r);
+      if (k) {
+        if (!wilayahMap.has(k)) wilayahMap.set(k, []);
+        wilayahMap.get(k).push(r);
+      }
+    }
+    const chart = [...groups].map(([key, list]) => {
+      const total = jumlah(list, "jumlah_dikunjungi_seluruhnya"),
+        positif = jumlah(list, "jumlah_jentik_seluruhnya");
+      return {
+        minggu: key.slice(5),
+        abj: rata(list),
+        bebas: list.length ? Math.max(0, total - positif) : null,
+        positif: list.length ? positif : null,
+      };
+    });
+    const ranking = [...wilayahMap]
+      .map(([key, list]) => ({
+        rw: `RW ${key.padStart(2, "0")}`,
+        jumlah: jumlah(list, "jumlah_jentik_seluruhnya"),
+        abj: rata(list),
+      }))
+      .sort((a, b) => b.jumlah - a.jumlah);
+    const tempat = kategori.map(([nama, key], i) => ({
+      nama,
+      jumlah: jumlah(rows, `jumlah_jentik_${key}`),
+      warna: warna[i],
+    }));
+    return { chart, ranking, tempat };
+  }, [rows, awal, akhir]);
+  const totalTemuan = data.tempat.reduce((a, b) => a + b.jumlah, 0);
+  const statistik = [
+    { label: "Total pengguna", value: pengguna, icon: Users, color: "blue" },
+    {
+      label: "Rata-rata ABJ",
+      value: rata(rows),
+      icon: Hash,
+      color: "green",
+      suffix: "%",
+    },
+    {
+      label: "Rumah diperiksa",
+      value: rows.length
+        ? jumlah(rows, "jumlah_rumah_tangga_dikunjungi")
+        : null,
+      icon: Home,
+      color: "orange",
+    },
+    {
+      label: "Temuan positif",
+      value: rows.length ? jumlah(rows, "jumlah_jentik_seluruhnya") : null,
+      icon: ShieldCheck,
+      color: "red",
+    },
+    {
+      label: "Wilayah prioritas",
+      value: rows.length
+        ? data.ranking.filter((r) => r.abj !== null && r.abj < TARGET_ABJ)
+            .length
+        : null,
+      icon: MapPin,
+      color: "green",
+    },
+  ];
+
   const [filterAktivitas, setFilterAktivitas] = useState("Semua");
 
   const filteredAktivitas = aktivitas.filter((item) => {
@@ -271,200 +529,275 @@ function SuperadminDashboard() {
   });
 
   return (
-    <div className="superadmin-dashboard">
-      {/* Banner sambutan */}
-      <section className="superadmin-welcome">
+    <div className="superadmin-dashboard-page">
+      <section className="superadmin-dashboard-page-heading">
         <h1>Selamat datang, SUPERADMIN</h1>
         <p>Pantau kondisi PSN dan tindak lanjut seluruh wilayah.</p>
       </section>
-
-      {/* Filter dashboard */}
       <section className="superadmin-dashboard-filter">
-        <div className="superadmin-filter-group">
-          <label>Periode</label>
+        <label>
+          Periode
           <select value={periode} onChange={(e) => setPeriode(e.target.value)}>
-            <option>7 Hari Terakhir</option>
-            <option>4 Minggu Terakhir</option>
-            <option>Bulan Ini</option>
-            <option>Bulan Lalu</option>
+            {[
+              "1 Minggu Terakhir",
+              "4 Minggu Terakhir",
+              "Bulan Ini",
+              "Bulan Lalu",
+            ].map((v) => (
+              <option key={v}>{v}</option>
+            ))}
           </select>
-        </div>
-
-        <div className="superadmin-filter-group">
-          <label>Wilayah</label>
+        </label>
+        <label>
+          Wilayah
           <select value={wilayah} onChange={(e) => setWilayah(e.target.value)}>
             <option>Semua RW</option>
             {Array.from({ length: 19 }, (_, i) => (
               <option key={i}>RW {String(i + 1).padStart(2, "0")}</option>
             ))}
           </select>
-        </div>
-
+        </label>
         <button
-          className="superadmin-download-button"
-          type="button"
-          onClick={() =>
-            window.alert(
-              "Fitur unduh rekap akan dihubungkan ke endpoint laporan.",
-            )
-          }
+          onClick={() => setRefresh((v) => v + 1)}
+          disabled={loading || loadingPengguna}
         >
-          Unduh Rekap
+          <RefreshCw size={16} /> Muat ulang
         </button>
       </section>
-
-      {/* Kartu statistik */}
-      <section className="superadmin-statistics">
-        {statistik.map((item) => {
-          const Icon = item.icon;
-
-          return (
-            <div className="superadmin-stat-card" key={item.label}>
-              <div className={`superadmin-stat-icon ${item.color}`}>
-                <Icon size={27} />
-              </div>
-
-              <div className="superadmin-stat-info">
-                <span>{item.label}</span>
-                <strong>{item.value}</strong>
-              </div>
+      {loading && <p role="status">Memuat data...</p>}
+      {error && <p role="alert">{error}</p>}
+      {!loading && !error && !rows.length && (
+        <p>Belum ada laporan valid pada periode ini.</p>
+      )}
+      <p className="superadmin-dashboard-period">
+        Periode statistik: {labelPeriode}
+      </p>
+      <section className="superadmin-dashboard-summary-grid">
+        {statistik.map(({ label, value, icon: Icon, color, suffix }) => (
+          <div className="superadmin-dashboard-summary-card" key={label}>
+            <div className={`superadmin-dashboard-summary-icon ${color}`}>
+              <Icon size={23} />
             </div>
-          );
-        })}
-      </section>
-
-      {/* Grafik ABJ dan pemeriksaan */}
-      <section className="superadmin-chart-grid">
-        <div className="superadmin-panel superadmin-abj-panel">
-          <div className="superadmin-panel-heading">
-            <h2>Grafik Perkembangan ABJ</h2>
-
-            <select
-              value={periode}
-              onChange={(e) => setPeriode(e.target.value)}
-            >
-              <option>7 Hari Terakhir</option>
-              <option>4 Minggu Terakhir</option>
-              <option>Bulan Ini</option>
-            </select>
-          </div>
-
-          <GrafikABJ />
-        </div>
-
-        <div className="superadmin-panel superadmin-examination-panel">
-          <div className="superadmin-panel-heading">
-            <h2>Grafik Pemeriksaan PSN</h2>
-
-            <div className="superadmin-chart-legend">
-              <span>
-                <i className="legend-free" /> Bebas jentik
-              </span>
-              <span>
-                <i className="legend-positive" /> Positif jentik
-              </span>
-            </div>
-          </div>
-
-          <GrafikPemeriksaan />
-        </div>
-      </section>
-
-      {/* Temuan jentik dan jenis penampungan */}
-      <section className="superadmin-panel superadmin-findings-panel">
-        <div className="superadmin-findings-left">
-          <div className="superadmin-panel-heading">
             <div>
-              <h2>Grafik Temuan Jentik</h2>
-              <p>
-                Wilayah paling rawan dan sumber jentik yang paling sering
-                ditemukan
-              </p>
+              <span>{label}</span>
+              <strong>
+                {(label === "Total pengguna" ? loadingPengguna : loading)
+                  ? "…"
+                  : format(value) + (value != null ? suffix || "" : "")}
+              </strong>
+              {label === "Total pengguna" && errorPengguna && (
+                <small>Gagal memuat statistik pengguna</small>
+              )}
             </div>
-
-            <button
-              type="button"
-              className="superadmin-see-all"
-              onClick={() =>
-                window.alert(
-                  "Daftar temuan jentik akan dihubungkan ke halaman monitoring.",
-                )
-              }
-            >
-              Lihat Semua
-            </button>
           </div>
-
-          <h3 className="superadmin-subheading">PERINGKAT TEMUAN PER RW</h3>
-
-          <div className="superadmin-ranking-list">
-            {dataTemuan.map((item, index) => (
-              <div className="superadmin-ranking-row" key={item.rw}>
-                <span className="superadmin-ranking-number">{index + 1}</span>
-
-                <span className="superadmin-ranking-name">{item.rw}</span>
-
-                <div className="superadmin-ranking-track">
+        ))}
+      </section>
+      <section className="superadmin-dashboard-chart-grid">
+        <div className="superadmin-dashboard-panel">
+          <h2>Grafik Perkembangan ABJ</h2>
+          <p className="superadmin-dashboard-period">{labelPeriode}</p>
+          <div className="superadmin-dashboard-chart">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart
+                data={data.chart}
+                margin={{ top: 28, right: 28, bottom: 8, left: 4 }}
+              >
+                <CartesianGrid
+                  stroke="#e5ece7"
+                  strokeDasharray="4 4"
+                  vertical={false}
+                />
+                <XAxis
+                  dataKey="minggu"
+                  tickLine={false}
+                  axisLine={false}
+                  tickMargin={10}
+                />
+                <YAxis
+                  domain={[0, 100]}
+                  unit="%"
+                  tickLine={false}
+                  axisLine={false}
+                  width={48}
+                />
+                <Tooltip formatter={(v) => `${format(v)}%`} />
+                <ReferenceLine
+                  y={95}
+                  stroke="#d69b24"
+                  strokeDasharray="5 5"
+                  label={{
+                    value: "Target 95%",
+                    position: "insideBottomRight",
+                    fill: "#94661b",
+                    fontSize: 11,
+                    offset: 8,
+                  }}
+                />
+                <Line
+                  dataKey="abj"
+                  name="ABJ"
+                  stroke="#168b46"
+                  strokeWidth={2}
+                  connectNulls={false}
+                  dot={{ r: 4, fill: "#fff", strokeWidth: 2 }}
+                  activeDot={{ r: 6 }}
+                  isAnimationActive={false}
+                >
+                  <LabelList
+                    dataKey="abj"
+                    position="top"
+                    offset={10}
+                    fill="#145b43"
+                    fontSize={11}
+                    fontWeight={600}
+                    formatter={(v) => (v == null ? "" : `${format(v)}%`)}
+                  />
+                </Line>
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+        <div className="superadmin-dashboard-panel">
+          <h2>Grafik Pemeriksaan PSN</h2>
+          <p className="superadmin-dashboard-period">{labelPeriode}</p>
+          <div className="superadmin-dashboard-chart">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={data.chart}
+                margin={{ top: 28, right: 12, bottom: 8, left: 4 }}
+                barMaxSize={52}
+              >
+                <CartesianGrid
+                  stroke="#e5ece7"
+                  strokeDasharray="4 4"
+                  vertical={false}
+                />
+                <XAxis
+                  dataKey="minggu"
+                  tickLine={false}
+                  axisLine={false}
+                  tickMargin={10}
+                />
+                <YAxis
+                  allowDecimals={false}
+                  tickLine={false}
+                  axisLine={false}
+                  width={55}
+                  tickFormatter={format}
+                />
+                <Tooltip />
+                <Legend />
+                <Bar
+                  dataKey="bebas"
+                  name="Bebas jentik"
+                  stackId="a"
+                  fill="#168b46"
+                  isAnimationActive={false}
+                >
+                  <LabelList
+                    dataKey="bebas"
+                    position="inside"
+                    fill="#fff"
+                    fontSize={11}
+                    fontWeight={600}
+                    formatter={(v) => (v ? format(v) : "")}
+                  />
+                </Bar>
+                <Bar
+                  dataKey="positif"
+                  name="Positif jentik"
+                  stackId="a"
+                  fill="#dc2626"
+                  radius={[4, 4, 0, 0]}
+                  isAnimationActive={false}
+                >
+                  <LabelList
+                    dataKey="positif"
+                    position="top"
+                    fill="#b91c1c"
+                    fontSize={11}
+                    fontWeight={600}
+                    offset={7}
+                    formatter={(v) => (v ? format(v) : "")}
+                  />
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </section>
+      <section className="superadmin-dashboard-panel">
+        <h2>Grafik Temuan Jentik</h2>
+        <p className="superadmin-dashboard-period">{labelPeriode}</p>
+        <div className="superadmin-dashboard-findings-grid">
+          <div className="superadmin-dashboard-findings-column">
+            <h3>Peringkat temuan per RW</h3>
+            <div className="superadmin-dashboard-ranking-row superadmin-dashboard-ranking-heading">
+              <span>Wilayah</span>
+              <span>Distribusi</span>
+              <span>Temuan</span>
+              <span>ABJ</span>
+            </div>
+            {data.ranking.map((r, i) => (
+              <div className="superadmin-dashboard-ranking-row" key={r.rw}>
+                <span>
+                  {i + 1}. {r.rw}
+                </span>
+                <div className="superadmin-dashboard-ranking-track">
                   <div
-                    className={`superadmin-ranking-progress ${item.status.toLowerCase()}`}
-                    style={{ width: `${(item.jumlah / 38) * 100}%` }}
+                    style={{
+                      width: `${data.ranking[0].jumlah ? (r.jumlah / data.ranking[0].jumlah) * 100 : 0}%`,
+                    }}
                   />
                 </div>
-
-                <strong className="superadmin-ranking-value">{item.jumlah}</strong>
-
-                <span className="superadmin-ranking-percent">{item.persen}%</span>
-
-                <span
-                  className={`superadmin-ranking-status ${item.status.toLowerCase()}`}
-                >
-                  {item.status}
-                </span>
+                <strong>{format(r.jumlah)}</strong>
+                <span>{r.abj === null ? "—" : format(r.abj) + "%"}</span>
               </div>
             ))}
           </div>
-        </div>
-
-        <div className="superadmin-findings-right">
-          <h3 className="superadmin-subheading">JENIS TEMPAT PENAMPUNGAN</h3>
-
-          <div className="superadmin-donut-wrapper">
-            <div
-              className="superadmin-donut"
-              style={{
-                background: `conic-gradient(${dataTempat
-                  .map((item, index) => {
-                    const start = dataTempat
-                      .slice(0, index)
-                      .reduce((sum, current) => sum + current.persen, 0);
-                    return `${item.warna} ${start}% ${start + item.persen}%`;
-                  })
-                  .join(", ")})`,
-              }}
-            >
-              <div className="superadmin-donut-center">
-                <strong>127</strong>
-                <span>temuan</span>
+          <div className="superadmin-dashboard-findings-column">
+            <h3>Kategori lokasi temuan</h3>
+            {totalTemuan > 0 ? (
+              <div className="superadmin-dashboard-chart superadmin-dashboard-donut">
+                <div className="superadmin-dashboard-donut-total">
+                  <strong>{format(totalTemuan)}</strong>
+                  <span>Total kategori</span>
+                </div>
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={data.tempat}
+                      dataKey="jumlah"
+                      nameKey="nama"
+                      innerRadius="65%"
+                      outerRadius="90%"
+                      paddingAngle={1}
+                      stroke="#fff"
+                    >
+                      {data.tempat.map((t) => (
+                        <Cell key={t.nama} fill={t.warna} />
+                      ))}
+                    </Pie>
+                    <Tooltip />
+                  </PieChart>
+                </ResponsiveContainer>
               </div>
-            </div>
-          </div>
-
-          <div className="superadmin-donut-legend">
-            {dataTempat.map((item) => (
-              <div className="superadmin-donut-legend-row" key={item.nama}>
+            ) : (
+              <p>Tidak ada temuan tercatat.</p>
+            )}
+            {data.tempat.map((t) => (
+              <div className="superadmin-dashboard-category-row" key={t.nama}>
+                <i style={{ background: t.warna }} />
+                <span>{t.nama}</span>
+                <strong>{format(t.jumlah)}</strong>
                 <span>
-                  <i style={{ background: item.warna }} />
-                  {item.nama}
+                  {format(totalTemuan ? (t.jumlah / totalTemuan) * 100 : 0)}%
                 </span>
-
-                <strong>{item.jumlah}</strong>
-                <small>{item.persen}%</small>
               </div>
             ))}
           </div>
         </div>
       </section>
-
       {/* Riwayat aktivitas */}
       <section className="superadmin-panel superadmin-activity-panel">
         <div className="superadmin-activity-heading">
@@ -516,12 +849,13 @@ function SuperadminDashboard() {
           ))}
 
           {filteredAktivitas.length === 0 && (
-            <div className="superadmin-activity-empty">Belum ada aktivitas.</div>
+            <div className="superadmin-activity-empty">
+              Belum ada aktivitas.
+            </div>
           )}
         </div>
       </section>
     </div>
   );
 }
-
 export default SuperadminDashboard;

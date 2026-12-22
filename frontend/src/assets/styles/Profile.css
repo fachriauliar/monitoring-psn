@@ -34,6 +34,8 @@
   width: 100%;
   min-width: 0;
   min-height: 100vh;
+  margin: 0;
+  padding: 0;
   box-sizing: border-box;
 
   font-family: "Inter", Arial, sans-serif;
@@ -51,24 +53,31 @@
    PAGE TITLE
 ===================================================== */
 
-.profile-page-title {
-  margin: 3px 0 17px;
+.profile-page-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 18px;
+  margin-bottom: 22px;
+  padding: 20px;
+  border-radius: 13px;
+  color: #ffffff;
+  background: linear-gradient(110deg, #145b43, #159447);
 }
 
-.profile-page-title h1 {
-  margin: 0 0 5px;
-
-  color: var(--profile-text);
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1.4;
-}
-
-.profile-page-title p {
+.profile-page-heading h1 {
   margin: 0;
+  color: #ffffff;
+  font-size: 26px;
+  line-height: 1.25;
+  font-weight: 750;
+  letter-spacing: -0.5px;
+}
 
-  color: var(--profile-muted);
-  font-size: 12px;
+.profile-page-heading p {
+  margin: 8px 0 0;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 13px;
   line-height: 1.6;
 }
 
@@ -99,13 +108,12 @@
    PROFILE LAYOUT
 ===================================================== */
 
-.profile-layout {
+.profile-content-grid {
   display: grid;
   grid-template-columns: 270px minmax(0, 1fr);
   align-items: start;
   gap: 14px;
 }
-
 
 /* =========================================
    FOTO PROFIL
@@ -185,7 +193,7 @@
   cursor: pointer;
 }
 
-.profile-card .profile-name {
+.profile-panel-card .profile-name {
   display: block;
   width: 100%;
   margin: 0 auto 5px;
@@ -203,7 +211,7 @@
    PROFILE CARD
 ===================================================== */
 
-.profile-card {
+.profile-panel-card {
   padding: 22px 18px;
   text-align: center;
 }
@@ -225,7 +233,7 @@
 
 /* Profile Name */
 
-.profile-card h2 {
+.profile-panel-card h2 {
   margin: 0 0 5px;
 
   color: var(--profile-text);
@@ -285,11 +293,11 @@
    PROFILE FORM
 ===================================================== */
 
-.profile-form {
+.profile-panel-form {
   padding: 22px;
 }
 
-.profile-form h2 {
+.profile-panel-form h2 {
   margin: 0 0 8px;
 
   color: var(--profile-text);
@@ -390,68 +398,56 @@
   margin-top: 50px;
 }
 
-/* Primary Button */
+/* Base Button */
 
-.profile-primary-btn {
+.profile-button {
   min-height: 37px;
   padding: 0 15px;
-
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-
-  border: none;
   border-radius: 8px;
-  background: var(--profile-primary);
-  color: #ffffff;
-
   font-family: "Inter", Arial, sans-serif;
   font-size: 12px;
   font-weight: 600;
-
   cursor: pointer;
+}
+
+/* Primary Button */
+
+.profile-button-primary {
+  border: none;
+  background: var(--profile-primary);
+  color: #ffffff;
+
   transition: background 0.2s ease;
 }
 
-.profile-primary-btn:hover {
+.profile-button-primary:hover {
   background: var(--profile-primary-dark);
 }
 
 /* Secondary Button */
 
-.profile-secondary-btn {
-  min-height: 37px;
-  padding: 0 15px;
-
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-
+.profile-button-secondary {
   border: 1px solid var(--profile-border);
-  border-radius: 8px;
   background: var(--profile-surface);
   color: var(--profile-text-secondary);
 
-  font-family: "Inter", Arial, sans-serif;
-  font-size: 12px;
-  font-weight: 600;
-
-  cursor: pointer;
   transition:
     background 0.2s ease,
     border-color 0.2s ease;
 }
 
-.profile-secondary-btn:hover {
+.profile-button-secondary:hover {
   background: var(--profile-surface-muted);
 }
 
 /* Disabled Buttons */
 
-.profile-secondary-btn:disabled,
-.profile-primary-btn:disabled {
+.profile-button-secondary:disabled,
+.profile-button-primary:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
@@ -477,7 +473,8 @@
 
 /* Error Notification */
 
-.profile-error {
+.profile-notice.error {
+  margin-top: 0;
   margin-bottom: 18px;
   padding: 13px 16px;
 
@@ -505,17 +502,17 @@
 ===================================================== */
 
 @media (max-width: 1050px) {
-  .profile-layout {
+  .profile-content-grid {
     grid-template-columns: 1fr;
     gap: 16px;
   }
 
-  .profile-card,
-  .profile-form {
+  .profile-panel-card,
+  .profile-panel-form {
     width: 100%;
   }
 
-  .profile-card {
+  .profile-panel-card {
     padding: 22px;
   }
 }
@@ -526,10 +523,10 @@
 
 @media (max-width: 800px) {
   .profile-page {
-    padding: 20px 15px;
+    padding: 0;
   }
 
-  .profile-card {
+  .profile-panel-card {
     padding: 20px;
   }
 }
@@ -540,22 +537,22 @@
 
 @media (max-width: 520px) {
   .profile-page {
-    padding: 15px;
+    padding: 0;
   }
 
-  .profile-page-title {
+  .profile-page-heading {
     margin-bottom: 16px;
   }
 
-  .profile-page-title h1 {
+  .profile-page-heading h1 {
     font-size: 18px;
   }
 
-  .profile-page-title p {
+  .profile-page-heading p {
     font-size: 11px;
   }
 
-  .profile-card {
+  .profile-panel-card {
     padding: 18px 15px;
   }
 
@@ -564,7 +561,7 @@
     height: 90px;
   }
 
-  .profile-form {
+  .profile-panel-form {
     padding: 16px;
   }
 
@@ -589,12 +586,12 @@
     margin-top: 25px;
   }
 
-  .profile-primary-btn,
-  .profile-secondary-btn {
+  .profile-button-primary,
+  .profile-button-secondary {
     width: 100%;
   }
 
-  .profile-error {
+  .profile-notice.error {
     padding: 11px 12px;
     font-size: 11px;
   }
@@ -606,14 +603,14 @@
 
 @media (max-width: 360px) {
   .profile-page {
-    padding: 12px;
+    padding: 0;
   }
 
-  .profile-page-title h1 {
+  .profile-page-heading h1 {
     font-size: 17px;
   }
 
-  .profile-card {
+  .profile-panel-card {
     padding: 16px 12px;
   }
 
@@ -622,11 +619,11 @@
     height: 80px;
   }
 
-  .profile-form {
+  .profile-panel-form {
     padding: 13px;
   }
 
-  .profile-form h2 {
+  .profile-panel-form h2 {
     font-size: 13px;
   }
 
@@ -637,5 +634,35 @@
 
   .profile-panel .profile-readonly {
     font-size: 11px;
+  }
+}
+
+/* PANEL HEADING DAN LOADING */
+.profile-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.profile-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.profile-loading-icon {
+  animation: profile-spin 1s linear infinite;
+}
+
+@keyframes profile-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-loading-icon {
+    animation: none;
   }
 }

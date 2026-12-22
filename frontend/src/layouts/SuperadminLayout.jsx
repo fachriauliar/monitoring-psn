@@ -4,10 +4,7 @@ import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
   Map,
-  ChartNoAxesCombined,
-  ClipboardCheck,
-  AlertTriangle,
-  FileBarChart,
+  Camera,
   Bell,
   Menu,
   X,
@@ -53,6 +50,11 @@ export const superadminMenus = [
     label: "Monitoring Pemeriksaan PSN",
     path: "/superadmin/data-pemeriksaan",
     icon: ClipboardList,
+  },
+  {
+    label: "Peta Sebaran",
+    path: "/superadmin/peta-sebaran",
+    icon: Camera,
   },
   {
     label: "Kelola Konten",

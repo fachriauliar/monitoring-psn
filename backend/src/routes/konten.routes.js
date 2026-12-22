@@ -1,41 +1,24 @@
-
 const express = require("express");
 const router = express.Router();
 
 const kontenController = require("../controllers/konten.controller");
 const authenticate = require("../middlewares/authenticate");
 
-// =========================================
-// PUBLIC ENDPOINT
-// Tidak memerlukan login
-// =========================================
-
-// GET konten yang sudah diterbitkan
+// Public endpoint
 router.get("/publik", kontenController.getKontenPublik);
+router.get("/publik/:id", kontenController.getKontenPublikById);
 
-// =========================================
-// PRIVATE ENDPOINT
-// Semua endpoint berikut wajib login
-// =========================================
-
+// Private endpoint
 router.use(authenticate);
 
-// GET semua konten
+// Read — Admin dan Superadmin
 router.get("/", kontenController.getAllKonten);
-
-// GET statistik
 router.get("/statistik", kontenController.getStatistik);
-
-// GET detail
 router.get("/:id", kontenController.getKontenById);
 
-// POST tambah konten
+// Create, Update, Delete — Admin
 router.post("/", kontenController.createKonten);
-
-// PUT edit konten
 router.put("/:id", kontenController.updateKonten);
-
-// DELETE hapus konten
 router.delete("/:id", kontenController.deleteKonten);
 
 module.exports = router;

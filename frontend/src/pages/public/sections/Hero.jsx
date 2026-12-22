@@ -1,7 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import fotoHeroSection from "../../../assets/images/Hero-Section.png";
-
-function Hero() {
+export default function Hero() {
   return (
     <section className="hero" id="beranda">
       <div className="hero-copy">
@@ -26,5 +25,3 @@ function Hero() {
     </section>
   );
 }
-
-export default Hero;

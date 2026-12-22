@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import DetailPemeriksaan from "../../components/validasi/DetailPemeriksaan";
-import { useAuth } from "../../contexts/AuthContext";
+import DetailPemeriksaan from "../../../components/validasi/DetailPemeriksaan";
+import { useAuth } from "../../../contexts/AuthContext";
 
 import {
   RefreshCw,
@@ -19,8 +19,8 @@ import {
   ChevronRight,
 } from "lucide-react";
 
-import { apiRequest } from "../../services/api";
-import "../../assets/styles/DataPemeriksaan.css";
+import { apiRequest } from "../../../services/api";
+import "./DataPemeriksaan.css";
 
 function DataPemeriksaan() {
   const navigate = useNavigate();
@@ -820,9 +820,11 @@ function DataPemeriksaan() {
     <div className="data-pemeriksaan">
       {/* HEADER HALAMAN */}
       <div className="pemeriksaan-header">
+        {/* 
         <div className="pemeriksaan-header-icon">
           <ClipboardList size={30} />
         </div>
+        */}
 
         <div>
           <h1>Validasi Data Laporan PSN</h1>

@@ -15,6 +15,10 @@ import SuperadminLayout from "./layouts/SuperadminLayout";
 
 // Public
 import Beranda from "./pages/public/Beranda";
+import ProfilKelurahan from "./pages/public/ProfilKelurahan";
+import PusatInformasi from "./pages/public/PusatInformasi";
+import DetailInformasi from "./pages/public/DetailInformasi";
+import PetaSebaran from "./pages/public/PetaSebaran";
 
 // Admin Dashboard
 import DashboardAdmin from "./pages/admin/AdminDashboard";
@@ -26,16 +30,18 @@ import DashboardSuperadmin from "./pages/superadmin/SuperadminDashboard";
 import Profile from "./pages/profile/Profile";
 
 // Admin Pages
-import DataPemeriksaan from "./pages/dataPemeriksaan/DataPemeriksaan";
+import DataPemeriksaan from "./pages/admin-superadmin/dataPemeriksaan/DataPemeriksaan";
 
 // Superadmin Pages
 import DataPengguna from "./pages/superadmin/DataPengguna";
-import FormPengguna from "./components/form/FormPengguna";
+import FormPengguna from "./pages/superadmin/FormPengguna";
 
-import DataWilayah from "./pages/dataWilayah/DataWilayah";
-import DataJumantik from "./pages/dataJumantik/DataJumantik";
+import DataWilayah from "./pages/admin-superadmin/dataWilayah/DataWilayah";
+import DataJumantik from "./pages/admin-superadmin/dataJumantik/DataJumantik";
 
-import KelolaKonten from "./pages/kelolaKonten/KelolaKonten";
+import PetaSebaranAdmin from "./pages/admin-superadmin/petaSebaran/PetaSebaranAdmin"
+
+import KelolaKonten from "./pages/admin-superadmin/kelolaKonten/KelolaKonten";
 
 // Placeholder
 import PlaceholderPage from "./pages/PlaceholderPage";
@@ -97,6 +103,13 @@ function AppRoutes() {
       {/* Public */}
       <Route element={<PublicLayout />}>
         <Route path="/" element={<Beranda />} />
+
+        <Route path="/profil-kelurahan" element={<ProfilKelurahan />} />
+
+        <Route path="/informasi" element={<PusatInformasi />} />
+        <Route path="/informasi/:id" element={<DetailInformasi />} />
+
+        <Route path="/peta-sebaran" element={<PetaSebaran />} />
       </Route>
 
       {/* ================================================= */}
@@ -122,6 +135,8 @@ function AppRoutes() {
         <Route path="jumantik" element={<DataJumantik />} />
 
         <Route path="data-pemeriksaan" element={<DataPemeriksaan />} />
+
+        <Route path="peta-sebaran" element={<PetaSebaranAdmin />} />
 
         <Route
           path="dokumentasi"
@@ -198,6 +213,8 @@ function AppRoutes() {
         <Route path="wilayah" element={<DataWilayah />} />
 
         <Route path="data-pemeriksaan" element={<DataPemeriksaan />} />
+
+        <Route path="peta-sebaran" element={<PetaSebaranAdmin />} />
 
         <Route
           path="rekapitulasi"

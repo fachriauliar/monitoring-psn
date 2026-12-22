@@ -1,43 +1,435 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { House, CheckCircle2, Bug, AlertTriangle } from "lucide-react";
 import SectionTitle from "./SectionTitle";
+import { apiRequest } from "../../../services/api";
 
-function MapSection() {
+const URL =
+  "https://gis-dpmptsp.jakarta.go.id/arcgis/rest/services/Hosted/ADMINISTRASI_AR_RW/FeatureServer/18/query?where=UPPER(wadmkd)%20LIKE%20%27%25SRENGSENG%20SAWAH%25%27&outFields=*&returnGeometry=true&outSR=4326&f=geojson";
+
+/* Pengaturan warna zona ABJ */
+
+const STATUS_ABJ = {
+  aman: {
+    label: "Zona Aman",
+    color: "#168b46",
+    fillColor: "#34d399",
+    className: "aman",
+  },
+
+  waspada: {
+    label: "Zona Waspada",
+    color: "#ca8a04",
+    fillColor: "#facc15",
+    className: "waspada",
+  },
+
+  rawan: {
+    label: "Zona Rawan",
+    color: "#dc2626",
+    fillColor: "#f87171",
+    className: "rawan",
+  },
+
+  kosong: {
+    label: "Belum Ada Data",
+    color: "#64748b",
+    fillColor: "#cbd5e1",
+    className: "kosong",
+  },
+};
+
+/* Pengaturan opacity polygon */
+
+const MAP_OPACITY = {
+  normal: 0.6,
+  hover: 0.8,
+  selected: 1.0,
+  filterMatch: 0.75,
+  filterMismatch: 0.4,
+};
+
+/* Pengaturan ketebalan garis polygon */
+
+const MAP_WEIGHT = {
+  normal: 2,
+  hover: 3,
+  selected: 3,
+};
+
+const LEGEND = [
+  {
+    ...STATUS_ABJ.aman,
+    description: "Zona Aman (98–100%)",
+  },
+  {
+    ...STATUS_ABJ.waspada,
+    description: "Zona Waspada (95–<98%)",
+  },
+  {
+    ...STATUS_ABJ.rawan,
+    description: "Zona Rawan (<95%)",
+  },
+  {
+    ...STATUS_ABJ.kosong,
+    description: "Belum Ada Data",
+  },
+];
+
+const EMPTY_ROWS = {};
+
+const DATE_FORMAT = new Intl.DateTimeFormat("id-ID", {
+  dateStyle: "medium",
+  timeZone: "UTC",
+});
+
+/* Normalisasi nomor RW */
+
+function normalize(value) {
+  const text = String(value ?? "")
+    .trim()
+    .replace(/^RW\s*/i, "")
+    .trim();
+
+  if (!/^\d+$/.test(text)) {
+    return "";
+  }
+
+  const number = Number(text);
+
+  return number > 0 ? String(number) : "";
+}
+
+/* Menentukan status berdasarkan ABJ */
+
+function zone(value) {
+  if (value == null || String(value).trim() === "") {
+    return STATUS_ABJ.kosong;
+  }
+
+  const abj = Number(value);
+
+  if (!Number.isFinite(abj) || abj < 0 || abj > 100) {
+    return STATUS_ABJ.kosong;
+  }
+
+  if (abj >= 98) {
+    return STATUS_ABJ.aman;
+  }
+
+  if (abj >= 95) {
+    return STATUS_ABJ.waspada;
+  }
+
+  return STATUS_ABJ.rawan;
+}
+
+/* Menentukan periode aktif Jumat–Kamis */
+
+function friday() {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+
+  const get = (key) => parts.find((part) => part.type === key).value;
+
+  const date = new Date(
+    `${get("year")}-${get("month")}-${get("day")}T00:00:00Z`,
+  );
+
+  date.setUTCDate(date.getUTCDate() - ((date.getUTCDay() + 2) % 7));
+
+  return date.toISOString().slice(0, 10);
+}
+
+function formatPeriod(period) {
+  const start = new Date(`${period}T00:00:00Z`);
+  const end = new Date(start);
+
+  end.setUTCDate(end.getUTCDate() + 6);
+
+  return `${DATE_FORMAT.format(start)} – ${DATE_FORMAT.format(end)}`;
+}
+
+/* Format angka */
+
+function formatNumber(value) {
+  if (value == null || String(value).trim() === "") {
+    return "—";
+  }
+
+  const number = Number(value);
+
+  if (!Number.isFinite(number)) {
+    return "—";
+  }
+
+  return number.toLocaleString("id-ID", {
+    maximumFractionDigits: 2,
+  });
+}
+
+function formatPercentage(value) {
+  if (zone(value).className === "kosong") {
+    return "—";
+  }
+
+  return `${Number(value).toLocaleString("id-ID", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}%`;
+}
+
+/* Style polygon */
+
+function getPolygonStyle(feature, rows, selectedRW, hoveredRW) {
+  const rw = normalize(feature?.properties?.wadmrw);
+  const status = zone(rows[rw]?.abj_persen);
+
+  const isSelected = rw !== "" && rw === selectedRW;
+  const isHovered = rw !== "" && rw === hoveredRW;
+
+  let fillOpacity = MAP_OPACITY.normal;
+  let weight = MAP_WEIGHT.normal;
+
+  if (isSelected) {
+    fillOpacity = MAP_OPACITY.selected;
+    weight = MAP_WEIGHT.selected;
+  } else if (isHovered) {
+    fillOpacity = MAP_OPACITY.hover;
+    weight = MAP_WEIGHT.hover;
+  }
+
+  return {
+    color: status.color,
+    fillColor: status.fillColor,
+    fillOpacity,
+    weight,
+    opacity: 1,
+  };
+}
+
+export default function MapSection() {
+  const mapContainerRef = useRef(null);
   const mapRef = useRef(null);
-  const mapInstance = useRef(null);
+  const layerRef = useRef(null);
+
+  const dataRef = useRef(EMPTY_ROWS);
+  const selectedRef = useRef(null);
+  const hoveredRef = useRef(null);
+
   const [selected, setSelected] = useState(null);
-  const [rwData, setRwData] = useState([]);
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const geojsonUrl =
-    "https://gis-dpmptsp.jakarta.go.id/arcgis/rest/services/Hosted/ADMINISTRASI_AR_RW/FeatureServer/18/query?where=UPPER(wadmkd)%20LIKE%20%27%25SRENGSENG%20SAWAH%25%27&outFields=*&returnGeometry=true&outSR=4326&f=geojson";
+  const [dataLoading, setDataLoading] = useState(true);
+  const [dataError, setDataError] = useState("");
+
+  const [period, setPeriod] = useState(friday);
+  const [snapshot, setSnapshot] = useState(null);
+
+  const rows = useMemo(() => {
+    return snapshot?.period === period ? snapshot.rows : EMPTY_ROWS;
+  }, [snapshot, period]);
+
+  const selectedRow = rows[selected];
+  const selectedStatus = zone(selectedRow?.abj_persen);
+
+  /* Memantau pergantian periode */
 
   useEffect(() => {
-    if (!mapRef.current || mapInstance.current) return;
+    const tick = () => {
+      setPeriod(friday());
+    };
 
-    // INISIALISASI PETA
-    const map = L.map(mapRef.current).setView([-6.35, 106.82], 13);
+    const timer = setInterval(tick, 1000);
 
-    mapInstance.current = map;
+    window.addEventListener("focus", tick);
+
+    document.addEventListener("visibilitychange", tick);
+
+    return () => {
+      clearInterval(timer);
+
+      window.removeEventListener("focus", tick);
+
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, []);
+
+  /* Mengambil data PSN dari backend */
+
+  useEffect(() => {
+    let active = true;
+    let busy = false;
+
+    setDataLoading(true);
+    setDataError("");
+
+    async function loadData() {
+      if (busy || !active) {
+        return;
+      }
+
+      busy = true;
+
+      try {
+        const result = await apiRequest(
+          `/api/laporan-psn/publik?periode=${encodeURIComponent(period)}`,
+          {
+            method: "GET",
+          },
+        );
+
+        if (!result?.success || !Array.isArray(result.data)) {
+          throw new Error(result?.message || "Data PSN tidak valid.");
+        }
+
+        const mappedRows = Object.fromEntries(
+          result.data
+            .map((row) => [normalize(row.nomor_rw), row])
+            .filter(([rw]) => rw !== ""),
+        );
+
+        if (active) {
+          setSnapshot({
+            period,
+            rows: mappedRows,
+          });
+
+          setDataError("");
+        }
+      } catch (err) {
+        if (active) {
+          setDataError(err.message || "Gagal memuat data PSN.");
+        }
+      } finally {
+        busy = false;
+
+        if (active) {
+          setDataLoading(false);
+        }
+      }
+    }
+
+    loadData();
+
+    const timer = setInterval(loadData, 30000);
+
+    const refresh = () => {
+      if (!document.hidden && friday() === period) {
+        loadData();
+      }
+    };
+
+    window.addEventListener("focus", refresh);
+
+    document.addEventListener("visibilitychange", refresh);
+
+    return () => {
+      active = false;
+
+      clearInterval(timer);
+
+      window.removeEventListener("focus", refresh);
+
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [period]);
+
+  /* Memperbarui warna ketika data berubah */
+
+  useEffect(() => {
+    dataRef.current = rows;
+    selectedRef.current = selected;
+
+    if (!layerRef.current) {
+      return;
+    }
+
+    layerRef.current.eachLayer((polygon) => {
+      const rw = normalize(polygon.feature?.properties?.wadmrw);
+
+      polygon.setStyle(
+        getPolygonStyle(
+          polygon.feature,
+          dataRef.current,
+          selectedRef.current,
+          hoveredRef.current,
+        ),
+      );
+
+      if (rw !== "" && rw === selectedRef.current) {
+        polygon.bringToFront();
+      }
+    });
+  }, [rows, selected]);
+
+  /* Inisialisasi peta Leaflet */
+
+  useEffect(() => {
+    if (!mapContainerRef.current) {
+      return;
+    }
+
+    const controller = new AbortController();
+
+    let active = true;
+
+    setLoading(true);
+    setError("");
+
+    const map = L.map(mapContainerRef.current, {
+      minZoom: 14,
+      maxZoom: 18,
+      scrollWheelZoom: false,
+      doubleClickZoom: false,
+      boxZoom: false,
+      maxBoundsViscosity: 1,
+    }).setView([-6.35, 106.82], 14);
+
+    mapRef.current = map;
 
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: "&copy; OpenStreetMap",
+      attribution: "&copy; OpenStreetMap contributors",
       maxZoom: 19,
+      noWrap: true,
     }).addTo(map);
 
-    let rwLayer = null;
-    let cancelled = false;
+    const observer = new ResizeObserver(() => {
+      map.invalidateSize({
+        pan: false,
+      });
+    });
 
-    // MEMUAT GEOJSON
-    async function loadGeoJSON() {
+    observer.observe(mapContainerRef.current);
+
+    const updatePolygonStyles = () => {
+      if (!layerRef.current) {
+        return;
+      }
+
+      layerRef.current.eachLayer((polygon) => {
+        polygon.setStyle(
+          getPolygonStyle(
+            polygon.feature,
+            dataRef.current,
+            selectedRef.current,
+            hoveredRef.current,
+          ),
+        );
+      });
+    };
+
+    async function loadMap() {
       try {
-        setLoading(true);
-        setError("");
-
-        const response = await fetch(geojsonUrl);
+        const response = await fetch(URL, {
+          signal: controller.signal,
+        });
 
         if (!response.ok) {
           throw new Error(`HTTP ${response.status}`);
@@ -45,128 +437,137 @@ function MapSection() {
 
         const data = await response.json();
 
-        if (data.error) {
-          throw new Error(data.error.message);
-        }
-
-        if (!data.features || data.features.length === 0) {
+        if (!data.features?.length) {
           throw new Error("Data batas RW tidak ditemukan.");
         }
 
-        if (cancelled) return;
-
-        // MEMBUAT LAYER GEOJSON
-        rwLayer = L.geoJSON(data, {
-          style: {
-            color: "#047857",
-            weight: 2,
-            fillColor: "#34d399",
-            fillOpacity: 0.35,
-          },
-
-          onEachFeature: function (feature, layer) {
-            const properties = feature.properties || {};
-
-            const rw =
-              String(properties.wadmrw || "-").replace(/^0+/, "") || "0";
-
-            const kelurahan = properties.wadmkd || "-";
-            const kecamatan = properties.wadmkc || "-";
-
-            // POPUP INFORMASI RW
-            const popupContent = document.createElement("div");
-            popupContent.className = "popup-rw";
-
-            const heading = document.createElement("h3");
-            heading.textContent = `RW ${rw}`;
-
-            const kelurahanText = document.createElement("p");
-            kelurahanText.innerHTML = "<b>Kelurahan:</b> ";
-
-            const kelurahanValue = document.createTextNode(kelurahan);
-            kelurahanText.appendChild(kelurahanValue);
-
-            const kecamatanText = document.createElement("p");
-            kecamatanText.innerHTML = "<b>Kecamatan:</b> ";
-
-            const kecamatanValue = document.createTextNode(kecamatan);
-            kecamatanText.appendChild(kecamatanValue);
-
-            popupContent.appendChild(heading);
-            popupContent.appendChild(kelurahanText);
-            popupContent.appendChild(kecamatanText);
-
-            layer.bindPopup(popupContent);
-
-            // PILIH RW KETIKA POLYGON DIKLIK
-            layer.on("click", function () {
-              setSelected(`RW ${rw}`);
-            });
-
-            // EFEK HOVER
-            layer.on("mouseover", function () {
-              layer.setStyle({
-                color: "#92400e",
-                fillColor: "#facc15",
-                fillOpacity: 0.65,
-                weight: 3,
-              });
-            });
-
-            layer.on("mouseout", function () {
-              rwLayer.resetStyle(layer);
-            });
-          },
-        });
-
-        if (cancelled) {
-          rwLayer.remove();
+        if (!active) {
           return;
         }
 
-        rwLayer.addTo(map);
+        const layer = L.geoJSON(data, {
+          style: (feature) =>
+            getPolygonStyle(
+              feature,
+              dataRef.current,
+              selectedRef.current,
+              hoveredRef.current,
+            ),
 
-        // MENYESUAIKAN ZOOM PETA
-        if (rwLayer.getBounds().isValid()) {
-          map.fitBounds(rwLayer.getBounds(), {
-            padding: [15, 15],
+          onEachFeature(feature, polygon) {
+            const rw = normalize(feature.properties?.wadmrw);
+
+            if (!rw) {
+              return;
+            }
+
+            /* Ketika wilayah dipilih */
+
+            polygon.on("click", () => {
+              selectedRef.current = rw;
+
+              setSelected(rw);
+
+              updatePolygonStyles();
+
+              polygon.bringToFront();
+            });
+
+            /* Ketika kursor berada di wilayah */
+
+            polygon.on("mouseover", () => {
+              hoveredRef.current = rw;
+
+              updatePolygonStyles();
+
+              polygon.bringToFront();
+            });
+
+            /* Ketika kursor meninggalkan wilayah */
+
+            polygon.on("mouseout", () => {
+              if (hoveredRef.current === rw) {
+                hoveredRef.current = null;
+              }
+
+              updatePolygonStyles();
+
+              layerRef.current?.eachLayer((selectedPolygon) => {
+                const polygonRW = normalize(
+                  selectedPolygon.feature?.properties?.wadmrw,
+                );
+
+                if (polygonRW === selectedRef.current) {
+                  selectedPolygon.bringToFront();
+                }
+              });
+            });
+          },
+        }).addTo(map);
+
+        layerRef.current = layer;
+
+        const bounds = layer.getBounds();
+
+        if (bounds.isValid()) {
+          map.fitBounds(bounds, {
+            padding: [20, 20],
+            maxZoom: 16,
           });
-        }
 
-        // MENYIMPAN DATA RW
-        setRwData(data.features);
+          map.setMinZoom(map.getZoom());
+
+          map.setMaxBounds(bounds.pad(0.2));
+        }
       } catch (err) {
-        if (!cancelled) {
-          console.error("GeoJSON Error:", err);
-          setError(err.message || "Gagal memuat data GeoJSON.");
+        if (active && err.name !== "AbortError") {
+          setError(err.message || "Gagal memuat peta wilayah.");
         }
       } finally {
-        if (!cancelled) {
+        if (active) {
           setLoading(false);
         }
       }
     }
 
-    loadGeoJSON();
+    loadMap();
 
-    // CLEANUP
     return () => {
-      cancelled = true;
+      active = false;
+
+      controller.abort();
+      observer.disconnect();
+
+      layerRef.current = null;
+      mapRef.current = null;
+      hoveredRef.current = null;
 
       map.remove();
-      mapInstance.current = null;
     };
   }, []);
 
-  // DATA RW YANG DIPILIH
-  const current = rwData.find((feature) => {
-    const rw =
-      String(feature.properties?.wadmrw || "-").replace(/^0+/, "") || "0";
+  /* Informasi wilayah terpilih */
 
-    return `RW ${rw}` === selected;
-  });
-
-  const properties = current?.properties || {};
+  const detailRows = [
+    {
+      label: "Rumah diperiksa",
+      value: formatNumber(selectedRow?.jumlah_rumah_tangga_dikunjungi),
+    },
+    {
+      label: "Rumah positif jentik",
+      value: formatNumber(selectedRow?.jumlah_jentik_rumah_tangga),
+    },
+    {
+      label: "Angka Bebas Jentik",
+      value: formatPercentage(selectedRow?.abj_persen),
+      color: selected ? selectedStatus.color : undefined,
+    },
+    {
+      label: "Kondisi",
+      value: selected ? selectedStatus.label : "—",
+      color: selected ? selectedStatus.color : undefined,
+    },
+  ];
 
   return (
     <section className="section" id="peta">
@@ -176,81 +577,75 @@ function MapSection() {
       />
 
       <div className="map-layout">
-        {/* PETA */}
         <div className="map-canvas">
-          <div ref={mapRef} className="leaflet-map" />
+          <div
+            ref={mapContainerRef}
+            className="leaflet-map"
+            aria-label="Peta wilayah RW"
+          />
 
-          <div className="map-credit">Peta wilayah RW · OpenStreetMap</div>
-
-          {loading && (
-            <div className="map-status">Sedang memuat batas wilayah RW...</div>
+          {(loading || dataLoading) && (
+            <div className="map-status" role="status">
+              Memuat peta dan data PSN...
+            </div>
           )}
 
-          {error && (
-            <div className="map-status map-error">
-              Gagal memuat peta: {error}
+          {(error || dataError) && (
+            <div className="map-status map-error" role="alert">
+              {error || dataError}
             </div>
           )}
         </div>
 
-        {/* INFORMASI SAMPING */}
-        <div className="map-side">
-          {/* LEGENDA */}
+        <aside className="map-side">
           <div className="legend">
             <b>Keterangan</b>
 
-            <span>
-              <i className="dot green-dot" />
-              Kondisi Terkendali
-            </span>
+            {LEGEND.map((status) => (
+              <span key={status.className}>
+                <i
+                  className="dot"
+                  style={{
+                    backgroundColor: status.color,
+                  }}
+                />
 
-            <span>
-              <i className="dot yellow-dot" />
-              Perlu Pemantauan
-            </span>
+                {status.description}
+              </span>
+            ))}
 
-            <span>
-              <i className="dot red-dot" />
-              Perlu Penanganan
-            </span>
+            <small>Periode {formatPeriod(period)}</small>
           </div>
 
-          {/* DETAIL WILAYAH */}
           <div className="area-detail">
             <span className="eyebrow">DETAIL WILAYAH</span>
 
-            <h3>{selected || "Pilih Wilayah RW"}</h3>
+            <h3>
+              {selected
+                ? `RW ${selected.padStart(2, "0")}`
+                : "Pilih Wilayah RW"}
+            </h3>
 
-            <div className="detail-row">
-              <span>Rumah diperiksa</span>
-              <b>{selected === "RW 003" ? "90" : "-"}</b>
-            </div>
+            {detailRows.map((item) => (
+              <div className="detail-row" key={item.label}>
+                <span>{item.label}</span>
 
-            <div className="detail-row">
-              <span>Rumah positif jentik</span>
-              <b>{selected === "RW 003" ? "9" : "-"}</b>
-            </div>
+                <b
+                  style={{
+                    color: item.color,
+                  }}
+                >
+                  {item.value}
+                </b>
+              </div>
+            ))}
 
-            <div className="detail-row">
-              <span>Angka Bebas Jentik</span>
-              <b>{selected === "RW 003" ? "90,0%" : "-"}</b>
-            </div>
-
-            <button
-              className="btn-primary full"
-              onClick={() => {
-                if (!selected) return;
-                alert(`Detail ${selected}`);
-              }}
-              disabled={!selected}
-            >
-              Lihat Detail
-            </button>
+            <a className="btn-primary full" href="/peta-sebaran">
+              Lihat Peta Lengkap
+            </a>
           </div>
-        </div>
+        </aside>
       </div>
     </section>
   );
 }
-
-export default MapSection;

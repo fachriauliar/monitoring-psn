@@ -1,4 +1,3 @@
-
 const crypto = require("crypto");
 const { pool } = require("../config/database");
 const { getSheetData } = require("../config/googleSheets");
@@ -73,10 +72,7 @@ function parsePercentage(value) {
     return null;
   }
 
-  let cleaned = String(value)
-    .trim()
-    .replace(/%/g, "")
-    .replace(/\s/g, "");
+  let cleaned = String(value).trim().replace(/%/g, "").replace(/\s/g, "");
 
   if (cleaned.includes(",")) {
     cleaned = cleaned.replace(/\./g, "").replace(",", ".");
@@ -127,7 +123,7 @@ function buildTimestamp(year, month, day, hour, minute, second) {
 
   // Waktu sumber dianggap sebagai waktu lokal Asia/Jakarta (UTC+7).
   const date = new Date(
-    Date.UTC(year, month - 1, day, hour - 7, minute, second)
+    Date.UTC(year, month - 1, day, hour - 7, minute, second),
   );
 
   return Number.isNaN(date.getTime()) ? null : date;
@@ -145,9 +141,7 @@ function parseTimestamp(value) {
   }
 
   // ISO timestamp dengan zona waktu eksplisit.
-  if (
-    /^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:?\d{2})$/i.test(timestamp)
-  ) {
+  if (/^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:?\d{2})$/i.test(timestamp)) {
     const date = new Date(timestamp);
 
     return Number.isNaN(date.getTime()) ? null : date;
@@ -155,7 +149,7 @@ function parseTimestamp(value) {
 
   // ISO tanpa zona waktu dianggap sebagai waktu lokal Jakarta.
   const isoMatch = timestamp.match(
-    /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?)?$/
+    /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?)?$/,
   );
 
   if (isoMatch) {
@@ -165,13 +159,11 @@ function parseTimestamp(value) {
       Number(isoMatch[3]),
       Number(isoMatch[4] || 0),
       Number(isoMatch[5] || 0),
-      Number(isoMatch[6] || 0)
+      Number(isoMatch[6] || 0),
     );
 
     if (date && isoMatch[7]) {
-      date.setUTCMilliseconds(
-        Number(isoMatch[7].padEnd(3, "0"))
-      );
+      date.setUTCMilliseconds(Number(isoMatch[7].padEnd(3, "0")));
     }
 
     return date;
@@ -179,7 +171,7 @@ function parseTimestamp(value) {
 
   // Format tanggal dengan garis miring atau strip.
   const match = timestamp.match(
-    /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?)?$/i
+    /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?)?$/i,
   );
 
   if (!match) {
@@ -207,14 +199,7 @@ function parseTimestamp(value) {
     hour = 0;
   }
 
-  return buildTimestamp(
-    year,
-    month,
-    day,
-    hour,
-    minute,
-    secondValue
-  );
+  return buildTimestamp(year, month, day, hour, minute, secondValue);
 }
 
 function getTimestampDateKey(value) {
@@ -235,8 +220,7 @@ function getTimestampDateKey(value) {
     day: "2-digit",
   }).formatToParts(date);
 
-  const get = (type) =>
-    parts.find((part) => part.type === type)?.value;
+  const get = (type) => parts.find((part) => part.type === type)?.value;
 
   return `${get("year")}-${get("month")}-${get("day")}`;
 }
@@ -250,15 +234,11 @@ function parseNomorRw(value) {
 
   const nomor = Number(match[0]);
 
-  return Number.isInteger(nomor) && nomor >= 1 && nomor <= 99
-    ? nomor
-    : null;
+  return Number.isInteger(nomor) && nomor >= 1 && nomor <= 99 ? nomor : null;
 }
 
 function isEmptyRow(row) {
-  return !row.some(
-    (value) => String(value ?? "").trim() !== ""
-  );
+  return !row.some((value) => String(value ?? "").trim() !== "");
 }
 
 function createSourceId(timestampValue, row) {
@@ -266,10 +246,7 @@ function createSourceId(timestampValue, row) {
     ? `timestamp:${String(timestampValue).trim()}`
     : `row:${JSON.stringify(row)}`;
 
-  return crypto
-    .createHash("sha256")
-    .update(identity)
-    .digest("hex");
+  return crypto.createHash("sha256").update(identity).digest("hex");
 }
 
 function formatKodeLaporan(tanggal, nomorUrut) {
@@ -284,18 +261,15 @@ function formatKodeLaporan(tanggal, nomorUrut) {
 // =====================================================
 
 async function assignKodeLaporan(client, items) {
-  await client.query(
-    "SELECT pg_advisory_xact_lock($1::bigint)",
-    [KODE_LOCK_ID]
-  );
+  await client.query("SELECT pg_advisory_xact_lock($1::bigint)", [
+    KODE_LOCK_ID,
+  ]);
 
   const tanggalList = [
     ...new Set(
       items
-        .map((item) =>
-          getTimestampDateKey(item.data.timestamp_form)
-        )
-        .filter(Boolean)
+        .map((item) => getTimestampDateKey(item.data.timestamp_form))
+        .filter(Boolean),
     ),
   ];
 
@@ -317,7 +291,7 @@ async function assignKodeLaporan(client, items) {
         timestamp_form AT TIME ZONE 'Asia/Jakarta'
       )::date = ANY($1::date[])
     `,
-    [tanggalList]
+    [tanggalList],
   );
 
   const maxUrutan = new Map();
@@ -336,30 +310,20 @@ async function assignKodeLaporan(client, items) {
     const kodeLaporan = String(row.kode_laporan || "").trim();
 
     if (kodeLaporan) {
-      existingCodes.set(
-        `${row.id_sheet}-${tanggal}`,
-        kodeLaporan
-      );
+      existingCodes.set(`${row.id_sheet}-${tanggal}`, kodeLaporan);
     }
 
-    const match = kodeLaporan.match(
-      /^PSN-(\d{4})-(\d{4})-(\d+)$/
-    );
+    const match = kodeLaporan.match(/^PSN-(\d{4})-(\d{4})-(\d+)$/);
 
     if (match && kodeLaporan.startsWith(prefix)) {
       const nomor = Number(match[3]);
 
-      maxUrutan.set(
-        tanggal,
-        Math.max(maxUrutan.get(tanggal) || 0, nomor)
-      );
+      maxUrutan.set(tanggal, Math.max(maxUrutan.get(tanggal) || 0, nomor));
     }
   }
 
   return items.map((item) => {
-    const tanggal = getTimestampDateKey(
-      item.data.timestamp_form
-    );
+    const tanggal = getTimestampDateKey(item.data.timestamp_form);
 
     if (!tanggal) {
       return null;
@@ -386,7 +350,7 @@ async function assignKodeLaporan(client, items) {
 function mapSheetRow(row, headers) {
   const values = Array.from(
     { length: COLUMN_COUNT },
-    (_, index) => row[index] ?? ""
+    (_, index) => row[index] ?? "",
   );
 
   const rawData = headers.map((header, index) => ({
@@ -461,46 +425,31 @@ function makeReportPayload(data, idSheet, idWilayahRw) {
     jumlah_rt_diperiksa: data.jumlah_rt_diperiksa,
     jumlah_jumantik_melapor: data.jumlah_jumantik_melapor,
 
-    jumlah_rumah_tangga_dikunjungi:
-      data.jumlah_rumah_tangga_dikunjungi,
-    jumlah_jentik_rumah_tangga:
-      data.jumlah_jentik_rumah_tangga,
+    jumlah_rumah_tangga_dikunjungi: data.jumlah_rumah_tangga_dikunjungi,
+    jumlah_jentik_rumah_tangga: data.jumlah_jentik_rumah_tangga,
 
-    jumlah_perkantoran_dikunjungi:
-      data.jumlah_perkantoran_dikunjungi,
-    jumlah_jentik_perkantoran:
-      data.jumlah_jentik_perkantoran,
+    jumlah_perkantoran_dikunjungi: data.jumlah_perkantoran_dikunjungi,
+    jumlah_jentik_perkantoran: data.jumlah_jentik_perkantoran,
 
-    jumlah_pendidikan_dikunjungi:
-      data.jumlah_pendidikan_dikunjungi,
-    jumlah_jentik_pendidikan:
-      data.jumlah_jentik_pendidikan,
+    jumlah_pendidikan_dikunjungi: data.jumlah_pendidikan_dikunjungi,
+    jumlah_jentik_pendidikan: data.jumlah_jentik_pendidikan,
 
-    jumlah_tempat_umum_dikunjungi:
-      data.jumlah_tempat_umum_dikunjungi,
-    jumlah_jentik_tempat_umum:
-      data.jumlah_jentik_tempat_umum,
+    jumlah_tempat_umum_dikunjungi: data.jumlah_tempat_umum_dikunjungi,
+    jumlah_jentik_tempat_umum: data.jumlah_jentik_tempat_umum,
 
-    jumlah_tempat_olahraga_dikunjungi:
-      data.jumlah_tempat_olahraga_dikunjungi,
-    jumlah_jentik_tempat_olahraga:
-      data.jumlah_jentik_tempat_olahraga,
+    jumlah_tempat_olahraga_dikunjungi: data.jumlah_tempat_olahraga_dikunjungi,
+    jumlah_jentik_tempat_olahraga: data.jumlah_jentik_tempat_olahraga,
 
     jumlah_tpm_dikunjungi: data.jumlah_tpm_dikunjungi,
     jumlah_jentik_tpm: data.jumlah_jentik_tpm,
 
-    jumlah_kesehatan_dikunjungi:
-      data.jumlah_kesehatan_dikunjungi,
-    jumlah_jentik_kesehatan:
-      data.jumlah_jentik_kesehatan,
+    jumlah_kesehatan_dikunjungi: data.jumlah_kesehatan_dikunjungi,
+    jumlah_jentik_kesehatan: data.jumlah_jentik_kesehatan,
 
-    jumlah_dikunjungi_seluruhnya:
-      data.jumlah_dikunjungi_seluruhnya,
-    jumlah_jentik_seluruhnya:
-      data.jumlah_jentik_seluruhnya,
+    jumlah_dikunjungi_seluruhnya: data.jumlah_dikunjungi_seluruhnya,
+    jumlah_jentik_seluruhnya: data.jumlah_jentik_seluruhnya,
 
-    jumlah_kontainer_diperiksa:
-      data.jumlah_kontainer_diperiksa,
+    jumlah_kontainer_diperiksa: data.jumlah_kontainer_diperiksa,
 
     total_lokasi_positif: data.total_lokasi_positif,
     abj_persen: data.abj_persen,
@@ -727,18 +676,15 @@ async function saveSingleRow(client, item, idWilayahRw) {
   await client.query("BEGIN");
 
   try {
-    const sheetResult = await client.query(
-      UPSERT_SHEET_BATCH_SQL,
-      [
-        JSON.stringify([
-          {
-            id_respons_sumber: item.data.id_respons_sumber,
-            timestamp_sumber: item.data.timestamp_sumber,
-            data_mentah: item.data.data_mentah,
-          },
-        ]),
-      ]
-    );
+    const sheetResult = await client.query(UPSERT_SHEET_BATCH_SQL, [
+      JSON.stringify([
+        {
+          id_respons_sumber: item.data.id_respons_sumber,
+          timestamp_sumber: item.data.timestamp_sumber,
+          data_mentah: item.data.data_mentah,
+        },
+      ]),
+    ]);
 
     const idSheet = sheetResult.rows[0]?.id_sheet;
 
@@ -753,14 +699,12 @@ async function saveSingleRow(client, item, idWilayahRw) {
     const report = makeReportPayload(
       { ...item.data, kode_laporan: kodeLaporan },
       idSheet,
-      idWilayahRw
+      idWilayahRw,
     );
 
     const columns = Object.keys(report);
     const values = Object.values(report);
-    const placeholders = columns.map(
-      (_, index) => `$${index + 1}`
-    );
+    const placeholders = columns.map((_, index) => `$${index + 1}`);
 
     await client.query(
       `
@@ -768,7 +712,7 @@ async function saveSingleRow(client, item, idWilayahRw) {
         VALUES (${placeholders.join(", ")})
         ON CONFLICT (id_sheet) DO NOTHING
       `,
-      values
+      values,
     );
 
     await client.query("COMMIT");
@@ -792,26 +736,20 @@ async function processBatch(client, batch, rwMap) {
       data_mentah: data.data_mentah,
     }));
 
-    const sheetResult = await client.query(
-      UPSERT_SHEET_BATCH_SQL,
-      [JSON.stringify(sheetPayload)]
-    );
+    const sheetResult = await client.query(UPSERT_SHEET_BATCH_SQL, [
+      JSON.stringify(sheetPayload),
+    ]);
 
     const idSheetBySource = new Map(
-      sheetResult.rows.map((row) => [
-        row.id_respons_sumber,
-        row.id_sheet,
-      ])
+      sheetResult.rows.map((row) => [row.id_respons_sumber, row.id_sheet]),
     );
 
     const batchWithIds = batch.map(({ data }) => {
-      const idSheet = idSheetBySource.get(
-        data.id_respons_sumber
-      );
+      const idSheet = idSheetBySource.get(data.id_respons_sumber);
 
       if (!idSheet) {
         throw new Error(
-          `ID sheet untuk sumber ${data.id_respons_sumber} tidak ditemukan.`
+          `ID sheet untuk sumber ${data.id_respons_sumber} tidak ditemukan.`,
         );
       }
 
@@ -819,17 +757,14 @@ async function processBatch(client, batch, rwMap) {
 
       if (!idWilayahRw) {
         throw new Error(
-          `Data RW ${data.nomor_rw} belum tersedia di tabel wilayah_rw.`
+          `Data RW ${data.nomor_rw} belum tersedia di tabel wilayah_rw.`,
         );
       }
 
       return { data, idSheet, idWilayahRw };
     });
 
-    const daftarKode = await assignKodeLaporan(
-      client,
-      batchWithIds
-    );
+    const daftarKode = await assignKodeLaporan(client, batchWithIds);
 
     const reportPayload = batchWithIds.map((item, index) =>
       makeReportPayload(
@@ -838,14 +773,13 @@ async function processBatch(client, batch, rwMap) {
           kode_laporan: daftarKode[index],
         },
         item.idSheet,
-        item.idWilayahRw
-      )
+        item.idWilayahRw,
+      ),
     );
 
-    await client.query(
-      UPSERT_REPORT_BATCH_SQL,
-      [JSON.stringify(reportPayload)]
-    );
+    await client.query(UPSERT_REPORT_BATCH_SQL, [
+      JSON.stringify(reportPayload),
+    ]);
 
     await client.query("COMMIT");
   } catch (error) {
@@ -870,9 +804,7 @@ async function syncLaporanPsn(req, res, next) {
   const syncStartedAt = Date.now();
 
   try {
-    console.log(
-      "[PSN SYNC] Memulai sinkronisasi Google Sheets."
-    );
+    console.log("[PSN SYNC] Memulai sinkronisasi Google Sheets.");
 
     const sheetStartedAt = Date.now();
     const sheetData = await getSheetData();
@@ -880,7 +812,7 @@ async function syncLaporanPsn(req, res, next) {
     console.log(
       `[PSN SYNC] Google Sheets selesai dibaca dalam ${
         Date.now() - sheetStartedAt
-      } ms.`
+      } ms.`,
     );
 
     if (!sheetData || sheetData.length < 2) {
@@ -936,14 +868,10 @@ async function syncLaporanPsn(req, res, next) {
         continue;
       }
 
-      const existing = validBySource.get(
-        data.id_respons_sumber
-      );
+      const existing = validBySource.get(data.id_respons_sumber);
 
       if (existing) {
-        const existingRaw = JSON.stringify(
-          existing.data.data_mentah
-        );
+        const existingRaw = JSON.stringify(existing.data.data_mentah);
 
         const incomingRaw = JSON.stringify(data.data_mentah);
 
@@ -989,26 +917,21 @@ async function syncLaporanPsn(req, res, next) {
     console.log(
       `[PSN SYNC] Koneksi PostgreSQL didapat dalam ${
         Date.now() - dbConnectStartedAt
-      } ms.`
+      } ms.`,
     );
 
     const rwStartedAt = Date.now();
 
     const rwResult = await client.query(
-      "SELECT id_wilayah_rw, nomor_rw FROM wilayah_rw"
+      "SELECT id_wilayah_rw, nomor_rw FROM wilayah_rw",
     );
 
     console.log(
-      `[PSN SYNC] Data RW selesai dibaca dalam ${
-        Date.now() - rwStartedAt
-      } ms.`
+      `[PSN SYNC] Data RW selesai dibaca dalam ${Date.now() - rwStartedAt} ms.`,
     );
 
     const rwMap = new Map(
-      rwResult.rows.map((row) => [
-        Number(row.nomor_rw),
-        row.id_wilayah_rw,
-      ])
+      rwResult.rows.map((row) => [Number(row.nomor_rw), row.id_wilayah_rw]),
     );
 
     const validItems = Array.from(validBySource.values());
@@ -1031,56 +954,41 @@ async function syncLaporanPsn(req, res, next) {
       }
     }
 
-    for (
-      let start = 0;
-      start < readyItems.length;
-      start += BATCH_SIZE
-    ) {
-      const batch = readyItems.slice(
-        start,
-        start + BATCH_SIZE
-      );
+    for (let start = 0; start < readyItems.length; start += BATCH_SIZE) {
+      const batch = readyItems.slice(start, start + BATCH_SIZE);
 
-      const batchNumber =
-        Math.floor(start / BATCH_SIZE) + 1;
+      const batchNumber = Math.floor(start / BATCH_SIZE) + 1;
 
-      const totalBatch = Math.ceil(
-        readyItems.length / BATCH_SIZE
-      );
+      const totalBatch = Math.ceil(readyItems.length / BATCH_SIZE);
 
       const batchStartedAt = Date.now();
 
       console.log(
-        `[PSN SYNC] Memproses batch ${batchNumber}/${totalBatch} (${batch.length} data).`
+        `[PSN SYNC] Memproses batch ${batchNumber}/${totalBatch} (${batch.length} data).`,
       );
 
       try {
         await processBatch(client, batch, rwMap);
 
         berhasilDisimpan += batch.reduce(
-          (total, item) =>
-            total + item.sourceRows.length,
-          0
+          (total, item) => total + item.sourceRows.length,
+          0,
         );
 
         console.log(
           `[PSN SYNC] Batch ${batchNumber} selesai dalam ${
             Date.now() - batchStartedAt
-          } ms.`
+          } ms.`,
         );
       } catch (batchError) {
         console.error(
           `[PSN SYNC] Batch ${batchNumber} gagal. Mencoba penyimpanan per baris:`,
-          batchError.message
+          batchError.message,
         );
 
         for (const item of batch) {
           try {
-            await saveSingleRow(
-              client,
-              item,
-              rwMap.get(item.data.nomor_rw)
-            );
+            await saveSingleRow(client, item, rwMap.get(item.data.nomor_rw));
 
             berhasilDisimpan += item.sourceRows.length;
           } catch (rowError) {
@@ -1100,7 +1008,7 @@ async function syncLaporanPsn(req, res, next) {
     console.log(
       `[PSN SYNC] Selesai dalam ${
         Date.now() - syncStartedAt
-      } ms. Berhasil: ${berhasilDisimpan}, gagal: ${gagalDisimpan}, dilewati: ${dilewati}.`
+      } ms. Berhasil: ${berhasilDisimpan}, gagal: ${gagalDisimpan}, dilewati: ${dilewati}.`,
     );
 
     return res.json({
@@ -1114,18 +1022,13 @@ async function syncLaporanPsn(req, res, next) {
         berhasil_disimpan: berhasilDisimpan,
         gagal_disimpan: gagalDisimpan,
         dilewati,
-        jumlah_batch: Math.ceil(
-          readyItems.length / BATCH_SIZE
-        ),
+        jumlah_batch: Math.ceil(readyItems.length / BATCH_SIZE),
         ukuran_batch: BATCH_SIZE,
         detail_error: daftarError,
       },
     });
   } catch (error) {
-    console.error(
-      "[PSN SYNC] Terjadi kesalahan:",
-      error
-    );
+    console.error("[PSN SYNC] Terjadi kesalahan:", error);
 
     return next(error);
   } finally {
@@ -1141,8 +1044,7 @@ async function syncLaporanPsn(req, res, next) {
 
 async function validasiLaporanPsn(req, res, next) {
   const { id } = req.params;
-  const { status_validasi, catatan_validasi } =
-    req.body || {};
+  const { status_validasi, catatan_validasi } = req.body || {};
 
   const statusMap = {
     disetujui: "valid",
@@ -1173,15 +1075,12 @@ async function validasiLaporanPsn(req, res, next) {
       });
     }
 
-    const catatan = String(
-      catatan_validasi || ""
-    ).trim();
+    const catatan = String(catatan_validasi || "").trim();
 
     if (status === "perlu_perbaikan" && !catatan) {
       return res.status(400).json({
         success: false,
-        message:
-          "Catatan wajib diisi jika laporan perlu perbaikan.",
+        message: "Catatan wajib diisi jika laporan perlu perbaikan.",
       });
     }
 
@@ -1199,7 +1098,7 @@ async function validasiLaporanPsn(req, res, next) {
           status_validasi,
           catatan_validasi
       `,
-      [status, catatan || null, id]
+      [status, catatan || null, id],
     );
 
     if (result.rowCount === 0) {
@@ -1256,8 +1155,7 @@ async function perbaikanDataLaporanPsn(req, res, next) {
   if (!idPengguna || !/^\d+$/.test(String(idPengguna))) {
     return res.status(401).json({
       success: false,
-      message:
-        "Identitas pengguna tidak valid. Silakan login kembali.",
+      message: "Identitas pengguna tidak valid. Silakan login kembali.",
     });
   }
 
@@ -1271,33 +1169,22 @@ async function perbaikanDataLaporanPsn(req, res, next) {
   }
 
   const dataPerbaikan = {
-    tanggal_pelaksanaan: String(
-      data.tanggal_pelaksanaan
-    ).trim(),
+    tanggal_pelaksanaan: String(data.tanggal_pelaksanaan).trim(),
 
-    nama_koordinator: String(
-      data.nama_koordinator_jumantik
-    ).trim(),
+    nama_koordinator: String(data.nama_koordinator_jumantik).trim(),
 
-    no_hp_koordinator:
-      String(data.nomor_hp || "").trim() || null,
+    no_hp_koordinator: String(data.nomor_hp || "").trim() || null,
 
     dokumentasi_kegiatan:
-      String(data.dokumentasi_kegiatan || "").trim() ||
-      null,
+      String(data.dokumentasi_kegiatan || "").trim() || null,
 
-    kendala_lapangan:
-      String(data.kendala_lapangan || "").trim() || null,
+    kendala_lapangan: String(data.kendala_lapangan || "").trim() || null,
   };
 
   for (const field of FIELD_ANGKA) {
     const value = data[field];
 
-    if (
-      value === "" ||
-      value === null ||
-      value === undefined
-    ) {
+    if (value === "" || value === null || value === undefined) {
       dataPerbaikan[field] = 0;
       continue;
     }
@@ -1314,17 +1201,15 @@ async function perbaikanDataLaporanPsn(req, res, next) {
     dataPerbaikan[field] = number;
   }
 
-  dataPerbaikan.jumlah_dikunjungi_seluruhnya =
-    FIELD_LOKASI.reduce(
-      (total, field) => total + dataPerbaikan[field],
-      0
-    );
+  dataPerbaikan.jumlah_dikunjungi_seluruhnya = FIELD_LOKASI.reduce(
+    (total, field) => total + dataPerbaikan[field],
+    0,
+  );
 
-  dataPerbaikan.jumlah_jentik_seluruhnya =
-    FIELD_JENTIK.reduce(
-      (total, field) => total + dataPerbaikan[field],
-      0
-    );
+  dataPerbaikan.jumlah_jentik_seluruhnya = FIELD_JENTIK.reduce(
+    (total, field) => total + dataPerbaikan[field],
+    0,
+  );
 
   let client;
 
@@ -1340,7 +1225,7 @@ async function perbaikanDataLaporanPsn(req, res, next) {
         WHERE id_laporan = $1
         FOR UPDATE
       `,
-      [id]
+      [id],
     );
 
     if (laporanResult.rowCount === 0) {
@@ -1359,7 +1244,7 @@ async function perbaikanDataLaporanPsn(req, res, next) {
         WHERE nomor_rw = $1
         LIMIT 1
       `,
-      [nomorRw]
+      [nomorRw],
     );
 
     if (rwResult.rowCount === 0) {
@@ -1371,61 +1256,47 @@ async function perbaikanDataLaporanPsn(req, res, next) {
       });
     }
 
-    dataPerbaikan.id_wilayah_rw =
-      rwResult.rows[0].id_wilayah_rw;
+    dataPerbaikan.id_wilayah_rw = rwResult.rows[0].id_wilayah_rw;
 
-    dataPerbaikan.wilayah_rw =
-      `RW ${String(nomorRw).padStart(2, "0")}`;
+    dataPerbaikan.wilayah_rw = `RW ${String(nomorRw).padStart(2, "0")}`;
 
     const dataSebelum = laporanResult.rows[0];
 
     const updateFields = {
       id_wilayah_rw: dataPerbaikan.id_wilayah_rw,
 
-      tanggal_pelaksanaan:
-        dataPerbaikan.tanggal_pelaksanaan,
+      tanggal_pelaksanaan: dataPerbaikan.tanggal_pelaksanaan,
 
-      nama_koordinator:
-        dataPerbaikan.nama_koordinator,
+      nama_koordinator: dataPerbaikan.nama_koordinator,
 
-      no_hp_koordinator:
-        dataPerbaikan.no_hp_koordinator,
+      no_hp_koordinator: dataPerbaikan.no_hp_koordinator,
 
-      dokumentasi_kegiatan:
-        dataPerbaikan.dokumentasi_kegiatan,
+      dokumentasi_kegiatan: dataPerbaikan.dokumentasi_kegiatan,
 
-      kendala_lapangan:
-        dataPerbaikan.kendala_lapangan,
+      kendala_lapangan: dataPerbaikan.kendala_lapangan,
 
-      jumlah_rt_diperiksa:
-        dataPerbaikan.jumlah_rt_diperiksa,
+      jumlah_rt_diperiksa: dataPerbaikan.jumlah_rt_diperiksa,
 
-      jumlah_jumantik_melapor:
-        dataPerbaikan.jumlah_jumantik_melapor,
+      jumlah_jumantik_melapor: dataPerbaikan.jumlah_jumantik_melapor,
 
       jumlah_rumah_tangga_dikunjungi:
         dataPerbaikan.jumlah_rumah_tangga_dikunjungi,
 
-      jumlah_jentik_rumah_tangga:
-        dataPerbaikan.jumlah_jentik_rumah_tangga,
+      jumlah_jentik_rumah_tangga: dataPerbaikan.jumlah_jentik_rumah_tangga,
 
       jumlah_perkantoran_dikunjungi:
         dataPerbaikan.jumlah_perkantoran_dikunjungi,
 
-      jumlah_jentik_perkantoran:
-        dataPerbaikan.jumlah_jentik_perkantoran,
+      jumlah_jentik_perkantoran: dataPerbaikan.jumlah_jentik_perkantoran,
 
-      jumlah_pendidikan_dikunjungi:
-        dataPerbaikan.jumlah_pendidikan_dikunjungi,
+      jumlah_pendidikan_dikunjungi: dataPerbaikan.jumlah_pendidikan_dikunjungi,
 
-      jumlah_jentik_pendidikan:
-        dataPerbaikan.jumlah_jentik_pendidikan,
+      jumlah_jentik_pendidikan: dataPerbaikan.jumlah_jentik_pendidikan,
 
       jumlah_tempat_umum_dikunjungi:
         dataPerbaikan.jumlah_tempat_umum_dikunjungi,
 
-      jumlah_jentik_tempat_umum:
-        dataPerbaikan.jumlah_jentik_tempat_umum,
+      jumlah_jentik_tempat_umum: dataPerbaikan.jumlah_jentik_tempat_umum,
 
       jumlah_tempat_olahraga_dikunjungi:
         dataPerbaikan.jumlah_tempat_olahraga_dikunjungi,
@@ -1433,36 +1304,26 @@ async function perbaikanDataLaporanPsn(req, res, next) {
       jumlah_jentik_tempat_olahraga:
         dataPerbaikan.jumlah_jentik_tempat_olahraga,
 
-      jumlah_tpm_dikunjungi:
-        dataPerbaikan.jumlah_tpm_dikunjungi,
+      jumlah_tpm_dikunjungi: dataPerbaikan.jumlah_tpm_dikunjungi,
 
-      jumlah_jentik_tpm:
-        dataPerbaikan.jumlah_jentik_tpm,
+      jumlah_jentik_tpm: dataPerbaikan.jumlah_jentik_tpm,
 
-      jumlah_kesehatan_dikunjungi:
-        dataPerbaikan.jumlah_kesehatan_dikunjungi,
+      jumlah_kesehatan_dikunjungi: dataPerbaikan.jumlah_kesehatan_dikunjungi,
 
-      jumlah_jentik_kesehatan:
-        dataPerbaikan.jumlah_jentik_kesehatan,
+      jumlah_jentik_kesehatan: dataPerbaikan.jumlah_jentik_kesehatan,
 
-      jumlah_dikunjungi_seluruhnya:
-        dataPerbaikan.jumlah_dikunjungi_seluruhnya,
+      jumlah_dikunjungi_seluruhnya: dataPerbaikan.jumlah_dikunjungi_seluruhnya,
 
-      jumlah_jentik_seluruhnya:
-        dataPerbaikan.jumlah_jentik_seluruhnya,
+      jumlah_jentik_seluruhnya: dataPerbaikan.jumlah_jentik_seluruhnya,
 
-      jumlah_kontainer_diperiksa:
-        dataPerbaikan.jumlah_kontainer_diperiksa,
+      jumlah_kontainer_diperiksa: dataPerbaikan.jumlah_kontainer_diperiksa,
     };
 
     const columns = Object.keys(updateFields);
     const values = Object.values(updateFields);
 
     const setClause = columns
-      .map(
-        (column, index) =>
-          `${column} = $${index + 1}`
-      )
+      .map((column, index) => `${column} = $${index + 1}`)
       .join(", ");
 
     const updateResult = await client.query(
@@ -1474,16 +1335,11 @@ async function perbaikanDataLaporanPsn(req, res, next) {
         WHERE id_laporan = $${columns.length + 1}
         RETURNING *
       `,
-      [...values, id]
+      [...values, id],
     );
 
-    if (
-      updateResult.rowCount !== 1 ||
-      !updateResult.rows[0]
-    ) {
-      throw new Error(
-        "Data laporan gagal diperbarui. Transaksi dibatalkan."
-      );
+    if (updateResult.rowCount !== 1 || !updateResult.rows[0]) {
+      throw new Error("Data laporan gagal diperbarui. Transaksi dibatalkan.");
     }
 
     const dataSesudah = updateResult.rows[0];
@@ -1509,7 +1365,7 @@ async function perbaikanDataLaporanPsn(req, res, next) {
         JSON.stringify(dataSebelum),
         JSON.stringify(dataSesudah),
         idPengguna,
-      ]
+      ],
     );
 
     await client.query("COMMIT");
@@ -1542,7 +1398,810 @@ async function perbaikanDataLaporanPsn(req, res, next) {
 // EXPORT CONTROLLER
 // =====================================================
 
+// =====================================================
+// PEMANTAUAN PSN PUBLIK
+// =====================================================
+
+function tanggalPublik(value) {
+  if (value === null || value === undefined || value === "") {
+    return null;
+  }
+
+  if (value instanceof Date) {
+    return getTimestampDateKey(value);
+  }
+
+  const text = String(value)
+    .trim()
+    .toLowerCase()
+    .replace(
+      /^(senin|selasa|rabu|kamis|jumat|jum'at|sabtu|minggu|ahad)[,\s]+/i,
+      "",
+    );
+
+  const daftarBulan = {
+    januari: 1,
+    jan: 1,
+    februari: 2,
+    feb: 2,
+    maret: 3,
+    mar: 3,
+    april: 4,
+    apr: 4,
+    mei: 5,
+    juni: 6,
+    jun: 6,
+    juli: 7,
+    jul: 7,
+    agustus: 8,
+    agu: 8,
+    ags: 8,
+    september: 9,
+    sep: 9,
+    oktober: 10,
+    okt: 10,
+    november: 11,
+    nov: 11,
+    desember: 12,
+    des: 12,
+  };
+
+  let year;
+  let month;
+  let day;
+
+  const iso = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:$|[ t])/);
+
+  const numeric = text.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})(?:$|\s)/);
+
+  const written = text.match(/^(\d{1,2})\s+([a-z]+)\s+(\d{4})$/);
+
+  if (iso) {
+    year = Number(iso[1]);
+    month = Number(iso[2]);
+    day = Number(iso[3]);
+  } else if (numeric) {
+    const first = Number(numeric[1]);
+    const second = Number(numeric[2]);
+
+    year = Number(numeric[3]);
+
+    if (first > 12) {
+      day = first;
+      month = second;
+    } else {
+      month = first;
+      day = second;
+    }
+  } else if (written) {
+    day = Number(written[1]);
+    month = daftarBulan[written[2]];
+    year = Number(written[3]);
+  } else {
+    return null;
+  }
+
+  if (
+    !Number.isInteger(year) ||
+    !Number.isInteger(month) ||
+    !Number.isInteger(day) ||
+    year < 2000 ||
+    year > 2100 ||
+    month < 1 ||
+    month > 12 ||
+    day < 1 ||
+    day > 31
+  ) {
+    return null;
+  }
+
+  const date = new Date(Date.UTC(year, month - 1, day));
+
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day
+  ) {
+    return null;
+  }
+
+  return date.toISOString().slice(0, 10);
+}
+
+function tambahHariPublik(tanggal, jumlahHari) {
+  const date = new Date(`${tanggal}T00:00:00Z`);
+
+  date.setUTCDate(date.getUTCDate() + jumlahHari);
+
+  return date.toISOString().slice(0, 10);
+}
+
+function getPeriodeAktifPublik(now = new Date()) {
+  const tanggalHariIni = getTimestampDateKey(now);
+
+  const date = new Date(`${tanggalHariIni}T00:00:00Z`);
+
+  const hari = date.getUTCDay();
+
+  const selisih = (hari + 2) % 7;
+
+  const mulai = tambahHariPublik(tanggalHariIni, -selisih);
+
+  const akhir = tambahHariPublik(mulai, 6);
+
+  return {
+    mulai,
+    akhir,
+    hari_ini: tanggalHariIni,
+  };
+}
+
+function getPeriodeLaporanPublik(tanggal) {
+  const tanggalValid = tanggalPublik(tanggal);
+
+  if (!tanggalValid) {
+    return null;
+  }
+
+  const date = new Date(`${tanggalValid}T00:00:00Z`);
+
+  const hari = date.getUTCDay();
+
+  // Pemeriksaan hari Kamis dipublikasikan
+  // mulai Jumat berikutnya.
+  if (hari === 4) {
+    return tambahHariPublik(tanggalValid, 1);
+  }
+
+  // Pemeriksaan Jumat sampai Rabu
+  // masuk ke periode Jumat yang sedang berjalan.
+  const selisih = (hari + 2) % 7;
+
+  return tambahHariPublik(tanggalValid, -selisih);
+}
+
+function angkaPublik(value) {
+  if (value === null || value === undefined || String(value).trim() === "") {
+    return null;
+  }
+
+  const number = Number(value);
+
+  if (!Number.isFinite(number) || number < 0) {
+    return null;
+  }
+
+  return number;
+}
+
+function abjPublik(value) {
+  const number = angkaPublik(value);
+
+  if (number === null || number > 100) {
+    return null;
+  }
+
+  return number;
+}
+
+function getStatusZonaPublik(abj) {
+  const nilai = abjPublik(abj);
+
+  if (nilai === null) {
+    return "kosong";
+  }
+
+  if (nilai >= 98) {
+    return "aman";
+  }
+
+  if (nilai >= 95) {
+    return "waspada";
+  }
+
+  return "rawan";
+}
+
+function hitungAbjPublik(laporan) {
+  if (!Array.isArray(laporan) || laporan.length === 0) {
+    return null;
+  }
+
+  // Jika hanya ada satu laporan, gunakan ABJ asli.
+  if (laporan.length === 1) {
+    return abjPublik(laporan[0].abj_persen);
+  }
+
+  let totalBobot = 0;
+  let totalAbjTertimbang = 0;
+
+  const daftarAbj = [];
+
+  for (const item of laporan) {
+    const abj = abjPublik(item.abj_persen);
+
+    const bobot = angkaPublik(item.jumlah_dikunjungi_seluruhnya);
+
+    // Jangan menghasilkan ABJ gabungan yang
+    // seolah-olah lengkap jika laporan tidak lengkap.
+    if (abj === null) {
+      return null;
+    }
+
+    daftarAbj.push(abj);
+
+    if (bobot !== null && bobot > 0) {
+      totalBobot += bobot;
+      totalAbjTertimbang += abj * bobot;
+    }
+  }
+
+  const semuaMemilikiBobot = laporan.every((item) => {
+    const bobot = angkaPublik(item.jumlah_dikunjungi_seluruhnya);
+
+    return bobot !== null && bobot > 0;
+  });
+
+  if (semuaMemilikiBobot && totalBobot > 0) {
+    return totalAbjTertimbang / totalBobot;
+  }
+
+  // Jika seluruh laporan tidak memiliki bobot,
+  // gunakan rata-rata ABJ yang tersedia.
+  if (totalBobot === 0 && daftarAbj.length > 0) {
+    return daftarAbj.reduce((total, abj) => total + abj, 0) / daftarAbj.length;
+  }
+
+  // Sebagian laporan memiliki bobot dan sebagian tidak.
+  // Hindari menghasilkan rata-rata tertimbang yang keliru.
+  return null;
+}
+
+// =====================================================
+// GET DATA PEMANTAUAN PUBLIK
+// =====================================================
+
+async function getPemantauanPublik(req, res, next) {
+  res.set({
+    "Cache-Control": "no-store, no-cache, must-revalidate",
+    Pragma: "no-cache",
+    Expires: "0",
+  });
+
+  try {
+    const periodeAktif = getPeriodeAktifPublik();
+
+    const periodeRequest = req.query.periode ?? periodeAktif.mulai;
+
+    if (
+      typeof periodeRequest !== "string" ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(periodeRequest)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Format periode harus YYYY-MM-DD.",
+      });
+    }
+
+    const mulai = tanggalPublik(periodeRequest);
+
+    if (!mulai || mulai !== periodeRequest) {
+      return res.status(400).json({
+        success: false,
+        message: "Tanggal periode tidak valid.",
+      });
+    }
+
+    const tanggalMulai = new Date(`${mulai}T00:00:00Z`);
+
+    if (tanggalMulai.getUTCDay() !== 5) {
+      return res.status(400).json({
+        success: false,
+        message: "Periode harus dimulai pada hari Jumat.",
+      });
+    }
+
+    if (mulai > periodeAktif.mulai) {
+      return res.status(400).json({
+        success: false,
+        message: "Periode tersebut belum dimulai.",
+      });
+    }
+
+    const akhir = tambahHariPublik(mulai, 6);
+
+    const fields = [
+      ...FIELD_ANGKA,
+      "jumlah_dikunjungi_seluruhnya",
+      "jumlah_jentik_seluruhnya",
+    ];
+
+    // Selalu membaca kondisi terbaru dari PostgreSQL.
+    // Tidak menggunakan cache data laporan.
+    const result = await pool.query(
+      `
+        SELECT
+          lp.id_laporan,
+          rw.nomor_rw,
+          lp.tanggal_pelaksanaan,
+          lp.abj_persen,
+          lp.status_validasi,
+
+          ${fields.map((field) => `lp.${field}`).join(",\n          ")}
+
+        FROM laporan_pemeriksaan lp
+
+        INNER JOIN wilayah_rw rw
+          ON rw.id_wilayah_rw = lp.id_wilayah_rw
+
+        WHERE lp.status_validasi = $1
+
+        ORDER BY
+          rw.nomor_rw ASC,
+          lp.id_laporan ASC
+      `,
+      ["valid"],
+    );
+
+    const groups = new Map();
+
+    let jumlahTanggalTidakValid = 0;
+    let jumlahDiLuarPeriode = 0;
+    let jumlahLaporanAktif = 0;
+    let jumlahTanggalMendatang = 0;
+    let jumlahRwTidakValid = 0;
+
+    for (const row of result.rows) {
+      const tanggal = tanggalPublik(row.tanggal_pelaksanaan);
+
+      if (!tanggal) {
+        jumlahTanggalTidakValid += 1;
+
+        console.warn("[PSN PUBLIK] Tanggal pelaksanaan tidak valid:", {
+          id_laporan: row.id_laporan,
+          nomor_rw: row.nomor_rw,
+          tanggal_pelaksanaan: row.tanggal_pelaksanaan,
+        });
+
+        continue;
+      }
+
+      // Jangan menampilkan pemeriksaan
+      // yang tanggal pelaksanaannya belum tiba.
+      if (tanggal > periodeAktif.hari_ini) {
+        jumlahTanggalMendatang += 1;
+        continue;
+      }
+
+      const periodeLaporan = getPeriodeLaporanPublik(tanggal);
+
+      if (periodeLaporan !== mulai) {
+        jumlahDiLuarPeriode += 1;
+        continue;
+      }
+
+      const nomorRw = parseNomorRw(row.nomor_rw);
+
+      if (!nomorRw) {
+        jumlahRwTidakValid += 1;
+        continue;
+      }
+
+      const rw = String(nomorRw);
+
+      jumlahLaporanAktif += 1;
+
+      if (!groups.has(rw)) {
+        groups.set(rw, {
+          rw,
+          nomor_rw: nomorRw,
+
+          wilayah_rw: `RW ${rw.padStart(2, "0")}`,
+
+          tanggal_pelaksanaan: tanggal,
+
+          jumlah_laporan: 0,
+
+          ...Object.fromEntries(fields.map((field) => [field, null])),
+
+          daftarLaporan: [],
+        });
+      }
+
+      const group = groups.get(rw);
+
+      group.jumlah_laporan += 1;
+
+      if (tanggal > group.tanggal_pelaksanaan) {
+        group.tanggal_pelaksanaan = tanggal;
+      }
+
+      for (const field of fields) {
+        const value = angkaPublik(row[field]);
+
+        if (value !== null) {
+          group[field] = (group[field] ?? 0) + value;
+        }
+      }
+
+      group.daftarLaporan.push({
+        abj_persen: row.abj_persen,
+
+        jumlah_dikunjungi_seluruhnya: row.jumlah_dikunjungi_seluruhnya,
+      });
+    }
+
+    const data = Array.from(groups.values())
+      .map((group) => {
+        const { daftarLaporan, ...item } = group;
+
+        const abj = hitungAbjPublik(daftarLaporan);
+
+        return {
+          ...item,
+
+          abj_persen: abj,
+
+          status_zona: getStatusZonaPublik(abj),
+
+          status_validasi: "valid",
+
+          periode_mulai: mulai,
+
+          periode_akhir: akhir,
+        };
+      })
+      .sort((a, b) => a.nomor_rw - b.nomor_rw);
+
+    console.log("[PSN PUBLIK]", {
+      periode_mulai: mulai,
+      periode_akhir: akhir,
+      periode_aktif: periodeAktif.mulai,
+      tanggal_hari_ini: periodeAktif.hari_ini,
+      total_laporan_valid: result.rowCount,
+      laporan_dalam_periode: jumlahLaporanAktif,
+      laporan_di_luar_periode: jumlahDiLuarPeriode,
+      tanggal_tidak_valid: jumlahTanggalTidakValid,
+      tanggal_mendatang: jumlahTanggalMendatang,
+      rw_tidak_valid: jumlahRwTidakValid,
+      jumlah_rw_ditampilkan: data.length,
+    });
+
+    return res.status(200).json({
+      success: true,
+
+      message: "Data pemantauan PSN berhasil diambil.",
+
+      periode: {
+        mulai,
+        akhir,
+        aktif: periodeAktif.mulai,
+      },
+
+      total: data.length,
+
+      data,
+    });
+  } catch (error) {
+    console.error("[PSN PUBLIK] Gagal mengambil data:", error);
+
+    return next(error);
+  }
+}
+
+// =====================================================
+// GET PERKEMBANGAN ABJ PUBLIK
+// =====================================================
+
+async function getPerkembanganPublik(req, res, next) {
+  res.set({
+    "Cache-Control": "no-store, no-cache, must-revalidate",
+    Pragma: "no-cache",
+    Expires: "0",
+  });
+
+  try {
+    const TARGET_ABJ = 95;
+    const TOTAL_RW = 19;
+
+    const periodeAktif = getPeriodeAktifPublik();
+
+    const fields = [
+      "jumlah_dikunjungi_seluruhnya",
+      "jumlah_jentik_seluruhnya",
+      "jumlah_kontainer_diperiksa",
+      "jumlah_rt_diperiksa",
+    ];
+
+    // Validasi filter RW
+
+    const rwParam = req.query.rw;
+
+    let filterRw = null;
+
+    if (rwParam !== undefined) {
+      if (typeof rwParam !== "string") {
+        return res.status(400).json({
+          success: false,
+          message: "Parameter RW tidak valid.",
+        });
+      }
+
+      const value = rwParam.trim().toLowerCase();
+
+      if (value !== "all") {
+        if (!/^\d{1,2}$/.test(value)) {
+          return res.status(400).json({
+            success: false,
+            message: "Format nomor RW tidak valid.",
+          });
+        }
+
+        const nomor = Number(value);
+
+        if (!Number.isInteger(nomor) || nomor < 1 || nomor > TOTAL_RW) {
+          return res.status(400).json({
+            success: false,
+            message: "Nomor RW harus antara 01 sampai 19.",
+          });
+        }
+
+        filterRw = nomor;
+      }
+    }
+
+    const jumlahRwTarget = filterRw === null ? TOTAL_RW : 1;
+
+    const labelWilayah =
+      filterRw === null
+        ? "Seluruh RW"
+        : `RW ${String(filterRw).padStart(2, "0")}`;
+
+    // Mengambil laporan pemeriksaan valid
+
+    const result = await pool.query(
+      `
+        SELECT
+          lp.id_laporan,
+          rw.nomor_rw,
+          lp.tanggal_pelaksanaan,
+          lp.abj_persen,
+          ${fields.map((field) => `lp.${field}`).join(",\n          ")}
+
+        FROM laporan_pemeriksaan lp
+
+        INNER JOIN wilayah_rw rw
+          ON rw.id_wilayah_rw = lp.id_wilayah_rw
+
+        WHERE lp.status_validasi = $1
+
+        ORDER BY lp.id_laporan ASC
+      `,
+      ["valid"],
+    );
+
+    const periods = new Map();
+
+    let jumlahTanggalTidakValid = 0;
+    let jumlahTanggalMendatang = 0;
+    let jumlahPeriodeMendatang = 0;
+    let jumlahRwTidakValid = 0;
+    let jumlahRwTidakSesuaiFilter = 0;
+    let jumlahLaporanDiproses = 0;
+
+    // Pengelompokan laporan berdasarkan RW dan periode
+
+    for (const row of result.rows) {
+      const parsedRw = parseNomorRw(row.nomor_rw);
+      const nomorRw = Number(parsedRw);
+
+      if (
+        !parsedRw ||
+        !Number.isInteger(nomorRw) ||
+        nomorRw < 1 ||
+        nomorRw > TOTAL_RW
+      ) {
+        jumlahRwTidakValid += 1;
+        continue;
+      }
+
+      if (filterRw !== null && nomorRw !== filterRw) {
+        jumlahRwTidakSesuaiFilter += 1;
+        continue;
+      }
+
+      const tanggal = tanggalPublik(row.tanggal_pelaksanaan);
+
+      if (!tanggal) {
+        jumlahTanggalTidakValid += 1;
+        continue;
+      }
+
+      if (tanggal > periodeAktif.hari_ini) {
+        jumlahTanggalMendatang += 1;
+        continue;
+      }
+
+      const mulai = getPeriodeLaporanPublik(tanggal);
+
+      if (!mulai) {
+        jumlahTanggalTidakValid += 1;
+        continue;
+      }
+
+      if (mulai > periodeAktif.mulai) {
+        jumlahPeriodeMendatang += 1;
+        continue;
+      }
+
+      jumlahLaporanDiproses += 1;
+
+      if (!periods.has(mulai)) {
+        periods.set(mulai, {
+          periode_mulai: mulai,
+          periode_akhir: tambahHariPublik(mulai, 6),
+
+          jumlah_laporan_valid: 0,
+
+          ...Object.fromEntries(fields.map((field) => [field, null])),
+
+          daftarRw: new Map(),
+        });
+      }
+
+      const period = periods.get(mulai);
+
+      period.jumlah_laporan_valid += 1;
+
+      // Agregasi statistik pemeriksaan
+
+      for (const field of fields) {
+        const value = angkaPublik(row[field]);
+
+        if (value !== null) {
+          period[field] = (period[field] ?? 0) + value;
+        }
+      }
+
+      // Pengelompokan ABJ setiap RW
+
+      if (!period.daftarRw.has(nomorRw)) {
+        period.daftarRw.set(nomorRw, []);
+      }
+
+      period.daftarRw.get(nomorRw).push({
+        abj_persen: row.abj_persen,
+
+        jumlah_dikunjungi_seluruhnya: row.jumlah_dikunjungi_seluruhnya,
+      });
+    }
+
+    // Perhitungan ABJ setiap periode
+
+    const data = Array.from(periods.values())
+      .map((period) => {
+        const { daftarRw, ...item } = period;
+
+        const daftarAbj = [];
+
+        for (const laporan of daftarRw.values()) {
+          const abj = abjPublik(hitungAbjPublik(laporan));
+
+          if (abj !== null) {
+            daftarAbj.push(abj);
+          }
+        }
+
+        const jumlahRwValid = daftarAbj.length;
+        const jumlahRwMelapor = daftarRw.size;
+
+        const rataRataAbj =
+          jumlahRwValid > 0
+            ? daftarAbj.reduce((total, abj) => total + abj, 0) / jumlahRwValid
+            : null;
+
+        const statusTarget =
+          rataRataAbj === null
+            ? "kosong"
+            : rataRataAbj >= TARGET_ABJ
+              ? "tercapai"
+              : "belum_tercapai";
+
+        return {
+          ...item,
+
+          nomor_rw:
+            filterRw === null ? null : String(filterRw).padStart(2, "0"),
+
+          wilayah: labelWilayah,
+
+          rata_rata_abj: rataRataAbj,
+
+          target_abj: TARGET_ABJ,
+
+          jumlah_rw_valid: jumlahRwValid,
+
+          jumlah_rw_melapor: jumlahRwMelapor,
+
+          jumlah_rw_target: jumlahRwTarget,
+
+          cakupan_lengkap: jumlahRwValid === jumlahRwTarget,
+
+          status_target: statusTarget,
+
+          periode_aktif: item.periode_mulai === periodeAktif.mulai,
+        };
+      })
+      .sort((a, b) => a.periode_mulai.localeCompare(b.periode_mulai));
+
+    // Log pemrosesan
+
+    console.log("[PSN PERKEMBANGAN PUBLIK]", {
+      wilayah: labelWilayah,
+
+      filter_rw: filterRw,
+
+      periode_aktif: periodeAktif.mulai,
+
+      tanggal_hari_ini: periodeAktif.hari_ini,
+
+      total_laporan_valid: result.rowCount,
+
+      laporan_diproses: jumlahLaporanDiproses,
+
+      tanggal_tidak_valid: jumlahTanggalTidakValid,
+
+      tanggal_mendatang: jumlahTanggalMendatang,
+
+      periode_mendatang: jumlahPeriodeMendatang,
+
+      rw_tidak_valid: jumlahRwTidakValid,
+
+      rw_tidak_sesuai_filter: jumlahRwTidakSesuaiFilter,
+
+      jumlah_periode: data.length,
+    });
+
+    // Respons perkembangan ABJ
+
+    return res.status(200).json({
+      success: true,
+
+      message: "Data perkembangan ABJ berhasil diambil.",
+
+      filter: {
+        rw: filterRw === null ? "all" : String(filterRw).padStart(2, "0"),
+
+        wilayah: labelWilayah,
+
+        jumlah_rw_target: jumlahRwTarget,
+      },
+
+      periode_aktif: {
+        mulai: periodeAktif.mulai,
+        akhir: periodeAktif.akhir,
+      },
+
+      target_abj: TARGET_ABJ,
+
+      total: data.length,
+
+      data,
+    });
+  } catch (error) {
+    console.error("[PSN PERKEMBANGAN PUBLIK] Gagal mengambil data:", error);
+
+    return next(error);
+  }
+}
+
+// =====================================================
+// EXPORT CONTROLLER
+// =====================================================
+
 module.exports = {
+  getPemantauanPublik,
+  getPerkembanganPublik,
   getLaporanPsn,
   syncLaporanPsn,
   validasiLaporanPsn,

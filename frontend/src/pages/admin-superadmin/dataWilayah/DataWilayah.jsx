@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Eye, Pencil, Trash2, FileText } from "lucide-react";
 
-import { apiRequest } from "../../services/api";
-import { useAuth } from "../../contexts/AuthContext";
-import WilayahForm from "../../components/form/WilayahForm";
+import { apiRequest } from "../../../services/api";
+import { useAuth } from "../../../contexts/AuthContext";
+import WilayahForm from "./WilayahForm";
 
-import "../../assets/styles/DataWilayah.css";
+import "./DataWilayah.css";
 
 // ======================================================
 // HELPER

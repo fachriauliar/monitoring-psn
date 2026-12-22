@@ -1,0 +1,881 @@
+/* ==========================================================
+   HALAMAN PROFIL KELURAHAN SRENGSENG SAWAH
+   Lebar konten diselaraskan dengan halaman Beranda PSN
+========================================================== */
+
+.profil-page {
+  --profil-primary: #168b46;
+  --profil-dark: #18563c;
+  --profil-text: #12231c;
+  --profil-muted: #52665e;
+  --profil-border: #dce8e3;
+  --profil-white: #ffffff;
+  --profil-radius: 15px;
+  --profil-shadow: 0 2px 5px #173e3014;
+
+  /* Lebar konten sama dengan halaman Beranda */
+  --content-width: 1320px;
+  --gutter: clamp(16px, 2.2vw, 28px);
+
+  --profil-grid-gap: 20px;
+  --profil-sidebar-gap: 14px;
+  --profil-card-padding: 24px;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 100vh;
+  padding: 30px 0 40px;
+
+  background: linear-gradient(
+    180deg,
+    #c8fae8 0%,
+    #e3faf1 35%,
+    #f1fbfc 75%,
+    #f1fbfc 100%
+  );
+
+  font-family: inherit;
+  font-size: 15.75px;
+  line-height: 1.48;
+  color: var(--profil-text);
+  overflow-wrap: break-word;
+}
+
+/* ==========================================================
+   01 — RESET LOKAL
+========================================================== */
+
+.profil-page,
+.profil-page * {
+  box-sizing: border-box;
+}
+
+.profil-page h1,
+.profil-page h2,
+.profil-page h3,
+.profil-page h4,
+.profil-page p {
+  margin: 0;
+}
+
+.profil-page img {
+  display: block;
+  max-width: 100%;
+}
+
+.profil-page svg {
+  flex-shrink: 0;
+}
+
+.profil-page :focus-visible {
+  outline: 2px solid #159b69;
+  outline-offset: 3px;
+}
+
+/* ==========================================================
+   02 — CONTAINER UTAMA
+   Mengikuti ukuran container halaman Beranda
+========================================================== */
+
+.profil-page .profil-container {
+  width: 100%;
+  max-width: var(--content-width);
+  min-width: 0;
+
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+
+  box-sizing: border-box;
+}
+
+/* ==========================================================
+   03 — BANNER PROFIL KELURAHAN
+========================================================== */
+
+.profil-page .profil-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 140px;
+
+  padding: 24px 28px;
+  margin-bottom: var(--profil-grid-gap);
+
+  background: linear-gradient(110deg, #326d56 0%, #287b53 55%, #33965e 100%);
+
+  border-radius: var(--profil-radius);
+  color: var(--profil-white);
+
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Konten banner */
+.profil-page .profil-banner-content {
+  position: relative;
+  z-index: 1;
+
+  width: 100%;
+  min-width: 0;
+}
+
+/* Judul banner */
+.profil-page .profil-banner h1 {
+  margin: 0 0 6px;
+
+  font-size: clamp(26px, 2.5vw, 36px);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+
+  color: #ffffff;
+}
+
+/* Deskripsi banner */
+.profil-page .profil-banner p {
+  width: 100%;
+
+  margin: 0;
+
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.65;
+
+  color: rgba(255, 255, 255, 0.95);
+}
+
+/* ==========================================================
+   04 — GRID KONTEN UTAMA
+   Kolom kiri 65% dan kolom kanan 35%
+========================================================== */
+
+.profil-page .profil-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+
+  align-items: stretch;
+  gap: var(--profil-grid-gap);
+
+  width: 100%;
+  min-width: 0;
+}
+
+.profil-page .profil-grid > * {
+  min-width: 0;
+}
+
+/* ==========================================================
+   05 — CARD UMUM
+========================================================== */
+
+.profil-page .profil-card {
+  min-width: 0;
+
+  background: var(--profil-white);
+  border: 1px solid var(--profil-border);
+  border-radius: var(--profil-radius);
+  box-shadow: var(--profil-shadow);
+}
+
+/* Judul seluruh card */
+.profil-page .profil-card h2 {
+  margin: 0;
+
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.4;
+
+  color: var(--profil-text);
+}
+
+/* ==========================================================
+   06 — CARD TENTANG KELURAHAN
+========================================================== */
+
+.profil-page .profil-about {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  min-width: 0;
+
+  overflow: hidden;
+}
+
+/* ==========================================================
+   FOTO KANTOR KELURAHAN
+========================================================== */
+
+.profil-page .profil-image-wrapper {
+  position: relative;
+
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1.63 / 1;
+
+  flex-shrink: 0;
+
+  background: #e2ebe6;
+
+  border-radius: calc(var(--profil-radius) - 1px)
+    calc(var(--profil-radius) - 1px) 0 0;
+
+  overflow: hidden;
+}
+
+/* Gambar kantor kelurahan */
+.profil-page .profil-image {
+  display: block;
+
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+
+  margin: 0;
+
+  object-fit: cover;
+  object-position: center;
+}
+
+/* ==========================================================
+   DESKRIPSI TENTANG KELURAHAN
+========================================================== */
+
+.profil-page .profil-about-content {
+  flex: 1;
+
+  width: 100%;
+  min-width: 0;
+
+  padding: var(--profil-card-padding);
+}
+
+/* Judul deskripsi */
+.profil-page .profil-about-content h2 {
+  margin: 0 0 10px;
+
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.4;
+
+  color: var(--profil-text);
+}
+
+/* Paragraf deskripsi */
+.profil-page .profil-about-content p {
+  margin: 0 0 20px;
+
+  font-size: 14.625px;
+  font-weight: 400;
+  line-height: 1.8;
+
+  color: var(--profil-muted);
+
+  text-align: justify;
+  overflow-wrap: break-word;
+}
+
+.profil-page .profil-about-content p:last-child {
+  margin-bottom: 0;
+}
+
+/* Penekanan teks penting */
+.profil-page .profil-about-content strong {
+  font-weight: 700;
+  color: var(--profil-text);
+}
+
+/* ==========================================================
+   07 — SIDEBAR INFORMASI KELURAHAN
+========================================================== */
+
+.profil-page .profil-sidebar {
+  display: flex;
+  flex-direction: column;
+
+  gap: var(--profil-sidebar-gap);
+
+  width: 100%;
+  min-width: 0;
+}
+
+/* Card informasi sebelah kanan */
+.profil-page .profil-info-card {
+  display: flex;
+  flex-direction: column;
+
+  flex: 1 0 auto;
+
+  width: 100%;
+  min-width: 0;
+
+  padding: 20px var(--profil-card-padding);
+}
+
+/* Judul card informasi */
+.profil-page .profil-info-card > h2 {
+  margin-bottom: 14px;
+}
+
+/* ==========================================================
+   08 — DATA ADMINISTRATIF WILAYAH
+========================================================== */
+
+.profil-page .profil-data-list {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 0;
+  padding: 0;
+}
+
+/* Setiap baris data administratif */
+.profil-page .profil-data-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+
+  align-items: center;
+  gap: 12px;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+
+  padding: 10px 0;
+
+  border-bottom: 1px solid var(--profil-border);
+}
+
+/* Baris pertama */
+.profil-page .profil-data-row:first-child {
+  padding-top: 4px;
+}
+
+/* Baris terakhir */
+.profil-page .profil-data-row:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+/* Label dan nilai data */
+.profil-page .profil-data-row dt,
+.profil-page .profil-data-row dd {
+  min-width: 0;
+  margin: 0;
+
+  font-size: 14px;
+  line-height: 1.6;
+
+  overflow-wrap: break-word;
+}
+
+/* Label data */
+.profil-page .profil-data-row dt {
+  color: var(--profil-muted);
+  font-weight: 400;
+}
+
+/* Nilai data */
+.profil-page .profil-data-row dd {
+  color: var(--profil-text);
+  font-weight: 600;
+  text-align: right;
+}
+
+/* ==========================================================
+   09 — BATAS WILAYAH KELURAHAN
+========================================================== */
+
+.profil-page .profil-boundary-list .profil-data-row {
+  grid-template-columns: minmax(0, 120px) minmax(0, 1fr);
+  gap: 10px;
+}
+
+/* Label arah batas wilayah */
+.profil-page .profil-boundary-list dt {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+
+  gap: 6px;
+
+  font-weight: 600;
+  color: var(--profil-text);
+}
+
+/* Tanda titik dua */
+.profil-page .profil-boundary-list dt::after {
+  content: ":";
+  flex-shrink: 0;
+}
+
+/* Nama wilayah perbatasan */
+.profil-page .profil-boundary-list dd {
+  font-weight: 400;
+  color: var(--profil-muted);
+  text-align: right;
+}
+
+/* ==========================================================
+   10 — JUDUL VISI DAN MISI
+========================================================== */
+
+.profil-page .profil-info-card .profil-icon-heading {
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+
+  margin: 0 0 10px;
+
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.4;
+
+  color: var(--profil-dark);
+}
+
+/* Ikon visi dan misi */
+.profil-page .profil-icon-heading svg {
+  width: 21px;
+  height: 21px;
+
+  flex-shrink: 0;
+
+  color: var(--profil-dark);
+}
+
+/* ==========================================================
+   11 — VISI PELAYANAN
+========================================================== */
+
+.profil-page .profil-vision-text {
+  width: 100%;
+
+  margin: 0;
+
+  font-size: 13.5px;
+  font-weight: 400;
+  line-height: 1.7;
+
+  text-align: justify;
+  color: var(--profil-muted);
+}
+
+/* ==========================================================
+   12 — MISI UTAMA KESEHATAN LINGKUNGAN
+========================================================== */
+
+.profil-page .profil-mission-list {
+  width: 100%;
+
+  margin: 0;
+  padding-left: 18px;
+
+  font-size: 13.5px;
+  font-weight: 400;
+  line-height: 1.7;
+
+  color: var(--profil-muted);
+}
+
+/* Setiap poin misi */
+.profil-page .profil-mission-list li {
+  padding-left: 2px;
+  margin-bottom: 5px;
+}
+
+.profil-page .profil-mission-list li:last-child {
+  margin-bottom: 0;
+}
+
+/* ==========================================================
+   RESPONSIVE DESIGN
+   Mengikuti breakpoint halaman Beranda PSN
+========================================================== */
+
+/* ==========================================================
+   13 — FULL HD DAN MONITOR BESAR
+   Resolusi 1920px ke atas
+========================================================== */
+
+@media (min-width: 1920px) {
+  .profil-page {
+    --content-width: 1440px;
+    --gutter: 28px;
+
+    --profil-grid-gap: 24px;
+    --profil-sidebar-gap: 16px;
+    --profil-card-padding: 26px;
+  }
+
+  .profil-page .profil-banner {
+    min-height: 150px;
+    padding: 26px 30px;
+  }
+
+  .profil-page .profil-banner h1 {
+    font-size: 36px;
+  }
+}
+
+/* ==========================================================
+   14 — DESKTOP
+   Resolusi 1440px sampai kurang dari 1920px
+========================================================== */
+
+@media (1440px <= width < 1920px) {
+  .profil-page {
+    --content-width: 1395px;
+    --gutter: 24px;
+
+    --profil-grid-gap: 22px;
+    --profil-sidebar-gap: 14px;
+    --profil-card-padding: 24px;
+  }
+}
+
+/* ==========================================================
+   15 — LAPTOP
+   Resolusi 1200px sampai kurang dari 1440px
+========================================================== */
+
+@media (1200px <= width < 1440px) {
+  .profil-page {
+    --content-width: 1327.5px;
+    --gutter: 22px;
+
+    --profil-grid-gap: 20px;
+    --profil-sidebar-gap: 14px;
+    --profil-card-padding: 22px;
+  }
+
+  .profil-page .profil-banner {
+    min-height: 140px;
+  }
+}
+
+/* ==========================================================
+   16 — LAPTOP KECIL
+   Resolusi di bawah 1200px
+========================================================== */
+
+@media (max-width: 1199px) {
+  .profil-page {
+    --profil-grid-gap: 18px;
+    --profil-sidebar-gap: 13px;
+    --profil-card-padding: 20px;
+
+    padding: 28px 0 36px;
+  }
+
+  .profil-page .profil-grid {
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+  }
+
+  .profil-page .profil-info-card {
+    padding: 18px var(--profil-card-padding);
+  }
+
+  .profil-page .profil-card h2,
+  .profil-page .profil-info-card .profil-icon-heading {
+    font-size: 17px;
+  }
+
+  .profil-page .profil-data-row dt,
+  .profil-page .profil-data-row dd {
+    font-size: 13.5px;
+  }
+
+  .profil-page .profil-boundary-list .profil-data-row {
+    grid-template-columns: minmax(0, 110px) minmax(0, 1fr);
+    gap: 8px;
+  }
+}
+
+/* ==========================================================
+   17 — TABLET LANDSCAPE
+   Resolusi 1023px ke bawah
+========================================================== */
+
+@media (max-width: 1023px) {
+  .profil-page {
+    --gutter: 20px;
+
+    --profil-grid-gap: 18px;
+    --profil-sidebar-gap: 16px;
+    --profil-card-padding: 22px;
+
+    padding: 24px 0 32px;
+  }
+
+  /* Konten utama menjadi satu kolom */
+  .profil-page .profil-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Informasi administratif menjadi dua kolom */
+  .profil-page .profil-sidebar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    align-items: stretch;
+    gap: var(--profil-sidebar-gap);
+  }
+
+  .profil-page .profil-banner {
+    min-height: 130px;
+    padding: 24px;
+  }
+
+  .profil-page .profil-banner h1 {
+    font-size: 30px;
+  }
+
+  .profil-page .profil-banner p {
+    font-size: 15px;
+  }
+
+  .profil-page .profil-image-wrapper {
+    aspect-ratio: 16 / 9;
+  }
+
+  .profil-page .profil-about-content p {
+    font-size: 14.625px;
+  }
+
+  .profil-page .profil-info-card {
+    padding: 20px;
+  }
+}
+
+/* ==========================================================
+   18 — TABLET PORTRAIT DAN HP LANDSCAPE
+   Resolusi 767px ke bawah
+========================================================== */
+
+@media (max-width: 767px) {
+  .profil-page {
+    --gutter: 16px;
+
+    --profil-grid-gap: 15px;
+    --profil-sidebar-gap: 14px;
+    --profil-card-padding: 20px;
+
+    padding: 22px 0 28px;
+  }
+
+  .profil-page .profil-banner {
+    min-height: auto;
+
+    padding: 22px;
+    margin-bottom: var(--profil-grid-gap);
+  }
+
+  .profil-page .profil-banner h1 {
+    font-size: 27px;
+    line-height: 1.35;
+  }
+
+  .profil-page .profil-banner p {
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  /* Seluruh card tersusun vertikal */
+  .profil-page .profil-sidebar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .profil-page .profil-about-content {
+    padding: var(--profil-card-padding);
+  }
+
+  .profil-page .profil-about-content p {
+    font-size: 14px;
+    line-height: 1.75;
+  }
+
+  .profil-page .profil-info-card {
+    padding: var(--profil-card-padding);
+  }
+
+  .profil-page .profil-card h2,
+  .profil-page .profil-info-card .profil-icon-heading {
+    font-size: 17px;
+  }
+}
+
+/* ==========================================================
+   19 — SMARTPHONE
+   Resolusi 575px ke bawah
+========================================================== */
+
+@media (max-width: 575px) {
+  .profil-page {
+    --gutter: 14px;
+
+    --profil-grid-gap: 12px;
+    --profil-sidebar-gap: 12px;
+    --profil-card-padding: 16px;
+
+    padding: 20px 0 24px;
+  }
+
+  .profil-page .profil-banner {
+    padding: 20px 18px;
+  }
+
+  .profil-page .profil-banner h1 {
+    margin-bottom: 8px;
+
+    font-size: 24px;
+    line-height: 1.35;
+  }
+
+  .profil-page .profil-banner p {
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  .profil-page .profil-image-wrapper {
+    aspect-ratio: 4 / 3;
+  }
+
+  .profil-page .profil-about-content {
+    padding: var(--profil-card-padding);
+  }
+
+  .profil-page .profil-about-content h2 {
+    margin-bottom: 10px;
+
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  .profil-page .profil-about-content p {
+    margin-bottom: 16px;
+
+    font-size: 13.5px;
+    line-height: 1.8;
+  }
+
+  .profil-page .profil-info-card {
+    padding: var(--profil-card-padding);
+  }
+
+  .profil-page .profil-card h2,
+  .profil-page .profil-info-card .profil-icon-heading {
+    font-size: 16px;
+  }
+
+  .profil-page .profil-data-row {
+    min-height: 38px;
+    gap: 10px;
+    padding: 9px 0;
+  }
+
+  .profil-page .profil-data-row dt,
+  .profil-page .profil-data-row dd {
+    font-size: 13px;
+  }
+
+  .profil-page .profil-boundary-list .profil-data-row {
+    grid-template-columns: minmax(0, 105px) minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .profil-page .profil-vision-text,
+  .profil-page .profil-mission-list {
+    font-size: 13px;
+    line-height: 1.75;
+  }
+
+  .profil-page .profil-icon-heading svg {
+    width: 19px;
+    height: 19px;
+  }
+}
+
+/* ==========================================================
+   20 — SMARTPHONE KECIL
+   Resolusi 380px ke bawah
+========================================================== */
+
+@media (max-width: 380px) {
+  .profil-page {
+    --gutter: 12px;
+
+    --profil-grid-gap: 10px;
+    --profil-sidebar-gap: 10px;
+    --profil-card-padding: 14px;
+
+    padding: 18px 0 22px;
+  }
+
+  .profil-page .profil-banner {
+    padding: 16px;
+  }
+
+  .profil-page .profil-banner h1 {
+    font-size: 22px;
+    line-height: 1.4;
+  }
+
+  .profil-page .profil-banner p {
+    font-size: 12.5px;
+  }
+
+  .profil-page .profil-about-content,
+  .profil-page .profil-info-card {
+    padding: var(--profil-card-padding);
+  }
+
+  .profil-page .profil-card h2,
+  .profil-page .profil-info-card .profil-icon-heading {
+    font-size: 15px;
+  }
+
+  .profil-page .profil-about-content p {
+    font-size: 13px;
+    line-height: 1.8;
+  }
+
+  .profil-page .profil-data-row {
+    gap: 8px;
+  }
+
+  .profil-page .profil-data-row dt,
+  .profil-page .profil-data-row dd {
+    font-size: 12px;
+  }
+
+  .profil-page .profil-boundary-list .profil-data-row {
+    grid-template-columns: minmax(0, 96px) minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .profil-page .profil-vision-text,
+  .profil-page .profil-mission-list {
+    font-size: 12.5px;
+  }
+}
+
+/* ==========================================================
+   21 — AKSESIBILITAS
+========================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .profil-page,
+  .profil-page * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}

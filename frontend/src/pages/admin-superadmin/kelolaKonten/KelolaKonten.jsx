@@ -15,11 +15,11 @@ import {
   Image,
 } from "lucide-react";
 
-import { apiRequest } from "../../services/api";
-import { useAuth } from "../../contexts/AuthContext";
-import KontenForm from "../../components/form/KontenForm";
+import { apiRequest } from "../../../services/api";
+import { useAuth } from "../../../contexts/AuthContext";
+import KontenForm from "./KontenForm";
 
-import "../../assets/styles/KelolaKonten.css";
+import "./KelolaKonten.css";
 
 // ======================================================
 // KONSTANTA
@@ -134,10 +134,10 @@ export default function KelolaKonten() {
   const [currentPage, setCurrentPage] = useState(1);
 
   // ====================================================
-  // STATE MODAL
+  // STATE HALAMAN FORM
   // ====================================================
 
-  const [modal, setModal] = useState(null);
+  const [formPage, setFormPage] = useState(null);
 
   // ====================================================
   // STATE NOTIFIKASI
@@ -247,31 +247,31 @@ export default function KelolaKonten() {
   ).length;
 
   // ====================================================
-  // MEMBUKA MODAL
+  // MEMBUKA HALAMAN FORM
   // ====================================================
 
-  const openModal = (type, data = null) => {
+  const openFormPage = (type, data = null) => {
     // Superadmin hanya boleh melihat detail.
-    if (!isAdmin && (type === "create" || type === "edit")) {
+    if (!isAdmin && (type === "add" || type === "edit")) {
       return;
     }
 
     setNotice("");
 
-    setModal({
+    setFormPage({
       type,
       data,
     });
   };
 
   // ====================================================
-  // MENUTUP MODAL
+  // MENUTUP HALAMAN FORM
   // ====================================================
 
-  const closeModal = () => {
+  const closeFormPage = () => {
     if (saving) return;
 
-    setModal(null);
+    setFormPage(null);
   };
 
   // ====================================================
@@ -279,12 +279,18 @@ export default function KelolaKonten() {
   // ====================================================
 
   const saveContent = async (formData) => {
-    if (!isAdmin || !modal) return;
+    if (
+      !isAdmin ||
+      !formPage ||
+      !["add", "edit"].includes(formPage.type) ||
+      saving
+    )
+      return;
 
     try {
       setSaving(true);
 
-      const isEdit = modal.type === "edit";
+      const isEdit = formPage.type === "edit";
 
       const payload = {
         jenis_konten: formData.type,
@@ -298,7 +304,7 @@ export default function KelolaKonten() {
       };
 
       const result = await apiRequest(
-        isEdit ? `${API_URL}/${modal.data.id}` : API_URL,
+        isEdit ? `${API_URL}/${formPage.data.id}` : API_URL,
         {
           method: isEdit ? "PUT" : "POST",
           body: payload,
@@ -307,7 +313,7 @@ export default function KelolaKonten() {
 
       await fetchContents();
 
-      setModal(null);
+      setFormPage(null);
 
       setCurrentPage(1);
 
@@ -407,6 +413,21 @@ export default function KelolaKonten() {
   // TAMPILAN
   // ====================================================
 
+  if (formPage) {
+    return (
+      <KontenForm
+        key={`${formPage.type}-${formPage.data?.id ?? "new"}`}
+        mode={formPage.type}
+        data={formPage.data}
+        user={user}
+        saving={saving}
+        error={noticeType === "error" ? notice : ""}
+        onClose={closeFormPage}
+        onSubmit={saveContent}
+      />
+    );
+  }
+
   return (
     <div className="kelola-konten-page">
       {/* HEADER HALAMAN */}
@@ -505,7 +526,7 @@ export default function KelolaKonten() {
             <button
               type="button"
               className="kelola-konten-button kelola-konten-button-primary"
-              onClick={() => openModal("create")}
+              onClick={() => openFormPage("add")}
             >
               <Plus size={19} />
               Tambah Konten
@@ -647,7 +668,7 @@ export default function KelolaKonten() {
                               type="button"
                               className="kelola-konten-action-view"
                               title="Lihat detail"
-                              onClick={() => openModal("detail", item)}
+                              onClick={() => openFormPage("detail", item)}
                             >
                               <Eye size={16} />
                             </button>
@@ -656,7 +677,7 @@ export default function KelolaKonten() {
                               type="button"
                               className="kelola-konten-action-edit"
                               title="Edit konten"
-                              onClick={() => openModal("edit", item)}
+                              onClick={() => openFormPage("edit", item)}
                             >
                               <Pencil size={16} />
                             </button>
@@ -675,7 +696,7 @@ export default function KelolaKonten() {
                           <button
                             type="button"
                             className="kelola-konten-button-detail"
-                            onClick={() => openModal("detail", item)}
+                            onClick={() => openFormPage("detail", item)}
                           >
                             <FileText size={14} />
                             Lihat Detail
@@ -744,21 +765,6 @@ export default function KelolaKonten() {
           </div>
         </div>
       </section>
-
-      {/* ==================================================
-          KOMPONEN FORM TERPISAH
-      ================================================== */}
-
-      {modal && (
-        <KontenForm
-          mode={modal.type}
-          data={modal.data}
-          user={user}
-          saving={saving}
-          onClose={closeModal}
-          onSubmit={saveContent}
-        />
-      )}
     </div>
   );
 }
