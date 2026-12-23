@@ -26,7 +26,7 @@ import "./KelolaKonten.css";
 // ======================================================
 
 const API_URL = "/api/konten";
-const ITEMS_PER_PAGE = 5;
+const ITEMS_PER_PAGE = 10;
 
 const contentTypes = ["Berita", "Edukasi", "Pengumuman"];
 

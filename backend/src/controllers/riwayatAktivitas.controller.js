@@ -44,6 +44,17 @@ const LABEL_STATUS = {
   sebagian: "Sebagian",
 };
 
+const PILIHAN_URUTAN = [
+  {
+    value: "terbaru",
+    label: "Terbaru dahulu",
+  },
+  {
+    value: "terlama",
+    label: "Terlama dahulu",
+  },
+];
+
 const SELECT_COLUMNS = `
   ra.id_aktivitas,
   ra.id_pengguna,
@@ -176,6 +187,26 @@ function getPagination(query) {
 }
 
 // =====================================================
+// HELPER PENGURUTAN
+// =====================================================
+
+function getUrutan(query = {}) {
+  const urutan =
+    normalizeQuery(query.urutan, "urutan", 10).toLowerCase() || "terbaru";
+
+  if (!["terbaru", "terlama"].includes(urutan)) {
+    throw validationError("Urutan harus terbaru atau terlama.");
+  }
+
+  const arahUrutan = urutan === "terlama" ? "ASC" : "DESC";
+
+  return {
+    urutan,
+    arahUrutan,
+  };
+}
+
+// =====================================================
 // HELPER FILTER DATA
 // =====================================================
 
@@ -184,6 +215,8 @@ function buildFilters(query = {}) {
   const values = [];
 
   const search = normalizeQuery(query.search, "search");
+
+  const aktivitas = normalizeQuery(query.aktivitas, "aktivitas", 100);
 
   const modul = normalizeQuery(query.modul, "modul", 50).toLowerCase();
 
@@ -197,7 +230,9 @@ function buildFilters(query = {}) {
 
   const tanggalAkhir = normalizeQuery(query.tanggal_akhir, "tanggal_akhir", 10);
 
-  // Pencarian nama, aktivitas, modul, dan keterangan.
+  const { urutan, arahUrutan } = getUrutan(query);
+
+  // Pencarian aktivitas.
   if (search) {
     const escapedSearch = search.replace(/[\\%_]/g, "\\$&");
 
@@ -221,7 +256,7 @@ function buildFilters(query = {}) {
     `);
   }
 
-  // Filter modul.
+  // Filter modul aktivitas.
   if (modul && modul !== "all") {
     if (!ALLOWED_MODUL.includes(modul)) {
       throw validationError("Filter modul tidak valid.");
@@ -232,7 +267,14 @@ function buildFilters(query = {}) {
     conditions.push(`ra.modul = $${values.length}`);
   }
 
-  // Filter role.
+  // Filter jenis aktivitas spesifik.
+  if (aktivitas) {
+    values.push(aktivitas);
+
+    conditions.push(`ra.aktivitas = $${values.length}`);
+  }
+
+  // Filter role pengguna.
   if (role && role !== "all") {
     if (!ALLOWED_ROLES.includes(role)) {
       throw validationError("Filter role tidak valid.");
@@ -243,7 +285,7 @@ function buildFilters(query = {}) {
     conditions.push(`ra.role = $${values.length}`);
   }
 
-  // Filter status.
+  // Filter status aktivitas.
   if (status && status !== "all") {
     if (!ALLOWED_STATUS.includes(status)) {
       throw validationError("Filter status tidak valid.");
@@ -265,20 +307,22 @@ function buildFilters(query = {}) {
     conditions.push(`ra.id_pengguna = $${values.length}`);
   }
 
-  // Validasi rentang tanggal.
+  // Validasi tanggal mulai.
   if (tanggalMulai && !isValidDate(tanggalMulai)) {
     throw validationError("Tanggal mulai tidak valid. Gunakan YYYY-MM-DD.");
   }
 
+  // Validasi tanggal akhir.
   if (tanggalAkhir && !isValidDate(tanggalAkhir)) {
     throw validationError("Tanggal akhir tidak valid. Gunakan YYYY-MM-DD.");
   }
 
+  // Validasi rentang tanggal.
   if (tanggalMulai && tanggalAkhir && tanggalMulai > tanggalAkhir) {
     throw validationError("Tanggal mulai tidak boleh melebihi tanggal akhir.");
   }
 
-  // Awal tanggal berdasarkan waktu Jakarta.
+  // Filter awal tanggal berdasarkan WIB.
   if (tanggalMulai) {
     values.push(tanggalMulai);
 
@@ -290,7 +334,7 @@ function buildFilters(query = {}) {
     `);
   }
 
-  // Tanggal akhir mencakup seluruh hari.
+  // Filter akhir tanggal mencakup seluruh hari.
   if (tanggalAkhir) {
     values.push(tanggalAkhir);
 
@@ -307,14 +351,18 @@ function buildFilters(query = {}) {
   return {
     where,
     values,
+    arahUrutan,
+
     filter: {
       search,
       modul: modul || "all",
+      aktivitas: aktivitas || null,
       role: role || "all",
       status: status || "all",
       id_pengguna: idPengguna || "all",
       tanggal_mulai: tanggalMulai || null,
       tanggal_akhir: tanggalAkhir || null,
+      urutan,
     },
   };
 }
@@ -391,7 +439,7 @@ async function getRiwayatAktivitas(req, res, next) {
   try {
     const { page, limit, offset } = getPagination(req.query);
 
-    const { where, values, filter } = buildFilters(req.query);
+    const { where, values, filter, arahUrutan } = buildFilters(req.query);
 
     client = await pool.connect();
 
@@ -400,7 +448,8 @@ async function getRiwayatAktivitas(req, res, next) {
 
     const countResult = await client.query(
       `
-        SELECT COUNT(*)::bigint AS total
+        SELECT
+          COUNT(*)::bigint AS total
 
         FROM riwayat_aktivitas ra
 
@@ -409,6 +458,7 @@ async function getRiwayatAktivitas(req, res, next) {
       values,
     );
 
+    // Pengurutan dilakukan sebelum pagination.
     const result = await client.query(
       `
         SELECT
@@ -419,8 +469,8 @@ async function getRiwayatAktivitas(req, res, next) {
         ${where}
 
         ORDER BY
-          ra.created_at DESC,
-          ra.id_aktivitas DESC
+          ra.created_at ${arahUrutan},
+          ra.id_aktivitas ${arahUrutan}
 
         LIMIT $${values.length + 1}
 
@@ -446,10 +496,15 @@ async function getRiwayatAktivitas(req, res, next) {
 
       pagination: {
         page,
+
         limit,
+
         total,
+
         total_pages: Math.ceil(total / limit),
+
         has_next: page * limit < total,
+
         has_previous: page > 1,
       },
     });
@@ -623,30 +678,73 @@ async function getDetailAktivitas(req, res, next) {
 
 async function getFilterAktivitas(req, res, next) {
   try {
+    const modul = normalizeQuery(req.query.modul, "modul", 50).toLowerCase();
+
+    if (modul && modul !== "all" && !ALLOWED_MODUL.includes(modul)) {
+      throw validationError("Filter modul tidak valid.");
+    }
+
+    const values = modul && modul !== "all" ? [modul] : [];
+
+    // Mengambil jenis aktivitas asli dari database.
+    const result = await pool.query(
+      `
+        SELECT DISTINCT
+          ra.aktivitas
+
+        FROM riwayat_aktivitas ra
+
+        WHERE ra.aktivitas IS NOT NULL
+
+        AND BTRIM(ra.aktivitas) <> ''
+
+        ${values.length ? "AND ra.modul = $1" : ""}
+
+        ORDER BY
+          ra.aktivitas ASC
+      `,
+      values,
+    );
+
+    const pilihanAktivitas = result.rows.map((item) => ({
+      value: item.aktivitas,
+      label: item.aktivitas,
+    }));
+
+    const pilihanModul = ALLOWED_MODUL.map((value) => ({
+      value,
+      label: LABEL_MODUL[value] || value,
+    }));
+
+    const pilihanRole = ALLOWED_ROLES.map((value) => ({
+      value,
+      label: LABEL_ROLE[value] || value,
+    }));
+
+    const pilihanStatus = ALLOWED_STATUS.map((value) => ({
+      value,
+      label: LABEL_STATUS[value] || value,
+    }));
+
     return res.status(200).json({
       success: true,
 
       message: "Pilihan filter aktivitas berhasil diambil.",
 
       data: {
-        modul: ALLOWED_MODUL.map((value) => ({
-          value,
-          label: LABEL_MODUL[value] || value,
-        })),
+        modul: pilihanModul,
 
-        role: ALLOWED_ROLES.map((value) => ({
-          value,
-          label: LABEL_ROLE[value] || value,
-        })),
+        aktivitas: pilihanAktivitas,
 
-        status: ALLOWED_STATUS.map((value) => ({
-          value,
-          label: LABEL_STATUS[value] || value,
-        })),
+        role: pilihanRole,
+
+        status: pilihanStatus,
+
+        urutan: PILIHAN_URUTAN,
       },
     });
   } catch (error) {
-    return next(error);
+    return handleError(error, res, next);
   }
 }
 
@@ -657,7 +755,7 @@ async function getFilterAktivitas(req, res, next) {
 function escapeCsv(value) {
   let text = String(value ?? "");
 
-  // Mencegah formula injection saat dibuka di Excel.
+  // Mencegah formula injection pada Excel.
   if (/^[\s\uFEFF]*[=+\-@]/.test(text) || /^[\t\r\n]/.test(text)) {
     text = `'${text}`;
   }
@@ -685,8 +783,10 @@ function getTanggalFile() {
 
 async function eksporRiwayatAktivitas(req, res, next) {
   try {
-    const { where, values } = buildFilters(req.query);
+    const { where, values, arahUrutan } = buildFilters(req.query);
 
+    // Ekspor seluruh data berdasarkan filter,
+    // bukan hanya data pada halaman aktif.
     const result = await pool.query(
       `
         SELECT
@@ -697,8 +797,8 @@ async function eksporRiwayatAktivitas(req, res, next) {
         ${where}
 
         ORDER BY
-          ra.created_at DESC,
-          ra.id_aktivitas DESC
+          ra.created_at ${arahUrutan},
+          ra.id_aktivitas ${arahUrutan}
 
         LIMIT $${values.length + 1}
       `,

@@ -5,6 +5,7 @@ import {
   Search,
   Plus,
   Pencil,
+  Eye,
   Trash2,
   Users,
   ShieldCheck,
@@ -17,7 +18,8 @@ import {
 } from "lucide-react";
 
 import FormPengguna from "./FormPengguna";
-import "../../assets/styles/DataPengguna.css";
+import DetailPengguna from "./DetailPengguna";
+import "./DataPengguna.css";
 
 const API_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:3000"
@@ -58,6 +60,7 @@ function getErrorMessage(message, fallback) {
 function DataPengguna() {
   const navigate = useNavigate();
   const [formModal, setFormModal] = useState(null);
+  const [detailId, setDetailId] = useState(null);
 
   // Data pengguna yang sedang login.
   const [currentUser] = useState(() => {
@@ -662,6 +665,15 @@ function DataPengguna() {
                     <td>
                       <div className="pengguna-actions">
                         <button
+                          type="button"
+                          className="pengguna-action-detail"
+                          title="Lihat detail pengguna"
+                          aria-label={`Lihat detail ${user.nama_lengkap}`}
+                          onClick={() => setDetailId(user.id_pengguna)}
+                        >
+                          <Eye size={16} />
+                        </button>
+                        <button
                           className="pengguna-action-edit"
                           title="Edit pengguna"
                           disabled={processingId === user.id_pengguna}
@@ -750,6 +762,14 @@ function DataPengguna() {
           </nav>
         </div>
       </div>
+      {detailId !== null && (
+        <DetailPengguna
+          key={detailId}
+          id={detailId}
+          onClose={() => setDetailId(null)}
+          onUnauthorized={handleUnauthorized}
+        />
+      )}
       {formModal && (
         <FormPengguna
           key={formModal.id ?? "tambah"}

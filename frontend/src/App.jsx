@@ -33,8 +33,8 @@ import Profile from "./pages/profile/Profile";
 import DataPemeriksaan from "./pages/admin-superadmin/dataPemeriksaan/DataPemeriksaan";
 
 // Superadmin Pages
-import DataPengguna from "./pages/superadmin/DataPengguna";
-import FormPengguna from "./pages/superadmin/FormPengguna";
+import DataPengguna from "./pages/superadmin/dataPengguna/DataPengguna";
+import FormPengguna from "./pages/superadmin/dataPengguna/FormPengguna";
 
 import DataWilayah from "./pages/admin-superadmin/dataWilayah/DataWilayah";
 import DataJumantik from "./pages/admin-superadmin/dataJumantik/DataJumantik";
@@ -210,7 +210,7 @@ function AppRoutes() {
         <Route path="peta-sebaran" element={<PetaSebaranAdmin />} />
 
         <Route path="dokumentasi" element={<Dokumentasi />} />
-        
+
         <Route path="riwayat-aktivitas" element={<RiwayatAktivitas />} />
 
         <Route

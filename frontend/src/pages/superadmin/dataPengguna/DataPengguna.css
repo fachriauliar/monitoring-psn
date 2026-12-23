@@ -38,6 +38,7 @@
   width: 100%;
   min-width: 0;
   min-height: 100vh;
+  padding: 0;
   box-sizing: border-box;
 
   font-family: inherit;
@@ -221,7 +222,7 @@
 .pengguna-table-container {
   width: 100%;
   min-width: 0;
-  padding: 19px;
+  padding: 18px;
 
   background: var(--data-pengguna-surface);
   border: 1px solid var(--data-pengguna-border);
@@ -717,9 +718,9 @@
    RESPONSIVE: TABLET
 ===================================================== */
 
-@media (max-width: 760px) {
+@media (max-width: 768px) {
   .data-pengguna {
-    padding: 20px;
+    padding: 0;
   }
 
   .pengguna-statistik {
@@ -755,9 +756,9 @@
    RESPONSIVE: MOBILE
 ===================================================== */
 
-@media (max-width: 520px) {
+@media (max-width: 576px) {
   .data-pengguna {
-    padding: 15px;
+    padding: 0;
   }
 
   .pengguna-statistik {
@@ -852,7 +853,7 @@
 
 @media (max-width: 360px) {
   .data-pengguna {
-    padding: 12px;
+    padding: 0;
   }
 
   .pengguna-statistik {
@@ -1408,5 +1409,341 @@
   }
   .pengguna-pagination-buttons {
     justify-content: center;
+  }
+}
+
+/* =====================================================
+   RESPONSIVE TABLE CARD
+===================================================== */
+
+@media (max-width: 768px) {
+  .pengguna-table-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .pengguna-table-header-actions {
+    width: 100%;
+  }
+
+  .btn-tambah-pengguna {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .pengguna-filter {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .pengguna-search {
+    width: 100%;
+    min-width: 0;
+    flex: 0 0 auto;
+  }
+
+  .pengguna-filter select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .pengguna-table-wrapper {
+    overflow: visible;
+    border: none;
+    border-radius: 0;
+  }
+
+  .pengguna-table {
+    display: block;
+    width: 100%;
+    white-space: normal;
+  }
+
+  .pengguna-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .pengguna-table tbody {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    width: 100%;
+  }
+
+  .pengguna-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 10px 12px;
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--data-pengguna-border);
+    border-radius: 12px;
+    background: var(--data-pengguna-surface);
+  }
+
+  .pengguna-table tbody td {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 5px;
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: none;
+    color: #465b4d;
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .pengguna-table td:nth-child(1)::before {
+    content: "No.";
+  }
+  .pengguna-table td:nth-child(2)::before {
+    content: "Nama Pengguna";
+  }
+  .pengguna-table td:nth-child(3)::before {
+    content: "Email";
+  }
+  .pengguna-table td:nth-child(4)::before {
+    content: "Nomor Telepon";
+  }
+  .pengguna-table td:nth-child(5)::before {
+    content: "Jabatan";
+  }
+  .pengguna-table td:nth-child(6)::before {
+    content: "Role";
+  }
+  .pengguna-table td:nth-child(7)::before {
+    content: "Status";
+  }
+  .pengguna-table td:nth-child(8)::before {
+    content: "Aksi";
+  }
+
+  .pengguna-table tbody td::before {
+    display: block;
+    color: var(--data-pengguna-muted);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.5;
+  }
+
+  .pengguna-name {
+    width: 100%;
+    min-width: 0;
+    gap: 8px;
+  }
+
+  .pengguna-name > div {
+    min-width: 0;
+  }
+
+  .pengguna-name strong {
+    min-width: 0;
+    font-size: 13px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .pengguna-name .pengguna-avatar {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    flex: 0 0 34px;
+  }
+
+  .pengguna-role,
+  .pengguna-status {
+    width: fit-content;
+    max-width: 100%;
+    min-width: 0;
+    padding: 4px 10px;
+    font-size: 11px;
+    white-space: normal;
+  }
+
+  .pengguna-table tbody td:nth-child(8) {
+    grid-column: 1 / -1;
+  }
+
+  .pengguna-actions {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .pengguna-actions button {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    border-radius: 7px;
+  }
+
+  .pengguna-table tbody td[colspan],
+  .pengguna-table tbody .pengguna-empty {
+    display: block;
+    grid-column: 1 / -1;
+    height: auto;
+    min-height: 60px;
+    padding: 20px 0;
+    text-align: center !important;
+  }
+
+  .pengguna-table tbody td[colspan]::before,
+  .pengguna-table tbody .pengguna-empty::before {
+    content: none;
+    display: none;
+  }
+}
+
+@media (max-width: 576px) {
+  .pengguna-table tbody tr {
+    padding: 10px;
+    gap: 10px 12px;
+  }
+
+  .pengguna-table tbody td,
+  .pengguna-name strong {
+    font-size: 12px;
+  }
+
+  .pengguna-table tbody td::before {
+    font-size: 10px;
+  }
+
+  .pengguna-name .pengguna-avatar {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    flex-basis: 28px;
+  }
+}
+
+@media (max-width: 360px) {
+  .pengguna-table tbody tr {
+    padding: 9px;
+    gap: 9px;
+  }
+
+  .pengguna-name {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+}
+
+/* =====================================================
+   DETAIL PENGGUNA
+===================================================== */
+.pengguna-action-detail {
+  background: #e4f7e9;
+  color: #168b4b;
+}
+.pengguna-action-detail:hover {
+  background: #ccebd7;
+}
+.detail-pengguna-profile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid #e0ebe3;
+  overflow-wrap: anywhere;
+}
+.detail-pengguna-avatar {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #eaf1ff;
+  color: #3974d9;
+}
+.detail-pengguna-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.detail-pengguna-profile > div:last-child {
+  min-width: 0;
+}
+.detail-pengguna-profile h2 {
+  margin: 0 0 4px;
+  font-size: 17px;
+  color: #172b22;
+}
+.detail-pengguna-profile p {
+  margin: 0;
+  font-size: 12px;
+  color: #718477;
+}
+.detail-pengguna-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.detail-pengguna-field {
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #e0ebe3;
+  border-radius: 8px;
+  background: #f8fcf9;
+}
+.detail-pengguna-field > span {
+  display: block;
+  margin-bottom: 5px;
+  color: #718477;
+  font-size: 11px;
+  font-weight: 600;
+}
+.detail-pengguna-field > div {
+  font-size: 13px;
+  color: #344b41;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.detail-pengguna-retry {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 7px 10px;
+  border: 1px solid #e0ebe3;
+  border-radius: 7px;
+  background: white;
+  color: #145b43;
+  cursor: pointer;
+}
+@media (max-width: 768px) {
+  .pengguna-actions {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 576px) {
+  .detail-pengguna-grid {
+    gap: 8px;
+  }
+  .detail-pengguna-field {
+    padding: 9px;
+  }
+  .detail-pengguna-field > div {
+    font-size: 12px;
+  }
+  .detail-pengguna-avatar {
+    width: 48px;
+    height: 48px;
   }
 }

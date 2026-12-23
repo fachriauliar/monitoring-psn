@@ -87,30 +87,40 @@
 
 .pemeriksaan-statistik {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-  margin-bottom: 26px;
+
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+
+  gap: 14px;
+
+  margin-bottom: 20px;
 }
 
 .statistik-card {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 17px;
+
+  gap: 13px;
+
+  padding: 16px;
   border: 1px solid var(--data-pemeriksaan-border);
   border-radius: 12px;
   background: var(--data-pemeriksaan-surface);
   box-shadow: 0 2px 7px rgba(0, 0, 0, 0.04);
+  min-width: 0;
+  min-height: 91px;
 }
 
 .statistik-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 46px;
-  height: 46px;
+
+  width: 47px;
+
+  height: 47px;
   flex-shrink: 0;
-  border-radius: 10px;
+
+  border-radius: 11px;
 }
 
 .statistik-icon.total {
@@ -151,19 +161,24 @@
 ===================================================== */
 
 .pemeriksaan-container {
-  padding: 22px;
+  padding: 19px;
   border: 1px solid var(--data-pemeriksaan-border);
-  border-radius: 13px;
+
+  border-radius: 12px;
   background: var(--data-pemeriksaan-surface);
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
+  width: 100%;
+  min-width: 0;
 }
 
 .pemeriksaan-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 20px;
+
+  gap: 12px;
+
+  margin-bottom: 17px;
 }
 
 .pemeriksaan-top h2 {
@@ -180,7 +195,10 @@
 
 .pemeriksaan-top-actions {
   display: flex;
-  gap: 9px;
+
+  gap: 8px;
+  align-items: center;
+  flex-shrink: 0;
 }
 
 .btn-refresh-sheet,
@@ -189,17 +207,19 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 39px;
+
+  height: 36px;
   border-radius: 7px;
   cursor: pointer;
   transition: 0.2s ease;
 }
 
 .btn-refresh-sheet {
-  width: 40px;
+  width: 36px;
   border: 1px solid var(--data-pemeriksaan-border);
   color: var(--data-pemeriksaan-primary);
   background: #ffffff;
+  flex-shrink: 0;
 }
 
 .btn-refresh-sheet:hover {
@@ -269,9 +289,11 @@
 
 .pemeriksaan-filter {
   display: grid;
-  grid-template-columns: 1fr 180px;
+
+  grid-template-columns: minmax(0, 1fr) 180px;
   gap: 10px;
-  margin-bottom: 17px;
+
+  margin-bottom: 14px;
 }
 
 .pemeriksaan-search {
@@ -283,6 +305,7 @@
   border: 1px solid #d9e1dc;
   border-radius: 7px;
   color: #6c7a72;
+  min-width: 0;
 }
 
 .pemeriksaan-search input {
@@ -292,6 +315,7 @@
   color: #34453b;
   background: transparent;
   font-size: 12px;
+  min-width: 0;
 }
 
 .pemeriksaan-search input::placeholder {
@@ -307,6 +331,8 @@
   color: #34453b;
   background: #ffffff;
   font-size: 12px;
+  min-width: 0;
+  width: 100%;
 }
 
 .pemeriksaan-filter select:focus,
@@ -323,6 +349,7 @@
   overflow-x: auto;
   border: 1px solid #e4eee7;
   border-radius: 8px;
+  min-width: 0;
 }
 
 .pemeriksaan-table {
@@ -535,9 +562,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 18px 0 4px;
+
+  gap: 10px;
+
+  padding: 14px 0 0;
   border-top: 1px solid #edf1ee;
+  flex-wrap: wrap;
 }
 
 .pemeriksaan-pagination-info {
@@ -555,6 +585,7 @@
   align-items: center;
   justify-content: flex-end;
   gap: 5px;
+  flex-wrap: wrap;
 }
 
 .pemeriksaan-pagination-controls button {
@@ -643,12 +674,15 @@
   flex-direction: column;
   width: 100%;
   max-width: 1050px;
-  max-height: 94vh;
+
+  max-height: calc(100dvh - 40px);
   overflow: hidden;
-  border-radius: 15px;
+
+  border-radius: 14px;
   background: #ffffff;
   box-shadow: 0 18px 55px rgba(0, 0, 0, 0.23);
   animation: modal-slide-in 0.25s ease;
+  min-width: 0;
 }
 
 @keyframes modal-fade-in {
@@ -682,14 +716,12 @@
   align-items: center;
   justify-content: space-between;
   gap: 15px;
-  padding: 19px 24px;
+
+  padding: 16px 20px;
   flex-shrink: 0;
   color: #ffffff;
-  background: linear-gradient(
-    110deg,
-    var(--data-pemeriksaan-primary-dark),
-    var(--data-pemeriksaan-primary)
-  );
+
+  background: linear-gradient(110deg, #145b43, #159447);
 }
 
 .detail-modal-header h2 {
@@ -709,20 +741,26 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+
+  width: 34px;
+
+  height: 34px;
   flex-shrink: 0;
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  border-radius: 50%;
+
+  border: 1px solid rgba(255, 255, 255, 0.2);
+
+  border-radius: 7px;
   color: #ffffff;
-  background: transparent;
+
+  background: rgba(255, 255, 255, 0.14);
   cursor: pointer;
   transition: 0.2s ease;
 }
 
 .detail-close:hover {
   background: rgba(255, 255, 255, 0.18);
-  transform: rotate(90deg);
+
+  transform: none;
 }
 
 /* =====================================================
@@ -731,8 +769,10 @@
 
 .detail-modal-body {
   min-height: 0;
-  padding: 22px 24px;
+
+  padding: 20px;
   overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .detail-modal-body::-webkit-scrollbar {
@@ -756,15 +796,19 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
+
+  gap: 16px;
   width: 100%;
-  min-height: 112px;
-  padding: 20px 22px;
+
+  min-height: auto;
+
+  padding: 16px;
   background: linear-gradient(110deg, #effaf4 0%, #f7fcf9 100%);
   border: 1px solid #d5e8dc;
   border-radius: 13px;
   box-sizing: border-box;
-  margin-bottom: 18px;
+
+  margin-bottom: 16px;
 }
 
 /* Informasi kode laporan di sebelah kiri */
@@ -898,9 +942,11 @@
 
 .detail-info-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 11px;
-  margin-bottom: 25px;
+
+  margin-bottom: 18px;
 }
 
 .detail-info-card {
@@ -952,7 +998,7 @@
 ===================================================== */
 
 .detail-section {
-  margin-top: 24px;
+  margin-top: 18px;
 }
 
 .detail-section > h3,
@@ -969,7 +1015,7 @@
 
 .kategori-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 11px;
 }
 
@@ -1155,10 +1201,12 @@
 
 .detail-bottom-grid {
   display: grid;
-  grid-template-columns: 0.5fr 1fr;
+
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   gap: 13px;
   align-items: stretch;
-  margin-top: 24px;
+
+  margin-top: 18px;
 }
 
 .detail-bottom-card {
@@ -1294,8 +1342,9 @@
 ===================================================== */
 
 .validasi-section {
-  padding: 19px;
-  margin-top: 25px;
+  padding: 16px;
+
+  margin-top: 18px;
   border: 1px solid #dcebe1;
   border-radius: 11px;
   background: #f9fcfa;
@@ -1606,11 +1655,11 @@
 
 @media (max-width: 1000px) {
   .pemeriksaan-statistik {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .detail-info-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .detail-total-grid {
@@ -1627,7 +1676,7 @@
     grid-template-columns: 1fr;
   }
 
-  .dokumentasi-image-button {
+  .dokumentasi-item {
     height: 180px;
   }
 
@@ -1655,33 +1704,33 @@
 
 @media (max-width: 700px) {
   .data-pemeriksaan {
-    padding: 14px;
+    padding: 0;
   }
 
   /* HEADER */
 
-  .pemeriksaan-header {
+  .pemeriksaan-page-heading {
     gap: 12px;
     padding: 17px;
   }
 
-  .pemeriksaan-header-icon {
+  .pemeriksaan-heading-icon {
     width: 44px;
     height: 44px;
   }
 
-  .pemeriksaan-header h1 {
+  .pemeriksaan-page-heading h1 {
     font-size: 17px;
   }
 
-  .pemeriksaan-header p {
+  .pemeriksaan-page-heading p {
     font-size: 11px;
   }
 
   /* STATISTIK */
 
   .pemeriksaan-statistik {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 9px;
   }
 
@@ -1736,7 +1785,7 @@
   }
 
   .detail-modal {
-    max-height: 96vh;
+    max-height: calc(100dvh - 16px);
     border-radius: 11px;
   }
 
@@ -1769,7 +1818,7 @@
   /* INFORMASI KOORDINATOR */
 
   .detail-info-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
 
@@ -1817,8 +1866,8 @@
     grid-template-columns: 1fr;
   }
 
-  .dokumentasi-image-button {
-    height: 125px;
+  .dokumentasi-item {
+    height: 150px;
   }
 
   /* VALIDASI */
@@ -1885,7 +1934,7 @@
     grid-template-columns: 1fr;
   }
 
-  .dokumentasi-image-button {
+  .dokumentasi-item {
     height: 170px;
   }
 
@@ -1916,5 +1965,355 @@
     min-width: 30px;
     height: 32px;
     padding: 0 7px;
+  }
+}
+
+/* =====================================================
+   PENYESUAIAN RESPONSIF HEADER DAN SPACING
+===================================================== */
+
+@media (max-width: 768px) {
+  .pemeriksaan-page-heading {
+    gap: 14px;
+    padding: 17px;
+    margin-bottom: 18px;
+    border-radius: 12px;
+  }
+
+  .pemeriksaan-heading-content {
+    gap: 12px;
+  }
+
+  .pemeriksaan-heading-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 10px;
+  }
+
+  .pemeriksaan-page-heading h1 {
+    font-size: 21px;
+    margin-bottom: 5px;
+  }
+
+  .pemeriksaan-page-heading p {
+    font-size: 12px;
+  }
+
+  .pemeriksaan-container {
+    padding: 16px;
+  }
+
+  .pemeriksaan-statistik {
+    gap: 11px;
+    margin-bottom: 16px;
+  }
+}
+
+@media (max-width: 576px) {
+  .pemeriksaan-page-heading {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 15px;
+    margin-bottom: 16px;
+    border-radius: 11px;
+  }
+
+  .pemeriksaan-heading-content {
+    gap: 11px;
+  }
+
+  .pemeriksaan-heading-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 9px;
+  }
+
+  .pemeriksaan-heading-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .pemeriksaan-page-heading h1 {
+    font-size: 18px;
+    margin-bottom: 4px;
+  }
+
+  .pemeriksaan-page-heading p {
+    font-size: 11px;
+  }
+
+  .pemeriksaan-container {
+    padding: 12px;
+  }
+
+  .pemeriksaan-statistik {
+    gap: 9px;
+  }
+
+  .pemeriksaan-pagination {
+    align-items: center;
+    text-align: center;
+  }
+
+  .pemeriksaan-pagination-controls {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 360px) {
+  .pemeriksaan-container {
+    padding: 10px;
+  }
+
+  .pemeriksaan-statistik {
+    gap: 7px;
+  }
+}
+
+/* CARD LAPORAN RESPONSIF */
+.pemeriksaan-mobile {
+  display: none;
+}
+@media (max-width: 768px) {
+  .data-pemeriksaan,
+  .pemeriksaan-container {
+    min-width: 0;
+    width: 100%;
+  }
+  .pemeriksaan-table-wrapper {
+    display: none;
+  }
+  .pemeriksaan-mobile {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    width: 100%;
+  }
+  .pemeriksaan-mobile,
+  .pemeriksaan-mobile * {
+    box-sizing: border-box;
+  }
+  .pemeriksaan-mobile-sort {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .pemeriksaan-mobile-sort label {
+    flex-shrink: 0;
+    font-size: 11px;
+    font-weight: 600;
+    color: #718477;
+  }
+  .pemeriksaan-mobile-sort select {
+    flex: 1;
+    min-width: 0;
+    height: 34px;
+    padding: 0 9px;
+    border: 1px solid #e0ebe3;
+    border-radius: 7px;
+    background: #fff;
+    color: #465b4d;
+    font: inherit;
+    font-size: 11px;
+  }
+  .pemeriksaan-mobile-sort-direction {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid #e0ebe3;
+    border-radius: 7px;
+    background: #fff;
+    color: #168b4b;
+    cursor: pointer;
+  }
+  .pemeriksaan-mobile-sort-direction:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .pemeriksaan-mobile-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+  .pemeriksaan-mobile-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+    min-width: 0;
+    border: 1px solid #e0ebe3;
+    border-radius: 10px;
+    background: #fff;
+  }
+  .pemeriksaan-mobile-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 9px;
+    border-bottom: 1px solid #e0ebe3;
+  }
+  .pemeriksaan-mobile-identity {
+    flex: 1;
+    min-width: 0;
+  }
+  .pemeriksaan-mobile-code {
+    display: block;
+    color: #145b43;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .pemeriksaan-mobile-status {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 48%;
+  }
+  .pemeriksaan-mobile-status .status-badge {
+    padding: 4px 8px;
+    font-size: 10px;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.4;
+    max-width: 100%;
+  }
+  .pemeriksaan-mobile-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
+  }
+  .pemeriksaan-mobile-field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+  .pemeriksaan-mobile-field > span,
+  .pemeriksaan-mobile-abj > span {
+    color: #718477;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  .pemeriksaan-mobile-field > strong {
+    color: #465b4d;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+  .pemeriksaan-mobile-field > .pemeriksaan-mobile-rw {
+    color: #145b43;
+    font-weight: 700;
+  }
+  .pemeriksaan-mobile-field > .pemeriksaan-mobile-jentik {
+    color: #c44747;
+    font-weight: 600;
+  }
+  .pemeriksaan-mobile-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 10px;
+    background: #f0f8f3;
+    border-radius: 7px;
+  }
+  .pemeriksaan-mobile-abj {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .pemeriksaan-mobile-abj > strong {
+    color: #168b4b;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .pemeriksaan-mobile-card-footer .data-pemeriksaan-button-detail {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    gap: 5px;
+    width: auto;
+    min-height: 32px;
+    height: auto;
+    padding: 6px 9px;
+    background: #fff;
+    border: 1px solid #b6ddc4;
+    border-radius: 7px;
+    color: #168b4b;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .pemeriksaan-mobile-card-footer .data-pemeriksaan-button-detail:hover {
+    background: #e4f7e9;
+  }
+  .pemeriksaan-mobile-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 24px 12px;
+    border: 1px solid #e0ebe3;
+    border-radius: 10px;
+    color: #718477;
+    font-size: 12px;
+    text-align: center;
+  }
+  .pemeriksaan-mobile button:focus-visible,
+  .pemeriksaan-mobile select:focus-visible {
+    outline: 2px solid #168b4b;
+    outline-offset: 2px;
+  }
+}
+@media (max-width: 480px) {
+  .pemeriksaan-mobile-card {
+    padding: 10px;
+    gap: 9px;
+  }
+  .pemeriksaan-mobile-grid {
+    gap: 9px 10px;
+  }
+  .pemeriksaan-mobile-field > span,
+  .pemeriksaan-mobile-abj > span {
+    font-size: 10px;
+  }
+  .pemeriksaan-mobile-field > strong {
+    font-size: 11px;
+  }
+  .pemeriksaan-mobile-card-footer {
+    padding: 8px;
+  }
+  .pemeriksaan-mobile-abj > strong {
+    font-size: 18px;
+  }
+}
+@media (max-width: 360px) {
+  .pemeriksaan-mobile-card {
+    padding: 9px;
+  }
+  .pemeriksaan-mobile-code {
+    font-size: 11px;
+  }
+  .pemeriksaan-mobile-status .status-badge {
+    font-size: 9px;
+    padding: 4px 6px;
+  }
+  .pemeriksaan-mobile-card-footer {
+    flex-wrap: wrap;
   }
 }

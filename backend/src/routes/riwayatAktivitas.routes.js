@@ -36,14 +36,19 @@ router.use(authenticate, requirePasswordChanged, authorize("superadmin"));
 // ROUTES RIWAYAT AKTIVITAS
 // =====================================================
 
+// Daftar aktivitas, filter, pengurutan, dan pagination.
 router.get("/", getRiwayatAktivitas);
 
+// Statistik aktivitas.
 router.get("/statistik", getStatistikAktivitas);
 
+// Pilihan modul, aktivitas, role, status, dan urutan.
 router.get("/filter", getFilterAktivitas);
 
+// Ekspor CSV berdasarkan filter dan pengurutan.
 router.get("/ekspor", eksporRiwayatAktivitas);
 
+// Detail aktivitas berdasarkan ID.
 router.get("/:id", getDetailAktivitas);
 
 // =====================================================

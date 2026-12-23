@@ -2136,7 +2136,7 @@
 
 @media (max-width: 768px) {
   .kelola-konten-page {
-    padding: 14px;
+    padding: 0;
     overflow-x: hidden;
   }
 
@@ -2146,7 +2146,7 @@
     flex-direction: column;
     align-items: flex-start;
 
-    padding: 18px;
+    padding: 17px;
     gap: 12px;
   }
 
@@ -2176,7 +2176,7 @@
   .kelola-konten-panel {
     width: 100%;
     min-width: 0;
-    padding: 14px;
+    padding: 16px;
   }
 
   .kelola-konten-panel-heading {
@@ -2206,22 +2206,174 @@
     width: 100%;
   }
 
-  /* Table */
-
+  /* Daftar konten: satu card per baris, tanpa scroll horizontal. */
   .kelola-konten-table-wrap {
     width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
+    min-width: 0;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
   }
 
   .kelola-konten-table {
-    min-width: 1050px;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    white-space: normal;
   }
 
-  .kelola-konten-table th,
-  .kelola-konten-table td {
-    padding: 10px 9px;
+  .kelola-konten-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .kelola-konten-table tbody {
+    display: grid;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .kelola-konten-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--kelola-konten-border);
+    border-radius: 10px;
+    background: #ffffff;
+  }
+
+  .kelola-konten-table tbody tr:hover {
+    background: #ffffff;
+  }
+
+  .kelola-konten-table tbody td:nth-child(n) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    padding: 3px 0;
+    border: 0;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  /* Nomor urut tidak ditampilkan pada card. */
+  .kelola-konten-table
+    tbody
+    td:first-child:not([colspan]):not(:has(.kelola-konten-title-cell)) {
+    display: none;
+  }
+
+  .kelola-konten-table tbody td:has(.kelola-konten-title-cell) {
+    grid-column: 1 / -1;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--kelola-konten-border);
+  }
+
+  .kelola-konten-title-cell {
+    width: 100%;
+    max-width: 100%;
+    gap: 10px;
+  }
+
+  .kelola-konten-title-cell img,
+  .kelola-konten-image-placeholder {
+    width: 52px;
+    height: 52px;
+    flex-basis: 52px;
+  }
+
+  .kelola-konten-title-cell strong,
+  .kelola-konten-title-cell span {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+  }
+
+  .kelola-konten-title-cell strong {
+    font-size: 12px;
+  }
+  .kelola-konten-title-cell span {
     font-size: 10px;
+  }
+
+  .kelola-konten-table td:has(.kelola-konten-type-badge)::before {
+    content: "Jenis Konten";
+  }
+  .kelola-konten-table td:has(.kelola-konten-category-badge)::before {
+    content: "Kategori";
+  }
+  .kelola-konten-table td:has(.kelola-konten-status-badge)::before {
+    content: "Status";
+  }
+  .kelola-konten-table td[data-label]:not([colspan])::before {
+    content: attr(data-label);
+  }
+  .kelola-konten-table td::before {
+    color: var(--kelola-konten-muted);
+    font-size: 11px;
+    font-weight: 650;
+    line-height: 1.4;
+  }
+  .kelola-konten-table td:has(.kelola-konten-title-cell)::before {
+    content: none;
+  }
+  /* Status dan aksi berada pada satu baris di bagian bawah card. */
+  .kelola-konten-table tbody td:has(.kelola-konten-status-badge) {
+    order: 1;
+    grid-column: 1;
+    justify-content: flex-start;
+    padding-top: 9px;
+    border-top: 1px solid var(--kelola-konten-border);
+  }
+
+  .kelola-konten-table tbody td:has(.kelola-konten-row-actions) {
+    order: 2;
+    grid-column: 2;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding-top: 9px;
+    border-top: 1px solid var(--kelola-konten-border);
+  }
+
+  .kelola-konten-table td:has(.kelola-konten-row-actions)::before {
+    content: "Aksi";
+  }
+  .kelola-konten-row-actions {
+    justify-content: flex-start;
+    gap: 5px;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .kelola-konten-type-badge,
+  .kelola-konten-category-badge,
+  .kelola-konten-status-badge {
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+  }
+  .kelola-konten-table tbody td[colspan] {
+    grid-column: 1 / -1;
+    display: block;
+    padding: 18px 8px !important;
+    text-align: center !important;
+  }
+  .kelola-konten-table tbody td[colspan]::before {
+    content: none;
   }
 
   /* Pagination */
@@ -2382,7 +2534,7 @@
 
 @media (max-width: 480px) {
   .kelola-konten-page {
-    padding: 10px;
+    padding: 0;
   }
 
   /* Header */
@@ -2440,8 +2592,9 @@
 
   /* Table */
 
-  .kelola-konten-table {
-    min-width: 1000px;
+  .kelola-konten-table tbody tr {
+    padding: 10px;
+    gap: 7px 10px;
   }
 
   /* Form */
@@ -2518,7 +2671,7 @@
 
 @media (max-width: 360px) {
   .kelola-konten-page {
-    padding: 8px;
+    padding: 0;
   }
 
   .kelola-konten-summary-card {
@@ -2581,5 +2734,73 @@
   .kf-page * {
     scroll-behavior: auto !important;
     transition: none !important;
+  }
+}
+
+/* Penyelarasan heading dan panel dengan Data Pemeriksaan. */
+@media (max-width: 768px) {
+  .kelola-konten-page {
+    padding: 0;
+    overflow-x: visible;
+  }
+  .kelola-konten-page-heading {
+    margin-bottom: 18px;
+    border-radius: 12px;
+  }
+  .kelola-konten-heading-content {
+    gap: 12px;
+  }
+  .kelola-konten-heading-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 10px;
+  }
+  .kelola-konten-page-heading p {
+    font-size: 12px;
+  }
+  .kelola-konten-table-foot {
+    align-items: center;
+    text-align: center;
+  }
+  .kelola-konten-pagination {
+    justify-content: center;
+  }
+}
+@media (max-width: 576px) {
+  .kelola-konten-page-heading {
+    padding: 15px;
+    margin-bottom: 16px;
+    border-radius: 11px;
+  }
+  .kelola-konten-heading-content {
+    gap: 11px;
+  }
+  .kelola-konten-heading-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 9px;
+  }
+  .kelola-konten-heading-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+  .kelola-konten-page-heading h1 {
+    font-size: 18px;
+    margin-bottom: 4px;
+  }
+  .kelola-konten-page-heading p {
+    font-size: 11px;
+  }
+  .kelola-konten-panel {
+    padding: 12px;
+  }
+}
+@media (max-width: 360px) {
+  .kelola-konten-panel {
+    padding: 10px;
+  }
+  .kelola-konten-table tbody tr {
+    padding: 9px;
+    gap: 7px 8px;
   }
 }

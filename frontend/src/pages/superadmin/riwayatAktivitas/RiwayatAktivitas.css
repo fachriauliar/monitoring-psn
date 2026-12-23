@@ -13,6 +13,8 @@
   width: 100%;
   min-width: 0;
   color: var(--riwayat-aktivitas-text);
+  padding: 0;
+  box-sizing: border-box;
 }
 
 .riwayat-aktivitas-page *,
@@ -126,20 +128,20 @@
 .riwayat-aktivitas-summary {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-  margin-bottom: 22px;
+  gap: 14px;
+  margin-bottom: 20px;
 }
 
 .riwayat-aktivitas-summary-card {
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 16px;
+  gap: 13px;
   min-width: 0;
-  min-height: 100px;
-  padding: 20px;
+  min-height: 91px;
+  padding: 16px;
   border: 1px solid #e0e8e3;
-  border-radius: 15px;
+  border-radius: 11px;
   background: #ffffff;
   box-shadow: 0 2px 8px rgba(25, 66, 44, 0.025);
 }
@@ -148,10 +150,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 52px;
-  height: 52px;
+  width: 47px;
+  height: 47px;
   flex-shrink: 0;
-  border-radius: 13px;
+  border-radius: 11px;
 }
 
 .riwayat-aktivitas-summary-icon-biru {
@@ -185,7 +187,7 @@
 .riwayat-aktivitas-summary-content > span {
   margin: 0;
   color: #748178;
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 400;
   line-height: 1.4;
 }
@@ -193,7 +195,7 @@
 .riwayat-aktivitas-summary-content h2 {
   margin: 0;
   color: #19362c;
-  font-size: 25px;
+  font-size: 23px;
   font-weight: 700;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
@@ -249,8 +251,8 @@
 ===================================================== */
 
 .riwayat-aktivitas-filter-section {
-  margin-bottom: 22px;
-  padding: 19px;
+  margin-bottom: 20px;
+  padding: 18px;
   border: 1px solid #e0e8e3;
   border-radius: 12px;
   background: #ffffff;
@@ -258,9 +260,9 @@
 
 .riwayat-aktivitas-filter-grid {
   display: grid;
-  grid-template-columns: 1.35fr 1fr 1fr;
-  gap: 15px;
-  margin-top: 19px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
 }
 
 .riwayat-aktivitas-filter-group {
@@ -383,6 +385,7 @@
   border: 1px solid #e0e8e3;
   border-radius: 12px;
   background: #ffffff;
+  padding: 18px;
 }
 
 .riwayat-aktivitas-table-heading {
@@ -390,7 +393,8 @@
   justify-content: space-between;
   align-items: center;
   gap: 14px;
-  padding: 19px;
+  padding: 0;
+  margin-bottom: 16px;
 }
 
 .riwayat-aktivitas-sort {
@@ -420,6 +424,9 @@
   overflow-x: auto;
   scrollbar-width: thin;
   scrollbar-color: #cbd9d0 transparent;
+  min-width: 0;
+  border: 1px solid #e0e8e3;
+  border-radius: 8px;
 }
 
 .riwayat-aktivitas-table {
@@ -722,8 +729,9 @@
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  padding: 15px 19px;
-  border-top: 1px solid #e8eee9;
+  padding: 14px 0 0;
+  border-top: 0;
+  flex-wrap: wrap;
 }
 
 .riwayat-aktivitas-pagination p {
@@ -852,7 +860,7 @@
   align-items: flex-start;
   gap: 14px;
   flex-shrink: 0;
-  padding: 20px;
+  padding: 16px 20px;
   border-bottom: 1px solid #e5ede7;
 }
 
@@ -1175,7 +1183,7 @@
   display: flex;
   justify-content: flex-end;
   flex-shrink: 0;
-  padding: 15px 20px;
+  padding: 12px 20px;
   border-top: 1px solid #e5ede7;
   background: #ffffff;
 }
@@ -1215,14 +1223,17 @@
   }
 
   .riwayat-aktivitas-filter-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 768px) {
   .riwayat-aktivitas-page-heading {
-    align-items: flex-start;
+    align-items: center;
     padding: 17px;
+    gap: 14px;
+    margin-bottom: 18px;
+    border-radius: 12px;
   }
 
   .riwayat-aktivitas-page-heading h1 {
@@ -1234,21 +1245,24 @@
   }
 
   .riwayat-aktivitas-heading-icon {
-    width: 44px;
-    height: 44px;
+    width: 46px;
+    height: 46px;
   }
 
   .riwayat-aktivitas-summary {
-    gap: 11px;
-    margin-bottom: 17px;
+    gap: 9px;
+    margin-bottom: 16px;
   }
 
   .riwayat-aktivitas-summary-card {
-    padding: 14px;
+    padding: 13px;
+    min-height: 85px;
+    align-items: center;
+    gap: 10px;
   }
 
   .riwayat-aktivitas-summary-content h2 {
-    font-size: 25px;
+    font-size: 21px;
   }
 
   .riwayat-aktivitas-filter-grid {
@@ -1257,16 +1271,16 @@
   }
 
   .riwayat-aktivitas-filter-section {
-    margin-bottom: 17px;
-    padding: 15px;
+    margin-bottom: 18px;
+    padding: 16px;
   }
 
   .riwayat-aktivitas-table-heading {
-    padding: 15px;
+    padding: 0;
   }
 
   .riwayat-aktivitas-pagination {
-    padding: 13px 15px;
+    padding: 14px 0 0;
   }
 }
 
@@ -1277,19 +1291,21 @@
 @media (max-width: 576px) {
   .riwayat-aktivitas-page-heading {
     flex-direction: column;
-    gap: 15px;
-    margin-bottom: 17px;
-    padding: 16px;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 15px;
+    align-items: stretch;
+    border-radius: 11px;
   }
 
   .riwayat-aktivitas-heading-content {
-    align-items: flex-start;
+    align-items: center;
     gap: 11px;
   }
 
   .riwayat-aktivitas-heading-icon {
-    width: 39px;
-    height: 39px;
+    width: 40px;
+    height: 40px;
   }
 
   .riwayat-aktivitas-heading-icon svg {
@@ -1298,7 +1314,8 @@
   }
 
   .riwayat-aktivitas-page-heading h1 {
-    font-size: 19px;
+    font-size: 18px;
+    margin-bottom: 4px;
   }
 
   .riwayat-aktivitas-export-button {
@@ -1313,9 +1330,10 @@
   }
 
   .riwayat-aktivitas-summary-card {
-    flex-direction: column;
-    gap: 9px;
-    padding: 12px;
+    flex-direction: row;
+    gap: 8px;
+    padding: 10px;
+    min-height: 78px;
   }
 
   .riwayat-aktivitas-summary-icon {
@@ -1328,7 +1346,7 @@
   }
 
   .riwayat-aktivitas-summary-content h2 {
-    font-size: 24px;
+    font-size: 19px;
   }
 
   .riwayat-aktivitas-summary-content p {
@@ -1339,10 +1357,6 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
     margin-top: 15px;
-  }
-
-  .riwayat-aktivitas-filter-group:first-child {
-    grid-column: 1 / -1;
   }
 
   .riwayat-aktivitas-filter-group label {
@@ -1466,11 +1480,13 @@
   }
 
   .riwayat-aktivitas-summary-card {
-    padding: 10px;
+    padding: 8px;
+    min-height: 70px;
+    gap: 7px;
   }
 
   .riwayat-aktivitas-summary-content h2 {
-    font-size: 22px;
+    font-size: 17px;
   }
 }
 
@@ -1486,5 +1502,267 @@
   .riwayat-aktivitas-page *,
   .riwayat-aktivitas-modal * {
     transition: none;
+  }
+}
+
+/* =====================================================
+   RESPONSIVE TABLE CARD
+===================================================== */
+@media (max-width: 768px) {
+  .riwayat-aktivitas-heading-content {
+    gap: 12px;
+  }
+  .riwayat-aktivitas-summary-icon {
+    width: 42px;
+    height: 42px;
+  }
+  .riwayat-aktivitas-table-section {
+    padding: 16px;
+  }
+  .riwayat-aktivitas-table-wrapper {
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+  }
+  .riwayat-aktivitas-table {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+  .riwayat-aktivitas-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .riwayat-aktivitas-table tbody {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .riwayat-aktivitas-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
+    padding: 12px;
+    min-width: 0;
+    border: 1px solid #e0e8e3;
+    border-radius: 10px;
+    background: #fff;
+  }
+  .riwayat-aktivitas-table tbody tr > td {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    font-size: 12px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .riwayat-aktivitas-table tbody td::before {
+    display: block;
+    color: #718078;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.5;
+  }
+  .riwayat-aktivitas-table tbody td:has(.riwayat-aktivitas-table-date)::before {
+    content: "Waktu";
+  }
+  .riwayat-aktivitas-table tbody td:has(.riwayat-aktivitas-user)::before {
+    content: "Pengguna";
+  }
+  .riwayat-aktivitas-table tbody td:has(.riwayat-aktivitas-type)::before {
+    content: "Aktivitas";
+  }
+  .riwayat-aktivitas-table
+    tbody
+    td:has(.riwayat-aktivitas-description)::before {
+    content: "Deskripsi";
+  }
+  .riwayat-aktivitas-table tbody td:has(.riwayat-aktivitas-status)::before {
+    content: "Status";
+  }
+  .riwayat-aktivitas-table
+    tbody
+    td:has(.riwayat-aktivitas-detail-button)::before {
+    content: "Aksi";
+  }
+  .riwayat-aktivitas-table tbody td[data-label]:not([colspan])::before {
+    content: attr(data-label);
+  }
+  .riwayat-aktivitas-table tbody td.riwayat-aktivitas-table-number {
+    display: none;
+  }
+  .riwayat-aktivitas-table tbody td:has(.riwayat-aktivitas-type),
+  .riwayat-aktivitas-table tbody td:has(.riwayat-aktivitas-description) {
+    grid-column: 1 / -1;
+  }
+  .riwayat-aktivitas-table tbody td:has(.riwayat-aktivitas-status),
+  .riwayat-aktivitas-table tbody td:has(.riwayat-aktivitas-detail-button) {
+    border-top: 1px solid #edf1ee;
+    padding-top: 9px;
+  }
+  .riwayat-aktivitas-user,
+  .riwayat-aktivitas-user-info,
+  .riwayat-aktivitas-description {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .riwayat-aktivitas-table-date,
+  .riwayat-aktivitas-type,
+  .riwayat-aktivitas-status,
+  .riwayat-aktivitas-detail-button {
+    white-space: normal;
+    max-width: 100%;
+  }
+  .riwayat-aktivitas-user-avatar {
+    width: 32px;
+    height: 32px;
+  }
+  .riwayat-aktivitas-detail-button {
+    min-height: 32px;
+    padding: 6px 9px;
+  }
+  .riwayat-aktivitas-table tbody td[colspan] {
+    display: block;
+    grid-column: 1 / -1;
+    text-align: center;
+  }
+  .riwayat-aktivitas-table tbody td[colspan]::before {
+    content: none;
+    display: none;
+  }
+  .riwayat-aktivitas-empty {
+    padding: 24px 10px;
+  }
+  .riwayat-aktivitas-pagination-buttons {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+@media (max-width: 576px) {
+  .riwayat-aktivitas-heading-content {
+    gap: 11px;
+  }
+  .riwayat-aktivitas-page-heading p {
+    font-size: 11px;
+  }
+  .riwayat-aktivitas-summary-icon {
+    width: 36px;
+    height: 36px;
+  }
+  .riwayat-aktivitas-summary-icon svg {
+    width: 19px;
+    height: 19px;
+  }
+  .riwayat-aktivitas-filter-section,
+  .riwayat-aktivitas-table-section {
+    padding: 12px;
+  }
+  .riwayat-aktivitas-filter-section {
+    margin-bottom: 16px;
+  }
+  .riwayat-aktivitas-table tbody tr {
+    padding: 10px;
+    gap: 9px 10px;
+  }
+  .riwayat-aktivitas-table tbody td::before {
+    font-size: 10px;
+  }
+  .riwayat-aktivitas-table tbody td,
+  .riwayat-aktivitas-description strong,
+  .riwayat-aktivitas-user-info strong,
+  .riwayat-aktivitas-table-date strong {
+    font-size: 11px;
+  }
+  .riwayat-aktivitas-modal-body {
+    padding: 12px;
+  }
+  .riwayat-aktivitas-modal-header {
+    padding: 14px;
+  }
+}
+@media (max-width: 360px) {
+  .riwayat-aktivitas-filter-section,
+  .riwayat-aktivitas-table-section {
+    padding: 10px;
+  }
+  .riwayat-aktivitas-table tbody tr {
+    padding: 9px;
+    gap: 8px;
+  }
+  .riwayat-aktivitas-summary-icon {
+    width: 32px;
+    height: 32px;
+  }
+  .riwayat-aktivitas-summary-content > span {
+    font-size: 10px;
+  }
+  .riwayat-aktivitas-user {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+}
+
+/* Filter responsif dan status tambahan */
+.riwayat-aktivitas-filter-grid {
+  gap: 14px 16px;
+}
+.riwayat-aktivitas-filter-group input,
+.riwayat-aktivitas-filter-group select {
+  height: 42px;
+}
+.riwayat-aktivitas-status-sebagian,
+.riwayat-aktivitas-modal-status-sebagian {
+  background: #fff2da;
+  color: #98671c;
+}
+.riwayat-aktivitas-type {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.riwayat-aktivitas-type svg {
+  flex-shrink: 0;
+}
+.riwayat-aktivitas-loading-icon {
+  animation: riwayat-aktivitas-spin 1s linear infinite;
+}
+@keyframes riwayat-aktivitas-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (max-width: 576px) {
+  .riwayat-aktivitas-filter-grid {
+    gap: 10px;
+  }
+  .riwayat-aktivitas-filter-footer {
+    flex-direction: row;
+    align-items: center;
+  }
+  .riwayat-aktivitas-filter-footer .riwayat-aktivitas-reset-button {
+    width: auto;
+  }
+  .riwayat-aktivitas-filter-group input,
+  .riwayat-aktivitas-filter-group select {
+    height: 38px;
+  }
+}
+@media (max-width: 360px) {
+  .riwayat-aktivitas-filter-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .riwayat-aktivitas-loading-icon {
+    animation: none;
   }
 }

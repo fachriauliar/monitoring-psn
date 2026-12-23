@@ -644,7 +644,7 @@
   align-items: flex-start;
   gap: 15px;
   flex-shrink: 0;
-  padding: 21px 23px 18px;
+  padding: 16px 20px;
   border-bottom: 1px solid #dce9df;
   border-radius: 14px 14px 0 0;
   color: #ffffff;
@@ -693,7 +693,7 @@
   align-items: center;
   gap: 10px;
   padding: 12px 14px;
-  margin: 16px 24px 0;
+  margin: 16px 20px 0;
   border: 1px solid #ffccc7;
   border-radius: 8px;
   color: #cf1322;
@@ -717,7 +717,7 @@
 .data-jumantik-form {
   min-height: 0;
   flex: 1;
-  padding: 20px 23px 22px;
+  padding: 20px;
   overflow-y: auto;
   overflow-x: hidden;
   border-radius: 0 0 14px 14px;
@@ -831,7 +831,7 @@
 ========================================= */
 
 .data-jumantik-detail-body {
-  padding: 18px 23px 23px;
+  padding: 18px 20px;
   overflow-y: auto;
 }
 
@@ -936,7 +936,7 @@
   .data-jumantik-page {
     width: 100%;
     min-width: 0;
-    padding: 18px;
+    padding: 0;
   }
 
   .data-jumantik-summary-grid {
@@ -975,19 +975,21 @@
 
 @media (max-width: 768px) {
   .data-jumantik-page {
-    padding: 14px;
+    padding: 0;
     overflow-x: hidden;
   }
 
   .data-jumantik-page-heading {
     flex-direction: column;
     align-items: flex-start;
-    gap: 13px;
-    padding: 18px;
+    gap: 14px;
+    padding: 17px;
+    margin-bottom: 18px;
+    border-radius: 12px;
   }
 
   .data-jumantik-page-heading h1 {
-    font-size: 22px;
+    font-size: 21px;
   }
 
   .data-jumantik-page-heading p {
@@ -1064,7 +1066,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0;
     width: 100%;
-    padding: 10px;
+    padding: 12px;
     border: 1px solid var(--data-jumantik-border);
     border-radius: 10px;
     background: #ffffff;
@@ -1081,8 +1083,8 @@
     justify-content: center;
     width: 100% !important;
     min-width: 0;
-    min-height: 55px;
-    padding: 9px 7px;
+    min-height: 0;
+    padding: 8px 6px;
     border-top: none;
     text-align: left;
     font-size: 11px;
@@ -1143,7 +1145,7 @@
   }
 
   .data-jumantik-table td:nth-child(10) {
-    grid-column: span 2;
+    grid-column: auto;
     align-items: flex-start;
   }
 
@@ -1200,7 +1202,7 @@
 
 @media (max-width: 480px) {
   .data-jumantik-page {
-    padding: 10px;
+    padding: 0;
   }
 
   .data-jumantik-page-heading {
@@ -1247,12 +1249,12 @@
   }
 
   .data-jumantik-table tbody tr {
-    padding: 8px;
+    padding: 10px;
   }
 
   .data-jumantik-table td {
-    min-height: 51px;
-    padding: 8px 5px;
+    min-height: 0;
+    padding: 7px 5px;
     font-size: 10px;
   }
 
@@ -1317,7 +1319,7 @@
 
 @media (max-width: 360px) {
   .data-jumantik-page {
-    padding: 8px;
+    padding: 0;
   }
 
   .data-jumantik-summary-card {
@@ -1360,7 +1362,6 @@
     font-size: 20px;
   }
 }
-
 
 /* =====================================================
    PAGINATION
@@ -1406,7 +1407,7 @@
   font-weight: 600;
 }
 .data-jumantik-pagination-buttons button:disabled {
-  opacity: .45;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 .data-jumantik-pagination-buttons button:focus-visible {
@@ -1414,7 +1415,93 @@
   outline-offset: 2px;
 }
 @media (max-width: 576px) {
-  .data-jumantik-pagination { justify-content: center; text-align: center; font-size: 11px; }
-  .data-jumantik-pagination > span { width: 100%; }
-  .data-jumantik-pagination-buttons { justify-content: center; }
+  .data-jumantik-pagination {
+    justify-content: center;
+    text-align: center;
+    font-size: 11px;
+  }
+  .data-jumantik-pagination > span {
+    width: 100%;
+  }
+  .data-jumantik-pagination-buttons {
+    justify-content: center;
+  }
+}
+
+/* Penyelarasan spacing dengan halaman administrasi lainnya */
+@media (max-width: 1024px) {
+  .data-jumantik-panel {
+    padding: 16px;
+  }
+}
+@media (max-width: 768px) {
+  .data-jumantik-heading-content {
+    gap: 12px;
+  }
+  .data-jumantik-heading-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 10px;
+  }
+  .data-jumantik-page-heading h1 {
+    margin-bottom: 5px;
+  }
+  .data-jumantik-table td[colspan] {
+    grid-column: 1 / -1;
+  }
+  .data-jumantik-table td[colspan]::before {
+    content: none;
+    display: none;
+  }
+  .data-jumantik-row-actions {
+    max-width: 100%;
+  }
+  .data-jumantik-row-actions .data-jumantik-button-detail {
+    flex-basis: auto;
+    max-width: 100%;
+    white-space: normal;
+    height: auto;
+    min-height: 32px;
+  }
+}
+@media (max-width: 576px) {
+  .data-jumantik-page-heading {
+    padding: 15px;
+    margin-bottom: 16px;
+    border-radius: 11px;
+    gap: 12px;
+  }
+  .data-jumantik-heading-content {
+    gap: 11px;
+  }
+  .data-jumantik-heading-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 9px;
+  }
+  .data-jumantik-heading-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+  .data-jumantik-page-heading h1 {
+    font-size: 18px;
+    margin-bottom: 4px;
+  }
+  .data-jumantik-page-heading p {
+    font-size: 11px;
+  }
+  .data-jumantik-panel {
+    padding: 12px;
+  }
+  .data-jumantik-table tbody tr {
+    padding: 10px;
+  }
+}
+@media (max-width: 360px) {
+  .data-jumantik-panel {
+    padding: 10px;
+  }
+  .data-jumantik-table tbody tr {
+    padding: 9px;
+  }
 }

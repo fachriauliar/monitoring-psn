@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { X, Save, UserRound } from "lucide-react";
 
-import "../../assets/styles/DataPengguna.css";
+import "./DataPengguna.css";
 
 const API_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:3000"
