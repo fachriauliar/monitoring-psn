@@ -443,6 +443,42 @@
   text-align: right;
 }
 
+/* =====================================================
+   RIWAYAT AKTIVITAS
+===================================================== */
+
+.superadmin-activity-empty {
+  padding: 20px 12px;
+  text-align: center;
+  color: #718477;
+  font-size: 13px;
+}
+
+.superadmin-activity-link {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  margin-top: 14px;
+  color: #168b4b;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.superadmin-activity-link:hover {
+  text-decoration: underline;
+}
+
+.superadmin-activity-description {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.superadmin-activity-time {
+  white-space: normal;
+}
+
 @media (max-width: 800px) {
   .superadmin-dashboard-chart-grid {
     grid-template-columns: 1fr;

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   Users,
   ShieldCheck,
@@ -6,7 +7,9 @@ import {
   MapPin,
   Hash,
   ClipboardList,
-  UserPlus,
+  UserCog,
+  Activity,
+  ArrowRight,
   RefreshCw,
   LayoutDashboard,
 } from "lucide-react";
@@ -33,6 +36,8 @@ import "../../assets/styles/SuperadminDashboard.css";
 const TARGET_ABJ = 95;
 const API_LAPORAN = "/api/laporan-psn";
 const API_PENGGUNA = "/api/pengguna/statistics";
+const API_AKTIVITAS = "/api/riwayat-aktivitas";
+const LIMIT_AKTIVITAS = 5;
 
 const kategori = [
   ["Rumah tangga", "rumah_tangga"],
@@ -317,45 +322,69 @@ function rentang(periode, today) {
   ];
 }
 
-const aktivitas = [
-  {
-    tipe: "pengguna",
-    judul: "Siti Aminah ditambahkan sebagai Kader Jumantik RW 03",
-    keterangan: "Oleh Superadmin",
-    waktu: "10 menit lalu",
-    label: "Pengguna baru",
-  },
-  {
-    tipe: "pemeriksaan",
-    judul:
-      "Laporan pemeriksaan RW 01 masuk: 42 rumah diperiksa, 5 positif jentik",
-    keterangan: "Kader: Budi Santoso",
-    waktu: "10 menit lalu",
-    label: "Data pemeriksaan",
-  },
-  {
-    tipe: "pengguna",
-    judul: "Rudi Hartono ditambahkan sebagai Admin Kelurahan",
-    keterangan: "Oleh Superadmin",
-    waktu: "10 menit lalu",
-    label: "Pengguna baru",
-  },
-  {
-    tipe: "pemeriksaan",
-    judul:
-      "Laporan pemeriksaan RW 04 masuk: 38 rumah diperiksa, 3 positif jentik",
-    keterangan: "Kader: Ani Wulandari",
-    waktu: "10 menit lalu",
-    label: "Data pemeriksaan",
-  },
-  {
-    tipe: "pemeriksaan",
-    judul: "Sinkronisasi Google Sheets berhasil: 5 laporan baru",
-    keterangan: "Sistem",
-    waktu: "10 menit lalu",
-    label: "Data pemeriksaan",
-  },
+// Riwayat aktivitas berasal dari audit log backend.
+const filterAktivitasOptions = [
+  { label: "Semua", modul: "" },
+  { label: "Data pengguna", modul: "data_pengguna" },
+  { label: "Data pemeriksaan", modul: "laporan_psn" },
 ];
+
+const labelModul = {
+  autentikasi: "Autentikasi",
+  dashboard: "Dashboard",
+  laporan_psn: "Data pemeriksaan",
+  validasi_laporan: "Validasi laporan",
+  data_jumantik: "Data Jumantik",
+  data_wilayah: "Data wilayah",
+  data_pengguna: "Data pengguna",
+  manajemen_konten: "Kelola konten",
+  profil: "Profil",
+  riwayat_aktivitas: "Riwayat aktivitas",
+  sistem: "Sistem",
+};
+
+const formatWaktuAktivitas = new Intl.DateTimeFormat("id-ID", {
+  timeZone: "Asia/Jakarta",
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+function normalisasiAktivitas(item) {
+  const modul = String(item.modul ?? "")
+    .trim()
+    .toLowerCase();
+  const status = String(item.status ?? "")
+    .trim()
+    .toLowerCase();
+  const waktu = item.created_at ? new Date(item.created_at) : null;
+  const waktuValid = waktu && Number.isFinite(waktu.getTime());
+  const statusLabel = {
+    berhasil: "Berhasil",
+    gagal: "Gagal",
+    sebagian: "Sebagian",
+  }[status];
+
+  return {
+    id: item.id_aktivitas,
+    tipe:
+      modul === "data_pengguna"
+        ? "pengguna"
+        : ["laporan_psn", "validasi_laporan"].includes(modul)
+          ? "pemeriksaan"
+          : "lainnya",
+    judul: item.aktivitas || "Aktivitas sistem",
+    keterangan: [item.keterangan, item.nama_pengguna, item.role, statusLabel]
+      .filter(Boolean)
+      .join(" • "),
+    label: labelModul[modul] || modul.replace(/_/g, " ") || "Aktivitas",
+    waktu: waktuValid ? `${formatWaktuAktivitas.format(waktu)} WIB` : "—",
+    timestamp: waktuValid ? waktu.getTime() : 0,
+  };
+}
 
 function SuperadminDashboard() {
   const [periode, setPeriode] = useState("4 Minggu Terakhir");
@@ -519,15 +548,56 @@ function SuperadminDashboard() {
     },
   ];
 
-  const [filterAktivitas, setFilterAktivitas] = useState("Semua");
+  const [filterAktivitas, setFilterAktivitas] = useState("");
+  const [aktivitas, setAktivitas] = useState([]);
+  const [loadingAktivitas, setLoadingAktivitas] = useState(true);
+  const [errorAktivitas, setErrorAktivitas] = useState("");
 
-  const filteredAktivitas = aktivitas.filter((item) => {
-    if (filterAktivitas === "Semua") return true;
-    if (filterAktivitas === "Pengguna baru") return item.tipe === "pengguna";
-    if (filterAktivitas === "Data pemeriksaan")
-      return item.tipe === "pemeriksaan";
-    return true;
-  });
+  useEffect(() => {
+    let active = true;
+    setLoadingAktivitas(true);
+    setErrorAktivitas("");
+    setAktivitas([]);
+
+    const params = new URLSearchParams({
+      page: "1",
+      limit: String(LIMIT_AKTIVITAS),
+    });
+    if (filterAktivitas) params.set("modul", filterAktivitas);
+
+    apiRequest(`${API_AKTIVITAS}?${params.toString()}`)
+      .then((response) => {
+        if (response?.success === false || response?.data?.success === false) {
+          throw new Error(
+            response?.message ||
+              response?.data?.message ||
+              "Gagal memuat riwayat aktivitas.",
+          );
+        }
+        return extract(response);
+      })
+      .then((result) => {
+        if (active) {
+          setAktivitas(
+            result
+              .map(normalisasiAktivitas)
+              .sort((a, b) => b.timestamp - a.timestamp)
+              .slice(0, LIMIT_AKTIVITAS),
+          );
+        }
+      })
+      .catch((err) => {
+        if (active)
+          setErrorAktivitas(err.message || "Gagal memuat riwayat aktivitas.");
+      })
+      .finally(() => {
+        if (active) setLoadingAktivitas(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [refresh, filterAktivitas]);
 
   return (
     <div className="superadmin-dashboard-page">
@@ -569,7 +639,7 @@ function SuperadminDashboard() {
         </label>
         <button
           onClick={() => setRefresh((v) => v + 1)}
-          disabled={loading || loadingPengguna}
+          disabled={loading || loadingPengguna || loadingAktivitas}
         >
           <RefreshCw size={16} /> Muat ulang
         </button>
@@ -817,53 +887,74 @@ function SuperadminDashboard() {
           </div>
 
           <div className="superadmin-activity-filters">
-            {["Semua", "Pengguna baru", "Data pemeriksaan"].map((item) => (
+            {filterAktivitasOptions.map((item) => (
               <button
                 type="button"
-                key={item}
-                className={filterAktivitas === item ? "active" : ""}
-                onClick={() => setFilterAktivitas(item)}
+                key={item.label}
+                className={filterAktivitas === item.modul ? "active" : ""}
+                aria-pressed={filterAktivitas === item.modul}
+                onClick={() => setFilterAktivitas(item.modul)}
               >
-                {item}
+                {item.label}
               </button>
             ))}
           </div>
         </div>
 
         <div className="superadmin-activity-list">
-          {filteredAktivitas.map((item, index) => (
-            <div className="superadmin-activity-row" key={index}>
-              <div className="superadmin-activity-icon">
-                {item.tipe === "pengguna" ? (
-                  <UserPlus size={18} />
-                ) : (
-                  <ClipboardList size={18} />
-                )}
+          {!loadingAktivitas &&
+            !errorAktivitas &&
+            aktivitas.map((item) => (
+              <div className="superadmin-activity-row" key={item.id}>
+                <div className="superadmin-activity-icon">
+                  {item.tipe === "pengguna" ? (
+                    <UserCog size={18} />
+                  ) : item.tipe === "pemeriksaan" ? (
+                    <ClipboardList size={18} />
+                  ) : (
+                    <Activity size={18} />
+                  )}
+                </div>
+
+                <div className="superadmin-activity-description">
+                  <strong>{item.judul}</strong>
+                  <span>{item.keterangan}</span>
+                </div>
+
+                <span
+                  className={`superadmin-activity-badge ${
+                    item.tipe === "pengguna" ? "user" : "data"
+                  }`}
+                >
+                  {item.label}
+                </span>
+
+                <span className="superadmin-activity-time">{item.waktu}</span>
               </div>
+            ))}
 
-              <div className="superadmin-activity-description">
-                <strong>{item.judul}</strong>
-                <span>{item.keterangan}</span>
-              </div>
-
-              <span
-                className={`superadmin-activity-badge ${
-                  item.tipe === "pengguna" ? "user" : "data"
-                }`}
-              >
-                {item.label}
-              </span>
-
-              <span className="superadmin-activity-time">{item.waktu}</span>
+          {loadingAktivitas && (
+            <div className="superadmin-activity-empty" role="status">
+              Memuat riwayat aktivitas...
             </div>
-          ))}
-
-          {filteredAktivitas.length === 0 && (
+          )}
+          {!loadingAktivitas && errorAktivitas && (
+            <div className="superadmin-activity-empty" role="alert">
+              {errorAktivitas}
+            </div>
+          )}
+          {!loadingAktivitas && !errorAktivitas && aktivitas.length === 0 && (
             <div className="superadmin-activity-empty">
-              Belum ada aktivitas.
+              Belum ada aktivitas pada filter ini.
             </div>
           )}
         </div>
+        <Link
+          to="/superadmin/riwayat-aktivitas"
+          className="superadmin-activity-link"
+        >
+          Lihat Semua Aktivitas <ArrowRight size={16} />
+        </Link>
       </section>
     </div>
   );
