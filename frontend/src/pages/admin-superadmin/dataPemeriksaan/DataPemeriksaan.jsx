@@ -43,6 +43,16 @@ const getWilayah = (item) =>
   String(
     item?.wilayah_rw || item?.nama_rw || item?.wilayah || getRawValue(item, 4),
   );
+// Menyamakan nomor RW dari database dan data mentah.
+const getNomorRW = (item) => {
+  for (const value of [item?.nomor_rw, getWilayah(item)]) {
+    const match = String(value ?? "")
+      .trim()
+      .match(/^(?:RW\s*)?0*(\d+)$/i);
+    if (match && Number(match[1]) > 0) return String(Number(match[1]));
+  }
+  return "";
+};
 const getNamaKoordinator = (item) => getCellValue(item, "nama_koordinator");
 const getNomorHP = (item) => getCellValue(item, "no_hp_koordinator");
 const getTanggal = (item) => getCellValue(item, "tanggal_pelaksanaan");
@@ -195,6 +205,7 @@ function DataPemeriksaan() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [search, setSearch] = useState("");
+  const [filterWilayah, setFilterWilayah] = useState("");
   const [filterStatus, setFilterStatus] = useState("Semua Status");
   const [laporanTerpilih, setLaporanTerpilih] = useState(null);
   const [catatanValidasi, setCatatanValidasi] = useState("");
@@ -355,6 +366,12 @@ function DataPemeriksaan() {
       setValidating(false);
     }
   };
+  const pilihanWilayah = useMemo(() => {
+    return [...new Set(laporan.map(getNomorRW).filter(Boolean))].sort(
+      (a, b) => Number(a) - Number(b),
+    );
+  }, [laporan]);
+
   const laporanFiltered = useMemo(() => {
     const keyword = search.trim().toLowerCase();
     return laporan.filter(
@@ -365,10 +382,11 @@ function DataPemeriksaan() {
           formatTanggal(getTanggal(item)),
           getKodeLaporan(item),
         ].some((value) => value.toLowerCase().includes(keyword)) &&
+        (!filterWilayah || getNomorRW(item) === filterWilayah) &&
         (filterStatus === "Semua Status" ||
           getStatusLabel(item.status_validasi) === filterStatus),
     );
-  }, [laporan, search, filterStatus]);
+  }, [laporan, search, filterStatus, filterWilayah]);
   const laporanSorted = useMemo(() => {
     if (!sortConfig.key) return sortByLatestTimestamp(laporanFiltered);
     return [...laporanFiltered].sort((a, b) => {
@@ -420,7 +438,7 @@ function DataPemeriksaan() {
   };
   useEffect(() => {
     setCurrentPage(1);
-  }, [search, filterStatus, rowsPerPage]);
+  }, [search, filterStatus, filterWilayah, rowsPerPage]);
   const totalPages = Math.max(1, Math.ceil(laporanSorted.length / rowsPerPage));
   useEffect(() => {
     if (currentPage > totalPages) setCurrentPage(totalPages);
@@ -545,6 +563,19 @@ function DataPemeriksaan() {
             />
           </div>
           <select
+            aria-label="Filter wilayah RW"
+            value={filterWilayah}
+            onChange={(event) => setFilterWilayah(event.target.value)}
+          >
+            <option value="">Semua RW</option>
+            {pilihanWilayah.map((nomor) => (
+              <option key={nomor} value={nomor}>
+                RW {nomor.padStart(2, "0")}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Filter status validasi"
             value={filterStatus}
             onChange={(event) => setFilterStatus(event.target.value)}
           >

@@ -290,7 +290,10 @@
 .pemeriksaan-filter {
   display: grid;
 
-  grid-template-columns: minmax(0, 1fr) 180px;
+  grid-template-columns: minmax(0, 1fr) minmax(110px, 150px) minmax(
+      150px,
+      180px
+    );
   gap: 10px;
 
   margin-bottom: 14px;
@@ -2315,5 +2318,25 @@
   }
   .pemeriksaan-mobile-card-footer {
     flex-wrap: wrap;
+  }
+}
+
+/* Filter wilayah dan status pada tablet/mobile */
+@media (max-width: 900px) {
+  .pemeriksaan-filter {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pemeriksaan-filter .pemeriksaan-search {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  .pemeriksaan-filter select {
+    width: 100%;
+    min-width: 0;
+  }
+}
+@media (max-width: 360px) {
+  .pemeriksaan-filter {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

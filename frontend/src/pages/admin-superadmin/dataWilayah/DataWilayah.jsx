@@ -646,10 +646,6 @@ export default function DataWilayah() {
                       placeholder="Cari nomor RT, ketua, atau alamat..."
                     />
                   </label>
-
-                  <span className="data-wilayah-result-count">
-                    {filteredRt.length} data
-                  </span>
                 </div>
 
                 {/* TABEL RT */}
