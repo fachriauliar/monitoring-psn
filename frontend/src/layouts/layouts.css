@@ -125,20 +125,53 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 23px;
+  gap: 3px;
 }
 
 .public-nav a {
+  position: relative;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 38px;
+  padding: 10px 8px;
+
   color: #52645a;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 25px;
+
   font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
   text-decoration: none;
   white-space: nowrap;
-  transition: color 0.2s ease;
+
+  transition:
+    color 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease;
 }
 
-.public-nav a:hover,
-.public-nav a.active {
+.public-nav a:hover {
   color: #258052;
+  background: #f2f8f4;
+}
+
+.public-nav a.active,
+.public-nav a[aria-current="page"] {
+  color: #258052;
+  background: #e7f3eb;
+  border-color: #d8ebdf;
+
+  font-weight: 600;
+}
+
+.public-nav a:focus-visible {
+  outline: 2px solid #258052;
+  outline-offset: 3px;
 }
 
 .public-login-button {
