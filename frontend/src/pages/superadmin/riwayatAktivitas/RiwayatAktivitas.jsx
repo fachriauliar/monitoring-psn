@@ -334,17 +334,6 @@ export default function RiwayatAktivitas() {
             </p>
           </div>
         </div>
-        <button
-          type="button"
-          className="riwayat-aktivitas-export-button"
-          disabled={
-            ekspor || loading || !total || tanggalTidakValid || Boolean(error)
-          }
-          onClick={handleEkspor}
-        >
-          <Download size={16} />
-          {ekspor ? "Mengekspor..." : "Ekspor CSV"}
-        </button>
       </section>
       {errorEkspor && (
         <p className="riwayat-aktivitas-filter-error" role="alert">

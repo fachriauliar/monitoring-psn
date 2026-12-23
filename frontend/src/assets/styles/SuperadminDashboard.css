@@ -479,81 +479,297 @@
   white-space: normal;
 }
 
-@media (max-width: 800px) {
-  .superadmin-dashboard-chart-grid {
-    grid-template-columns: 1fr;
+/* =====================================================
+   RESPONSIVE LAYOUT
+   Mengikuti lebar konten, termasuk saat sidebar terbuka.
+===================================================== */
+.superadmin-dashboard-page {
+  container-name: superadmin-dashboard;
+}
+
+.superadmin-dashboard-page :is(section, select, button) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.superadmin-dashboard-heading-text,
+.superadmin-dashboard-summary-card > div:last-child,
+.superadmin-activity-description {
+  overflow-wrap: anywhere;
+}
+
+.superadmin-activity-panel,
+.superadmin-activity-list {
+  min-width: 0;
+  width: 100%;
+}
+
+.superadmin-activity-heading > div:first-child {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.superadmin-activity-filters button {
+  cursor: pointer;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+.superadmin-activity-row {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) minmax(90px, 145px) minmax(
+      100px,
+      155px
+    );
+  grid-template-areas: "icon description badge time";
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.superadmin-activity-icon {
+  grid-area: icon;
+}
+.superadmin-activity-description {
+  grid-area: description;
+  line-height: 1.5;
+}
+.superadmin-activity-description strong {
+  display: block;
+}
+.superadmin-activity-badge {
+  grid-area: badge;
+  justify-self: start;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+  line-height: 1.4;
+}
+.superadmin-activity-time {
+  grid-area: time;
+  text-align: right;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.superadmin-activity-link {
+  min-height: 32px;
+}
+.superadmin-dashboard-ranking-row > *,
+.superadmin-dashboard-category-row > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@container superadmin-dashboard (max-width: 1000px) {
+  .superadmin-dashboard-summary-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 480px) {
-  .superadmin-dashboard-filter label {
-    width: 100%;
+@container superadmin-dashboard (max-width: 760px) {
+  .superadmin-dashboard-page-heading {
+    padding: 17px;
+    margin-bottom: 18px;
   }
-  .superadmin-activity-row {
-    flex-wrap: wrap;
+  .superadmin-dashboard-page-heading h1 {
+    font-size: 21px;
   }
-  .superadmin-dashboard-ranking-row {
-    grid-template-columns: 65px minmax(0, 1fr) 35px 50px;
+  .superadmin-dashboard-heading-icon {
+    width: 46px;
+    height: 46px;
   }
-}
-
-@container (max-width: 720px) {
+  .superadmin-dashboard-heading-content {
+    gap: 12px;
+  }
+  .superadmin-dashboard-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .superadmin-dashboard-summary-card {
+    padding: 11px;
+    gap: 9px;
+  }
+  .superadmin-dashboard-summary-card strong {
+    font-size: 21px;
+  }
+  .superadmin-dashboard-summary-icon {
+    width: 38px;
+    height: 38px;
+  }
   .superadmin-dashboard-chart-grid,
   .superadmin-dashboard-findings-grid {
     grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
   }
   .superadmin-dashboard-findings-column
     + .superadmin-dashboard-findings-column {
     border-left: 0;
     padding-left: 0;
     border-top: 1px solid var(--dashboard-border);
-    padding-top: 16px;
+    padding-top: 14px;
+  }
+  .superadmin-dashboard-panel,
+  .superadmin-panel {
+    padding: 14px;
+  }
+  .superadmin-activity-heading {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .superadmin-activity-heading > div:first-child {
+    flex: none;
+  }
+  .superadmin-activity-filters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .superadmin-activity-filters button {
+    padding: 8px 5px;
+    white-space: normal;
+  }
+  .superadmin-activity-list {
+    display: grid;
+    gap: 9px;
+    margin-top: 12px;
+  }
+  .superadmin-activity-row {
+    grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "icon description description" ". badge time";
+    align-items: start;
+    gap: 7px 9px;
+    padding: 11px;
+    border: 1px solid var(--dashboard-border);
+    border-radius: 10px;
+    background: #fff;
+  }
+  .superadmin-activity-icon {
+    width: 34px;
+    height: 34px;
+  }
+  .superadmin-activity-time {
+    align-self: center;
   }
 }
 
-@container (max-width: 390px) {
-  .superadmin-dashboard-panel {
-    padding: 12px;
+@container superadmin-dashboard (max-width: 480px) {
+  .superadmin-dashboard-page-heading {
+    padding: 15px;
+    margin-bottom: 16px;
+    border-radius: 11px;
   }
-  .superadmin-dashboard-filter label,
-  .superadmin-dashboard-filter select,
-  .superadmin-dashboard-filter button {
+  .superadmin-dashboard-page-heading h1 {
+    font-size: 18px;
+    margin-bottom: 4px;
+  }
+  .superadmin-dashboard-page-heading p {
+    font-size: 11px;
+  }
+  .superadmin-dashboard-heading-icon {
+    width: 40px;
+    height: 40px;
+  }
+  .superadmin-dashboard-heading-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+  .superadmin-dashboard-filter {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .superadmin-dashboard-filter label {
+    min-width: 0;
+  }
+  .superadmin-dashboard-filter label select,
+  .superadmin-dashboard-filter label:first-child select {
+    min-width: 0;
     width: 100%;
+    padding: 8px;
+    font-size: 12px;
+  }
+  .superadmin-dashboard-filter button {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  .superadmin-dashboard-summary-card {
+    padding: 9px;
+    gap: 7px;
+  }
+  .superadmin-dashboard-summary-card span {
+    font-size: 11px;
+  }
+  .superadmin-dashboard-summary-card strong {
+    font-size: 19px;
+  }
+  .superadmin-dashboard-summary-icon {
+    width: 32px;
+    height: 32px;
+  }
+  .superadmin-dashboard-summary-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+  .superadmin-dashboard-panel,
+  .superadmin-panel {
+    padding: 12px;
+    border-radius: 11px;
+  }
+  .superadmin-dashboard-panel h2,
+  .superadmin-activity-heading h2 {
+    font-size: 15px;
+  }
+  .superadmin-dashboard-chart {
+    height: 245px;
+    font-size: 10px;
+  }
+  .superadmin-dashboard-donut {
+    height: 180px;
   }
   .superadmin-dashboard-ranking-row {
     grid-template-columns: 58px minmax(0, 1fr) 42px 52px;
     gap: 5px;
     font-size: 11px;
   }
-}
-
-/* Responsivitas kartu statistik */
-@container (max-width: 1000px) {
-  .superadmin-dashboard-summary-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .superadmin-dashboard-category-row {
+    grid-template-columns: 10px minmax(0, 1fr) 40px 50px;
+    gap: 5px;
+    font-size: 11px;
   }
-}
-
-@container (max-width: 720px) {
-  .superadmin-dashboard-summary-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-  .superadmin-dashboard-summary-card {
+  .superadmin-activity-row {
+    grid-template-columns: 32px minmax(0, 1fr);
+    grid-template-areas: "icon description" ". badge" ". time";
     padding: 10px;
-    gap: 10px;
+    gap: 5px 9px;
   }
-  .superadmin-dashboard-summary-icon {
-    width: 38px;
-    height: 38px;
+  .superadmin-activity-icon {
+    width: 32px;
+    height: 32px;
   }
-  .superadmin-dashboard-summary-card strong {
-    font-size: 21px;
+  .superadmin-activity-time {
+    text-align: left;
+  }
+  .superadmin-activity-filters button {
+    font-size: 11px;
+    min-height: 38px;
+  }
+  .superadmin-activity-link {
+    font-size: 12px;
+    margin-top: 10px;
   }
 }
 
-@container (max-width: 350px) {
-  .superadmin-dashboard-summary-grid {
+@container superadmin-dashboard (max-width: 300px) {
+  .superadmin-dashboard-summary-grid,
+  .superadmin-dashboard-filter {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .superadmin-activity-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .superadmin-activity-filters button:last-child {
+    grid-column: 1 / -1;
   }
 }
