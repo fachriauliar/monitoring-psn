@@ -12,6 +12,7 @@ import {
   AlertCircle,
   RefreshCw,
   MousePointerClick,
+  MapPinned,
 } from "lucide-react";
 
 import L from "leaflet";
@@ -1024,12 +1025,19 @@ export default function PetaSebaranAdmin() {
         {/* Banner halaman */}
 
         <div className="peta-sebaran-page-heading">
-          <div>
-            <h1>Peta Sebaran PSN</h1>
-            <p>
-              Monitoring dan evaluasi pemeriksaan PSN serta perkembangan ABJ
-              seluruh wilayah RW Kelurahan Srengseng Sawah.
-            </p>
+          <div className="peta-sebaran-heading-content">
+            <div className="peta-sebaran-heading-icon">
+              <MapPinned size={27} />
+            </div>
+
+            <div className="peta-sebaran-heading-text">
+              <h1>Peta Sebaran PSN</h1>
+
+              <p>
+                Monitoring dan evaluasi pemeriksaan PSN serta perkembangan ABJ
+                seluruh wilayah RW Kelurahan Srengseng Sawah.
+              </p>
+            </div>
           </div>
         </div>
 

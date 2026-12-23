@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Eye, Pencil, Trash2, FileText } from "lucide-react";
+import { Eye, Pencil, Trash2, FileText, MapPin } from "lucide-react";
 
 import { apiRequest } from "../../../services/api";
 import { useAuth } from "../../../contexts/AuthContext";
@@ -395,13 +395,19 @@ export default function DataWilayah() {
       {/* HEADER HALAMAN */}
 
       <div className="data-wilayah-page-heading">
-        <div>
-          <h1>Manajemen Data Wilayah</h1>
+        <div className="data-wilayah-heading-content">
+          <div className="data-wilayah-heading-icon">
+            <MapPin size={27} />
+          </div>
 
-          <p>
-            Kelola data Rukun Warga (RW) dan Rukun Tetangga (RT) Kelurahan
-            Srengseng Sawah.
-          </p>
+          <div className="data-wilayah-heading-text">
+            <h1>Manajemen Data Wilayah</h1>
+
+            <p>
+              Kelola data Rukun Warga (RW) dan Rukun Tetangga (RT) Kelurahan
+              Srengseng Sawah.
+            </p>
+          </div>
         </div>
       </div>
 

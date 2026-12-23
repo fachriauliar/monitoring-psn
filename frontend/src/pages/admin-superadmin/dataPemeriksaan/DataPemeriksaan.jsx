@@ -819,20 +819,20 @@ function DataPemeriksaan() {
   return (
     <div className="data-pemeriksaan">
       {/* HEADER HALAMAN */}
-      <div className="pemeriksaan-header">
-        {/* 
-        <div className="pemeriksaan-header-icon">
-          <ClipboardList size={30} />
-        </div>
-        */}
+      <div className="pemeriksaan-page-heading">
+        <div className="pemeriksaan-heading-content">
+          <div className="pemeriksaan-heading-icon">
+            <ClipboardList size={27} />
+          </div>
 
-        <div>
-          <h1>Validasi Data Laporan PSN</h1>
+          <div className="pemeriksaan-heading-text">
+            <h1>Validasi Data Laporan PSN</h1>
 
-          <p>
-            Periksa dan validasi laporan pemeriksaan PSN yang dikirim oleh
-            Koordinator Jumantik.
-          </p>
+            <p>
+              Periksa dan validasi laporan pemeriksaan PSN yang dikirim oleh
+              Koordinator Jumantik.
+            </p>
+          </div>
         </div>
       </div>
 

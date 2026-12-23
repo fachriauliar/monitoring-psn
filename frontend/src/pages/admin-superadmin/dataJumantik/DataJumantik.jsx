@@ -1,9 +1,19 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { apiRequest } from "../../../services/api";
 import "./DataJumantik.css";
-import { Eye, Pencil, Trash2, FileText } from "lucide-react";
+import {
+  Eye,
+  Pencil,
+  Trash2,
+  FileText,
+  Users,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 import { useAuth } from "../../../contexts/AuthContext";
 import JumantikForm from "./JumantikForm";
+
+const PAGE_SIZE = 10;
 
 export default function DataJumantik() {
   const { user } = useAuth();
@@ -14,6 +24,7 @@ export default function DataJumantik() {
   const [modal, setModal] = useState(null);
 
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
   const [filterRw, setFilterRw] = useState("all");
   const [filterJabatan, setFilterJabatan] = useState("all");
   const [filterStatus, setFilterStatus] = useState("all");
@@ -218,6 +229,18 @@ export default function DataJumantik() {
     });
   }, [jumantik, search, filterRw, filterJabatan, filterStatus]);
 
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredJumantik.length / PAGE_SIZE),
+  );
+  const currentPage = Math.min(page, totalPages);
+  const offset = (currentPage - 1) * PAGE_SIZE;
+  const paginatedJumantik = filteredJumantik.slice(offset, offset + PAGE_SIZE);
+
+  useEffect(() => {
+    if (page > totalPages) setPage(totalPages);
+  }, [page, totalPages]);
+
   // ======================================================
   // TAMPILAN HALAMAN
   // ======================================================
@@ -226,12 +249,19 @@ export default function DataJumantik() {
     <div className="data-jumantik-page">
       {/* HEADER HALAMAN */}
       <div className="data-jumantik-page-heading">
-        <div>
-          <h1>Manajemen Kader Jumantik</h1>
-          <p>
-            Kelola data keanggotaan kader dan koordinator Jumantik wilayah
-            Kelurahan Srengseng Sawah.
-          </p>
+        <div className="data-jumantik-heading-content">
+          <div className="data-jumantik-heading-icon">
+            <Users size={27} />
+          </div>
+
+          <div className="data-jumantik-heading-text">
+            <h1>Manajemen Kader Jumantik</h1>
+
+            <p>
+              Kelola data keanggotaan kader dan koordinator Jumantik wilayah
+              Kelurahan Srengseng Sawah.
+            </p>
+          </div>
         </div>
       </div>
 
@@ -316,14 +346,20 @@ export default function DataJumantik() {
             <span>⌕</span>
             <input
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setPage(1);
+              }}
               placeholder="Cari nama atau nomor HP..."
             />
           </label>
 
           <select
             value={filterRw}
-            onChange={(event) => setFilterRw(event.target.value)}
+            onChange={(event) => {
+              setFilterRw(event.target.value);
+              setPage(1);
+            }}
             aria-label="Filter RW"
           >
             <option value="all">Semua RW</option>
@@ -337,7 +373,10 @@ export default function DataJumantik() {
 
           <select
             value={filterJabatan}
-            onChange={(event) => setFilterJabatan(event.target.value)}
+            onChange={(event) => {
+              setFilterJabatan(event.target.value);
+              setPage(1);
+            }}
             aria-label="Filter jabatan"
           >
             <option value="all">Semua Jabatan</option>
@@ -347,7 +386,10 @@ export default function DataJumantik() {
 
           <select
             value={filterStatus}
-            onChange={(event) => setFilterStatus(event.target.value)}
+            onChange={(event) => {
+              setFilterStatus(event.target.value);
+              setPage(1);
+            }}
             aria-label="Filter status"
           >
             <option value="all">Semua Status</option>
@@ -382,9 +424,9 @@ export default function DataJumantik() {
                   </td>
                 </tr>
               ) : filteredJumantik.length > 0 ? (
-                filteredJumantik.map((item, index) => (
+                paginatedJumantik.map((item, index) => (
                   <tr key={item.id}>
-                    <td>{index + 1}</td>
+                    <td>{offset + index + 1}</td>
                     <td>{item.nama_lengkap}</td>
                     <td>{item.jenis_kelamin}</td>
                     <td>{item.nomor_hp}</td>
@@ -470,9 +512,51 @@ export default function DataJumantik() {
           </table>
         </div>
 
-        <div className="data-jumantik-table-foot">
-          Menampilkan {filteredJumantik.length} dari {jumantik.length} data
-          Jumantik
+        <div className="data-jumantik-pagination">
+          <span aria-live="polite">
+            Menampilkan {loading || !paginatedJumantik.length ? 0 : offset + 1}–
+            {loading || !paginatedJumantik.length
+              ? 0
+              : offset + paginatedJumantik.length}{" "}
+            dari {filteredJumantik.length} data
+          </span>
+          <nav
+            className="data-jumantik-pagination-buttons"
+            aria-label="Pagination"
+          >
+            <button
+              type="button"
+              aria-label="Halaman sebelumnya"
+              disabled={loading || saving || currentPage <= 1}
+              onClick={() => setPage(currentPage - 1)}
+            >
+              <ChevronLeft size={16} />
+            </button>
+            {Array.from(
+              { length: Math.min(5, totalPages) },
+              (_, i) =>
+                Math.max(1, Math.min(currentPage - 2, totalPages - 4)) + i,
+            ).map((number) => (
+              <button
+                type="button"
+                key={number}
+                aria-current={number === currentPage ? "page" : undefined}
+                className={number === currentPage ? "active" : ""}
+                disabled={loading || saving}
+                onClick={() => setPage(number)}
+              >
+                {number}
+              </button>
+            ))}
+            <button
+              type="button"
+              aria-label="Halaman berikutnya"
+              disabled={loading || saving || currentPage >= totalPages}
+              onClick={() => setPage(currentPage + 1)}
+            >
+              <ChevronRight size={16} />
+            </button>
+          </nav>
         </div>
       </section>
 

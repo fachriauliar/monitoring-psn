@@ -1,6 +1,13 @@
 const { pool } = require("../config/database");
 const sanitizeHtml = require("sanitize-html");
 
+const {
+  catatAktivitas,
+  catatAktivitasAman,
+  MODUL_AKTIVITAS,
+  STATUS_AKTIVITAS,
+} = require("../services/riwayatAktivitas.service");
+
 // ======================================================
 // KONSTANTA
 // ======================================================
@@ -19,7 +26,6 @@ const TODAY_JAKARTA = "(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Jakarta')::date";
 
 // ======================================================
 // KONFIGURASI SANITASI HTML
-// Mendukung format dari Rich Text Editor.
 // ======================================================
 
 const ALLOWED_COLORS = [
@@ -142,7 +148,7 @@ const HTML_OPTIONS = {
 };
 
 // ======================================================
-// HELPER — SANITASI HTML
+// HELPER SANITASI HTML
 // ======================================================
 
 const cleanHtml = (value) => {
@@ -150,8 +156,7 @@ const cleanHtml = (value) => {
 };
 
 // ======================================================
-// HELPER — ESCAPE HTML
-// Mendukung konten lama yang masih berupa teks biasa.
+// HELPER ESCAPE HTML
 // ======================================================
 
 const escapeHtml = (value) => {
@@ -164,7 +169,7 @@ const escapeHtml = (value) => {
 };
 
 // ======================================================
-// HELPER — NORMALISASI ISI KONTEN
+// HELPER NORMALISASI ISI KONTEN
 // Mendukung HTML dan teks biasa.
 // ======================================================
 
@@ -192,8 +197,7 @@ const cleanBody = (value) => {
 };
 
 // ======================================================
-// HELPER — MENGAMBIL TEKS DARI HTML
-// Digunakan untuk validasi dan estimasi waktu baca.
+// HELPER MENGAMBIL TEKS DARI HTML
 // ======================================================
 
 const plainText = (value) => {
@@ -212,8 +216,8 @@ const plainText = (value) => {
 };
 
 // ======================================================
-// HELPER — ESTIMASI WAKTU BACA
-// Asumsi rata-rata 200 kata per menit.
+// HELPER ESTIMASI WAKTU BACA
+// Rata-rata 200 kata per menit.
 // ======================================================
 
 const calculateReadTime = (value) => {
@@ -229,7 +233,7 @@ const calculateReadTime = (value) => {
 };
 
 // ======================================================
-// HELPER — FORMAT TANGGAL
+// HELPER FORMAT TANGGAL
 // Output: YYYY-MM-DD
 // ======================================================
 
@@ -265,7 +269,7 @@ const formatDate = (value) => {
 };
 
 // ======================================================
-// HELPER — VALIDASI ID
+// HELPER VALIDASI ID
 // ======================================================
 
 const isValidId = (id) => {
@@ -285,7 +289,7 @@ const isValidId = (id) => {
 };
 
 // ======================================================
-// HELPER — ROLE PENGGUNA
+// HELPER ROLE PENGGUNA
 // ======================================================
 
 const getUserRole = (req) => {
@@ -303,7 +307,7 @@ const canReadKonten = (req) => {
 };
 
 // ======================================================
-// HELPER — RESPONSE ERROR
+// HELPER RESPONSE ERROR
 // ======================================================
 
 const sendError = (res, status, message) => {
@@ -314,7 +318,7 @@ const sendError = (res, status, message) => {
 };
 
 const sendServerError = (res, message, error, label) => {
-  console.error(`${label}:`, error);
+  console.error(`[KONTEN] ${label}:`, error.code || "INTERNAL_ERROR");
 
   return res.status(500).json({
     success: false,
@@ -323,7 +327,7 @@ const sendServerError = (res, message, error, label) => {
 };
 
 // ======================================================
-// HELPER — VALIDASI HAK AKSES
+// HELPER VALIDASI HAK AKSES
 // ======================================================
 
 const validateReadAccess = (req, res) => {
@@ -359,7 +363,7 @@ const validateAdminAccess = (req, res) => {
 };
 
 // ======================================================
-// NORMALISASI DATA REQUEST
+// HELPER NORMALISASI DATA REQUEST
 // Mendukung camelCase dan snake_case.
 // ======================================================
 
@@ -386,7 +390,7 @@ const normalizeContent = (body = {}) => {
 };
 
 // ======================================================
-// FORMAT DATA DATABASE KE FRONTEND
+// HELPER FORMAT DATA DATABASE KE FRONTEND
 // ======================================================
 
 const formatKonten = (row) => {
@@ -418,9 +422,9 @@ const formatKonten = (row) => {
 };
 
 // ======================================================
-// VALIDASI GAMBAR SAMPUL
-// Format: PNG, JPEG, WEBP.
-// Maksimal: 2 MB.
+// HELPER VALIDASI GAMBAR SAMPUL
+// Format PNG, JPEG, WEBP.
+// Maksimal 2 MB.
 // ======================================================
 
 const validateImage = (image) => {
@@ -445,6 +449,7 @@ const validateImage = (image) => {
   }
 
   const mimeType = match[1];
+
   const base64Data = match[2];
 
   try {
@@ -454,6 +459,7 @@ const validateImage = (image) => {
       return "File gambar tidak valid.";
     }
 
+    // Memastikan data Base64 valid.
     if (
       buffer.toString("base64").replace(/=+$/, "") !==
       base64Data.replace(/=+$/, "")
@@ -461,6 +467,7 @@ const validateImage = (image) => {
       return "Data gambar Base64 tidak valid.";
     }
 
+    // Memastikan ukuran gambar tidak melebihi batas.
     if (buffer.length > MAX_IMAGE_SIZE) {
       return "Ukuran gambar maksimal 2 MB.";
     }
@@ -501,7 +508,7 @@ const validateImage = (image) => {
 };
 
 // ======================================================
-// VALIDASI DATA KONTEN
+// HELPER VALIDASI DATA KONTEN
 // ======================================================
 
 const validateContent = (content) => {
@@ -550,7 +557,7 @@ const validateContent = (content) => {
 };
 
 // ======================================================
-// HELPER — PAGINATION
+// HELPER PAGINATION
 // ======================================================
 
 const parsePositiveInteger = (value, fallback, maximum) => {
@@ -572,19 +579,156 @@ const parsePositiveInteger = (value, fallback, maximum) => {
 };
 
 // ======================================================
+// HELPER PENCATATAN RIWAYAT AKTIVITAS KONTEN
+// ======================================================
+
+const catatAktivitasKonten = async ({
+  req,
+  aktivitas,
+  keterangan,
+  status = STATUS_AKTIVITAS.BERHASIL,
+  idReferensi = null,
+  client = null,
+}) => {
+  const options = {
+    req,
+
+    modul: MODUL_AKTIVITAS.MANAJEMEN_KONTEN,
+
+    aktivitas,
+
+    keterangan,
+
+    status,
+
+    id_referensi: idReferensi,
+  };
+
+  // Pencatatan wajib dalam transaksi database.
+  if (client) {
+    return catatAktivitas({
+      ...options,
+      client,
+    });
+  }
+
+  // Pencatatan kegagalan di luar transaksi.
+  return catatAktivitasAman(options);
+};
+
+// ======================================================
+// HELPER PENCATATAN AKTIVITAS GAGAL
+// ======================================================
+
+const gagalKonten = async ({
+  req,
+  res,
+  aktivitas,
+  message,
+  keterangan,
+  statusCode = 400,
+  idReferensi = null,
+}) => {
+  await catatAktivitasKonten({
+    req,
+
+    aktivitas,
+
+    keterangan,
+
+    status: STATUS_AKTIVITAS.GAGAL,
+
+    idReferensi,
+  });
+
+  return sendError(res, statusCode, message);
+};
+
+// ======================================================
+// HELPER TRANSAKSI DATABASE
+// ======================================================
+
+const transaksiKonten = async (callback) => {
+  const client = await pool.connect();
+
+  let transactionActive = false;
+
+  let destroyConnection = false;
+
+  try {
+    await client.query("BEGIN");
+
+    transactionActive = true;
+
+    const result = await callback(client);
+
+    await client.query("COMMIT");
+
+    transactionActive = false;
+
+    return result;
+  } catch (error) {
+    if (transactionActive) {
+      try {
+        await client.query("ROLLBACK");
+      } catch (rollbackError) {
+        destroyConnection = true;
+
+        console.error(
+          "[KONTEN] ROLLBACK ERROR:",
+          rollbackError.code || "ROLLBACK_ERROR",
+        );
+      }
+    } else {
+      destroyConnection = true;
+    }
+
+    throw error;
+  } finally {
+    client.release(destroyConnection);
+  }
+};
+
+// ======================================================
+// HELPER ERROR KONTEN TIDAK DITEMUKAN
+// ======================================================
+
+const kontenTidakDitemukan = () => {
+  const error = new Error("Konten tidak ditemukan.");
+
+  error.code = "KONTEN_NOT_FOUND";
+
+  return error;
+};
+
+// ======================================================
+// QUERY DASAR DATA KONTEN
+// ======================================================
+
+const baseSelect = `
+  SELECT
+    id_konten,
+    jenis_konten,
+    judul_konten,
+    kategori,
+    gambar_sampul,
+    ringkasan,
+    isi_konten,
+    penulis,
+    status_publikasi,
+    tanggal_publikasi
+  FROM konten
+`;
+
+// ======================================================
 // 01. GET KONTEN PUBLIK
 // GET /api/konten/publik
 //
 // Tidak memerlukan login.
 // Hanya menampilkan konten berstatus Terbit.
-//
-// Digunakan pada:
-// - Beranda
-// - Pusat Informasi
-// - Informasi lainnya
 // ======================================================
 
-exports.getKontenPublik = async (req, res) => {
+const getKontenPublik = async (req, res) => {
   try {
     const { type, category, search, limit, page, excludeId } = req.query;
 
@@ -592,10 +736,7 @@ exports.getKontenPublik = async (req, res) => {
 
     const params = [];
 
-    // ==================================================
-    // FILTER JENIS KONTEN
-    // ==================================================
-
+    // Filter jenis konten.
     if (
       type !== undefined &&
       type !== "" &&
@@ -611,10 +752,7 @@ exports.getKontenPublik = async (req, res) => {
       conditions.push(`jenis_konten = $${params.length}`);
     }
 
-    // ==================================================
-    // FILTER KATEGORI
-    // ==================================================
-
+    // Filter kategori.
     if (
       typeof category === "string" &&
       category.trim() &&
@@ -626,10 +764,7 @@ exports.getKontenPublik = async (req, res) => {
       conditions.push(`kategori = $${params.length}`);
     }
 
-    // ==================================================
-    // PENCARIAN KONTEN
-    // ==================================================
-
+    // Pencarian konten.
     if (typeof search === "string" && search.trim()) {
       const keyword = search.trim().slice(0, 200);
 
@@ -647,11 +782,7 @@ exports.getKontenPublik = async (req, res) => {
       `);
     }
 
-    // ==================================================
-    // MENGECUALIKAN KONTEN TERTENTU
-    // Digunakan pada bagian informasi lainnya.
-    // ==================================================
-
+    // Mengecualikan konten tertentu.
     if (excludeId !== undefined) {
       if (!isValidId(excludeId)) {
         return sendError(res, 400, "ID konten tidak valid.");
@@ -662,10 +793,7 @@ exports.getKontenPublik = async (req, res) => {
       conditions.push(`id_konten <> $${params.length}`);
     }
 
-    // ==================================================
-    // PAGINATION
-    // ==================================================
-
+    // Pagination.
     const usePagination = limit !== undefined || page !== undefined;
 
     const currentPage = parsePositiveInteger(page, 1, 1_000_000);
@@ -680,14 +808,14 @@ exports.getKontenPublik = async (req, res) => {
 
     const whereClause = conditions.join(" AND ");
 
-    // ==================================================
-    // HITUNG JUMLAH KONTEN
-    // ==================================================
-
+    // Menghitung jumlah konten.
     const countResult = await pool.query(
       `
-        SELECT COUNT(*)::INTEGER AS total
+        SELECT
+          COUNT(*)::INTEGER AS total
+
         FROM konten
+
         WHERE ${whereClause}
       `,
       params,
@@ -695,24 +823,12 @@ exports.getKontenPublik = async (req, res) => {
 
     const total = countResult.rows[0]?.total || 0;
 
-    // ==================================================
-    // AMBIL DATA KONTEN
-    // ==================================================
+    // Mengambil data konten.
+    let sql = `
+      ${baseSelect}
 
-    let query = `
-      SELECT
-        id_konten,
-        jenis_konten,
-        judul_konten,
-        kategori,
-        gambar_sampul,
-        ringkasan,
-        isi_konten,
-        penulis,
-        status_publikasi,
-        tanggal_publikasi
-      FROM konten
       WHERE ${whereClause}
+
       ORDER BY
         tanggal_publikasi DESC NULLS LAST,
         id_konten DESC
@@ -729,13 +845,13 @@ exports.getKontenPublik = async (req, res) => {
 
       const offsetIndex = queryParams.length;
 
-      query += `
+      sql += `
         LIMIT $${limitIndex}
         OFFSET $${offsetIndex}
       `;
     }
 
-    const result = await pool.query(query, queryParams);
+    const result = await pool.query(sql, queryParams);
 
     const totalPages = usePagination
       ? Math.ceil(total / pageLimit)
@@ -782,7 +898,7 @@ exports.getKontenPublik = async (req, res) => {
 // Konten Draf tidak dapat diakses.
 // ======================================================
 
-exports.getKontenPublikById = async (req, res) => {
+const getKontenPublikById = async (req, res) => {
   try {
     const { id } = req.params;
 
@@ -792,25 +908,16 @@ exports.getKontenPublikById = async (req, res) => {
 
     const result = await pool.query(
       `
-        SELECT
-          id_konten,
-          jenis_konten,
-          judul_konten,
-          kategori,
-          gambar_sampul,
-          ringkasan,
-          isi_konten,
-          penulis,
-          status_publikasi,
-          tanggal_publikasi
-        FROM konten
+        ${baseSelect}
+
         WHERE id_konten = $1
+
           AND status_publikasi = 'Terbit'
       `,
       [id],
     );
 
-    if (result.rowCount === 0) {
+    if (!result.rowCount) {
       return sendError(res, 404, "Informasi tidak ditemukan.");
     }
 
@@ -839,25 +946,15 @@ exports.getKontenPublikById = async (req, res) => {
 // Menampilkan konten Terbit maupun Draf.
 // ======================================================
 
-exports.getAllKonten = async (req, res) => {
+const getAllKonten = async (req, res) => {
   try {
     if (!validateReadAccess(req, res)) {
       return;
     }
 
     const result = await pool.query(`
-      SELECT
-        id_konten,
-        jenis_konten,
-        judul_konten,
-        kategori,
-        gambar_sampul,
-        ringkasan,
-        isi_konten,
-        penulis,
-        status_publikasi,
-        tanggal_publikasi
-      FROM konten
+      ${baseSelect}
+
       ORDER BY
         tanggal_publikasi DESC NULLS LAST,
         id_konten DESC
@@ -887,7 +984,7 @@ exports.getAllKonten = async (req, res) => {
 // Khusus admin dan superadmin.
 // ======================================================
 
-exports.getStatistik = async (req, res) => {
+const getStatistik = async (req, res) => {
   try {
     if (!validateReadAccess(req, res)) {
       return;
@@ -959,7 +1056,7 @@ exports.getStatistik = async (req, res) => {
 // Dapat melihat konten Terbit maupun Draf.
 // ======================================================
 
-exports.getKontenById = async (req, res) => {
+const getKontenById = async (req, res) => {
   try {
     if (!validateReadAccess(req, res)) {
       return;
@@ -973,24 +1070,14 @@ exports.getKontenById = async (req, res) => {
 
     const result = await pool.query(
       `
-        SELECT
-          id_konten,
-          jenis_konten,
-          judul_konten,
-          kategori,
-          gambar_sampul,
-          ringkasan,
-          isi_konten,
-          penulis,
-          status_publikasi,
-          tanggal_publikasi
-        FROM konten
+        ${baseSelect}
+
         WHERE id_konten = $1
       `,
       [id],
     );
 
-    if (result.rowCount === 0) {
+    if (!result.rowCount) {
       return sendError(res, 404, "Konten tidak ditemukan.");
     }
 
@@ -1018,74 +1105,107 @@ exports.getKontenById = async (req, res) => {
 // Khusus admin.
 // ======================================================
 
-exports.createKonten = async (req, res) => {
+const createKonten = async (req, res) => {
+  let aktivitas = "Menambahkan Konten";
+
   try {
     if (!validateAdminAccess(req, res)) {
       return;
     }
 
-    // ==================================================
-    // NORMALISASI DAN VALIDASI
-    // ==================================================
-
+    // Normalisasi dan validasi data.
     const content = normalizeContent(req.body);
 
     const validationError = validateContent(content);
 
     if (validationError) {
-      return sendError(res, 400, validationError);
+      return await gagalKonten({
+        req,
+        res,
+        aktivitas,
+
+        message: validationError,
+
+        keterangan:
+          "Penambahan konten gagal karena data yang dimasukkan tidak valid.",
+      });
     }
 
     const { type, title, category, image, summary, body, author, status } =
       content;
 
-    // ==================================================
-    // SANITASI ISI KONTEN
-    // ==================================================
-
+    // Sanitasi isi konten.
     const sanitizedBody = cleanBody(body);
 
-    // ==================================================
-    // SIMPAN KE DATABASE
-    // ==================================================
+    aktivitas =
+      status === "Terbit"
+        ? "Menambahkan dan Menerbitkan Konten"
+        : "Menyimpan Konten sebagai Draf";
 
-    const result = await pool.query(
-      `
-        INSERT INTO konten (
-          jenis_konten,
-          judul_konten,
-          kategori,
-          gambar_sampul,
-          ringkasan,
-          isi_konten,
-          penulis,
-          status_publikasi,
-          tanggal_publikasi
-        )
-        VALUES (
-          $1,
-          $2,
-          $3,
-          $4,
-          $5,
-          $6,
-          $7,
-          $8,
-          ${TODAY_JAKARTA}
-        )
-        RETURNING *
-      `,
-      [
-        type,
-        title.trim(),
-        category.trim(),
-        image || null,
-        summary.trim(),
-        sanitizedBody,
-        author.trim(),
-        status,
-      ],
-    );
+    // Menyimpan konten dan riwayat aktivitas.
+    const data = await transaksiKonten(async (client) => {
+      const result = await client.query(
+        `
+            INSERT INTO konten (
+              jenis_konten,
+              judul_konten,
+              kategori,
+              gambar_sampul,
+              ringkasan,
+              isi_konten,
+              penulis,
+              status_publikasi,
+              tanggal_publikasi
+            )
+
+            VALUES (
+              $1,
+              $2,
+              $3,
+              $4,
+              $5,
+              $6,
+              $7,
+              $8,
+              ${TODAY_JAKARTA}
+            )
+
+            RETURNING *
+          `,
+        [
+          type,
+          title.trim(),
+          category.trim(),
+          image || null,
+          summary.trim(),
+          sanitizedBody,
+          author.trim(),
+          status,
+        ],
+      );
+
+      const dataKonten = result.rows[0];
+
+      // Mencatat aktivitas dalam transaksi.
+      await catatAktivitasKonten({
+        req,
+
+        aktivitas,
+
+        keterangan:
+          `Menambahkan konten ID ${dataKonten.id_konten} ` +
+          `dengan jenis ${dataKonten.jenis_konten} ` +
+          `dan status ${dataKonten.status_publikasi}.`,
+
+        status: STATUS_AKTIVITAS.BERHASIL,
+
+        idReferensi: dataKonten.id_konten,
+
+        client,
+      });
+
+      return formatKonten(dataKonten);
+    });
 
     return res.status(201).json({
       success: true,
@@ -1095,9 +1215,21 @@ exports.createKonten = async (req, res) => {
           ? "Konten berhasil ditambahkan dan diterbitkan."
           : "Konten berhasil disimpan sebagai draf.",
 
-      data: formatKonten(result.rows[0]),
+      data,
     });
   } catch (error) {
+    // Mencatat kegagalan setelah transaksi dibatalkan.
+    await catatAktivitasKonten({
+      req,
+
+      aktivitas,
+
+      keterangan:
+        "Penambahan konten gagal karena terjadi kesalahan pada sistem.",
+
+      status: STATUS_AKTIVITAS.GAGAL,
+    });
+
     return sendServerError(
       res,
       "Gagal menambahkan konten.",
@@ -1116,28 +1248,48 @@ exports.createKonten = async (req, res) => {
 // maupun Terbit menjadi Draf.
 // ======================================================
 
-exports.updateKonten = async (req, res) => {
+const updateKonten = async (req, res) => {
+  const { id } = req.params;
+
+  let aktivitas = "Memperbarui Konten";
+
   try {
     if (!validateAdminAccess(req, res)) {
       return;
     }
 
-    const { id } = req.params;
-
+    // Validasi ID konten.
     if (!isValidId(id)) {
-      return sendError(res, 400, "ID konten tidak valid.");
+      return await gagalKonten({
+        req,
+        res,
+        aktivitas,
+
+        message: "ID konten tidak valid.",
+
+        keterangan: "Perubahan konten gagal karena ID tidak valid.",
+      });
     }
 
-    // ==================================================
-    // NORMALISASI DAN VALIDASI
-    // ==================================================
-
+    // Normalisasi dan validasi data.
     const content = normalizeContent(req.body);
 
     const validationError = validateContent(content);
 
     if (validationError) {
-      return sendError(res, 400, validationError);
+      return await gagalKonten({
+        req,
+        res,
+        aktivitas,
+
+        message: validationError,
+
+        keterangan:
+          `Perubahan konten ID ${id} gagal ` +
+          "karena data yang dimasukkan tidak valid.",
+
+        idReferensi: id,
+      });
     }
 
     const { type, title, category, image, summary, body, author, status } =
@@ -1145,71 +1297,176 @@ exports.updateKonten = async (req, res) => {
 
     const sanitizedBody = cleanBody(body);
 
-    // ==================================================
-    // UPDATE DATABASE
-    //
-    // Tanggal publikasi diperbarui jika:
-    // - Draf berubah menjadi Terbit.
-    // - Konten Terbit belum memiliki tanggal publikasi.
-    //
-    // Edit artikel yang sudah Terbit tidak mengubah
-    // tanggal publikasi sebelumnya.
-    // ==================================================
+    // Memperbarui konten dan mencatat aktivitas.
+    const data = await transaksiKonten(async (client) => {
+      // Mengambil dan mengunci data sebelum perubahan.
+      const beforeResult = await client.query(
+        `
+            SELECT
+              id_konten,
+              jenis_konten,
+              judul_konten,
+              kategori,
+              gambar_sampul,
+              ringkasan,
+              isi_konten,
+              penulis,
+              status_publikasi,
+              tanggal_publikasi
 
-    const result = await pool.query(
-      `
-        UPDATE konten
-        SET
-          jenis_konten = $1,
+            FROM konten
 
-          judul_konten = $2,
+            WHERE id_konten = $1
 
-          kategori = $3,
+            FOR UPDATE
+          `,
+        [id],
+      );
 
-          gambar_sampul = $4,
+      if (!beforeResult.rowCount) {
+        throw kontenTidakDitemukan();
+      }
 
-          ringkasan = $5,
+      const dataSebelum = beforeResult.rows[0];
 
-          isi_konten = $6,
+      // Menentukan jenis aktivitas berdasarkan
+      // perubahan status publikasi.
+      if (dataSebelum.status_publikasi === "Draf" && status === "Terbit") {
+        aktivitas = "Menerbitkan Konten";
+      } else if (
+        dataSebelum.status_publikasi === "Terbit" &&
+        status === "Draf"
+      ) {
+        aktivitas = "Mengembalikan Konten menjadi Draf";
+      }
 
-          penulis = $7,
+      // Memperbarui data konten.
+      const result = await client.query(
+        `
+            UPDATE konten
 
-          tanggal_publikasi = CASE
-            WHEN
-              $8 = 'Terbit'
-              AND (
-                status_publikasi IS DISTINCT FROM 'Terbit'
-                OR tanggal_publikasi IS NULL
-              )
-            THEN ${TODAY_JAKARTA}
+            SET
+              jenis_konten = $1,
 
-            ELSE tanggal_publikasi
-          END,
+              judul_konten = $2,
 
-          status_publikasi = $8,
+              kategori = $3,
 
-          updated_at = CURRENT_TIMESTAMP
+              gambar_sampul = $4,
 
-        WHERE id_konten = $9
+              ringkasan = $5,
 
-        RETURNING *
-      `,
-      [
-        type,
-        title.trim(),
-        category.trim(),
-        image || null,
-        summary.trim(),
-        sanitizedBody,
-        author.trim(),
-        status,
-        id,
-      ],
-    );
+              isi_konten = $6,
 
-    if (result.rowCount === 0) {
-      return sendError(res, 404, "Konten tidak ditemukan.");
-    }
+              penulis = $7,
+
+              tanggal_publikasi = CASE
+                WHEN
+                  $8 = 'Terbit'
+
+                  AND (
+                    status_publikasi IS DISTINCT FROM 'Terbit'
+
+                    OR tanggal_publikasi IS NULL
+                  )
+
+                THEN ${TODAY_JAKARTA}
+
+                ELSE tanggal_publikasi
+              END,
+
+              status_publikasi = $8,
+
+              updated_at = CURRENT_TIMESTAMP
+
+            WHERE id_konten = $9
+
+            RETURNING *
+          `,
+        [
+          type,
+          title.trim(),
+          category.trim(),
+          image || null,
+          summary.trim(),
+          sanitizedBody,
+          author.trim(),
+          status,
+          id,
+        ],
+      );
+
+      if (!result.rowCount) {
+        throw kontenTidakDitemukan();
+      }
+
+      const dataSesudah = result.rows[0];
+
+      // Menentukan bagian konten yang berubah.
+      const fieldPerubahan = {
+        jenis_konten: "jenis konten",
+
+        judul_konten: "judul konten",
+
+        kategori: "kategori",
+
+        gambar_sampul: "gambar sampul",
+
+        ringkasan: "ringkasan",
+
+        isi_konten: "isi konten",
+
+        penulis: "penulis",
+
+        status_publikasi: "status publikasi",
+      };
+
+      const perubahan = Object.entries(fieldPerubahan)
+        .filter(([field]) => {
+          const sebelum = String(dataSebelum[field] ?? "");
+
+          const sesudah = String(dataSesudah[field] ?? "");
+
+          return sebelum !== sesudah;
+        })
+        .map(([, label]) => label);
+
+      let deskripsiAktivitas =
+        `Memperbarui konten ID ${dataSesudah.id_konten} ` +
+        `dengan jenis ${dataSesudah.jenis_konten}.`;
+
+      // Menambahkan informasi field yang berubah.
+      if (perubahan.length > 0) {
+        deskripsiAktivitas += ` Data yang diubah: ${perubahan.join(", ")}.`;
+      } else {
+        deskripsiAktivitas +=
+          " Konten disimpan kembali tanpa perubahan isi data.";
+      }
+
+      // Menambahkan informasi perubahan status.
+      if (dataSebelum.status_publikasi !== dataSesudah.status_publikasi) {
+        deskripsiAktivitas +=
+          ` Status berubah dari ${dataSebelum.status_publikasi} ` +
+          `menjadi ${dataSesudah.status_publikasi}.`;
+      }
+
+      // Mencatat aktivitas dalam transaksi.
+      await catatAktivitasKonten({
+        req,
+
+        aktivitas,
+
+        keterangan: deskripsiAktivitas,
+
+        status: STATUS_AKTIVITAS.BERHASIL,
+
+        idReferensi: dataSesudah.id_konten,
+
+        client,
+      });
+
+      return formatKonten(dataSesudah);
+    });
 
     return res.status(200).json({
       success: true,
@@ -1219,9 +1476,41 @@ exports.updateKonten = async (req, res) => {
           ? "Konten berhasil diperbarui dan tersedia untuk publik."
           : "Konten berhasil diperbarui sebagai draf.",
 
-      data: formatKonten(result.rows[0]),
+      data,
     });
   } catch (error) {
+    // Menangani konten yang tidak ditemukan.
+    if (error.code === "KONTEN_NOT_FOUND") {
+      return await gagalKonten({
+        req,
+        res,
+        aktivitas,
+
+        statusCode: 404,
+
+        message: "Konten tidak ditemukan.",
+
+        keterangan:
+          `Perubahan konten ID ${id} gagal ` + "karena data tidak ditemukan.",
+
+        idReferensi: id,
+      });
+    }
+
+    // Mencatat kegagalan setelah transaksi dibatalkan.
+    await catatAktivitasKonten({
+      req,
+
+      aktivitas,
+
+      keterangan:
+        "Perubahan konten gagal karena terjadi kesalahan pada sistem.",
+
+      status: STATUS_AKTIVITAS.GAGAL,
+
+      idReferensi: isValidId(id) ? id : null,
+    });
+
     return sendServerError(
       res,
       "Gagal memperbarui konten.",
@@ -1238,30 +1527,69 @@ exports.updateKonten = async (req, res) => {
 // Khusus admin.
 // ======================================================
 
-exports.deleteKonten = async (req, res) => {
+const deleteKonten = async (req, res) => {
+  const { id } = req.params;
+
+  const aktivitas = "Menghapus Konten";
+
   try {
     if (!validateAdminAccess(req, res)) {
       return;
     }
 
-    const { id } = req.params;
-
+    // Validasi ID konten.
     if (!isValidId(id)) {
-      return sendError(res, 400, "ID konten tidak valid.");
+      return await gagalKonten({
+        req,
+        res,
+        aktivitas,
+
+        message: "ID konten tidak valid.",
+
+        keterangan: "Penghapusan konten gagal karena ID tidak valid.",
+      });
     }
 
-    const result = await pool.query(
-      `
-        DELETE FROM konten
-        WHERE id_konten = $1
-        RETURNING id_konten
-      `,
-      [id],
-    );
+    // Menghapus konten dan mencatat aktivitas.
+    await transaksiKonten(async (client) => {
+      const result = await client.query(
+        `
+            DELETE FROM konten
 
-    if (result.rowCount === 0) {
-      return sendError(res, 404, "Konten tidak ditemukan.");
-    }
+            WHERE id_konten = $1
+
+            RETURNING
+              id_konten,
+              jenis_konten,
+              status_publikasi
+          `,
+        [id],
+      );
+
+      if (!result.rowCount) {
+        throw kontenTidakDitemukan();
+      }
+
+      const dataKonten = result.rows[0];
+
+      // Mencatat aktivitas sebelum transaksi disimpan.
+      await catatAktivitasKonten({
+        req,
+
+        aktivitas,
+
+        keterangan:
+          `Menghapus konten ID ${dataKonten.id_konten} ` +
+          `dengan jenis ${dataKonten.jenis_konten} ` +
+          `dan status ${dataKonten.status_publikasi}.`,
+
+        status: STATUS_AKTIVITAS.BERHASIL,
+
+        idReferensi: dataKonten.id_konten,
+
+        client,
+      });
+    });
 
     return res.status(200).json({
       success: true,
@@ -1269,6 +1597,38 @@ exports.deleteKonten = async (req, res) => {
       message: "Konten berhasil dihapus.",
     });
   } catch (error) {
+    // Menangani konten yang tidak ditemukan.
+    if (error.code === "KONTEN_NOT_FOUND") {
+      return await gagalKonten({
+        req,
+        res,
+        aktivitas,
+
+        statusCode: 404,
+
+        message: "Konten tidak ditemukan.",
+
+        keterangan:
+          `Penghapusan konten ID ${id} gagal ` + "karena data tidak ditemukan.",
+
+        idReferensi: id,
+      });
+    }
+
+    // Mencatat kegagalan setelah transaksi dibatalkan.
+    await catatAktivitasKonten({
+      req,
+
+      aktivitas,
+
+      keterangan:
+        "Penghapusan konten gagal karena terjadi kesalahan pada sistem.",
+
+      status: STATUS_AKTIVITAS.GAGAL,
+
+      idReferensi: isValidId(id) ? id : null,
+    });
+
     return sendServerError(
       res,
       "Gagal menghapus konten.",
@@ -1276,4 +1636,19 @@ exports.deleteKonten = async (req, res) => {
       "DELETE KONTEN ERROR",
     );
   }
+};
+
+// ======================================================
+// EXPORT CONTROLLER
+// ======================================================
+
+module.exports = {
+  getKontenPublik,
+  getKontenPublikById,
+  getAllKonten,
+  getStatistik,
+  getKontenById,
+  createKonten,
+  updateKonten,
+  deleteKonten,
 };

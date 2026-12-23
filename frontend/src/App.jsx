@@ -25,7 +25,7 @@ import DashboardAdmin from "./pages/admin/AdminDashboard";
 
 // Superadmin Dashboard
 import DashboardSuperadmin from "./pages/superadmin/SuperadminDashboard";
-
+import RiwayatAktivitas from "./pages/superadmin/riwayatAktivitas/RiwayatAktivitas"
 // Profile
 import Profile from "./pages/profile/Profile";
 
@@ -43,6 +43,7 @@ import PetaSebaranAdmin from "./pages/admin-superadmin/petaSebaran/PetaSebaranAd
 
 import KelolaKonten from "./pages/admin-superadmin/kelolaKonten/KelolaKonten";
 
+import Dokumentasi from "./pages/admin-superadmin/dokumentasi/Dokumentasi";
 // Placeholder
 import PlaceholderPage from "./pages/PlaceholderPage";
 
@@ -138,15 +139,7 @@ function AppRoutes() {
 
         <Route path="peta-sebaran" element={<PetaSebaranAdmin />} />
 
-        <Route
-          path="dokumentasi"
-          element={
-            <PlaceholderPage
-              title="Dokumentasi Kegiatan"
-              description="Halaman ini digunakan untuk melihat dan mengelola dokumentasi kegiatan PSN, termasuk foto kegiatan pemeriksaan dan tindak lanjut."
-            />
-          }
-        />
+        <Route path="dokumentasi" element={<Dokumentasi />} />
 
         <Route
           path="jadwal"
@@ -215,6 +208,10 @@ function AppRoutes() {
         <Route path="data-pemeriksaan" element={<DataPemeriksaan />} />
 
         <Route path="peta-sebaran" element={<PetaSebaranAdmin />} />
+
+        <Route path="dokumentasi" element={<Dokumentasi />} />
+        
+        <Route path="riwayat-aktivitas" element={<RiwayatAktivitas />} />
 
         <Route
           path="rekapitulasi"

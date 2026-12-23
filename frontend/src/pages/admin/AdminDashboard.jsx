@@ -6,6 +6,7 @@ import {
   Hash,
   RefreshCw,
   Download,
+  LayoutDashboard,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -442,9 +443,19 @@ function AdminDashboard() {
   return (
     <div className="admin-dashboard-page">
       <section className="admin-dashboard-page-heading">
-        <h1>Selamat datang, ADMIN</h1>
-        <p>Pantau kondisi PSN dan tindak lanjut seluruh wilayah.</p>
+        <div className="admin-dashboard-heading-content">
+          <div className="admin-dashboard-heading-icon">
+            <LayoutDashboard size={27} />
+          </div>
+
+          <div className="admin-dashboard-heading-text">
+            <h1>Selamat datang, ADMIN</h1>
+
+            <p>Pantau kondisi PSN dan tindak lanjut seluruh wilayah.</p>
+          </div>
+        </div>
       </section>
+
       <section className="admin-dashboard-filter">
         <label>
           Periode

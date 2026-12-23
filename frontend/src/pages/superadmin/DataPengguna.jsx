@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -12,13 +12,18 @@ import {
   RefreshCw,
   UserRound,
   KeyRound,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 
+import FormPengguna from "./FormPengguna";
 import "../../assets/styles/DataPengguna.css";
 
 const API_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:3000"
 ).replace(/\/+$/, "");
+
+const PAGE_SIZE = 10;
 
 const INITIAL_STATISTICS = {
   total_pengguna: 0,
@@ -52,6 +57,7 @@ function getErrorMessage(message, fallback) {
 
 function DataPengguna() {
   const navigate = useNavigate();
+  const [formModal, setFormModal] = useState(null);
 
   // Data pengguna yang sedang login.
   const [currentUser] = useState(() => {
@@ -84,6 +90,9 @@ function DataPengguna() {
 
   // Pagination.
   const [totalUsers, setTotalUsers] = useState(0);
+  const [page, setPage] = useState(1);
+  const requestVersion = useRef(0);
+  const totalPages = Math.max(1, Math.ceil(totalUsers / PAGE_SIZE));
 
   // Mengambil token terbaru.
   const getToken = () => localStorage.getItem("token");
@@ -98,6 +107,7 @@ function DataPengguna() {
 
   // Mengambil daftar pengguna.
   const fetchUsers = useCallback(async () => {
+    const version = ++requestVersion.current;
     try {
       setLoading(true);
       setError("");
@@ -113,8 +123,8 @@ function DataPengguna() {
         search,
         role: filterRole,
         status: filterStatus,
-        page: "1",
-        limit: "100",
+        page: String(page),
+        limit: String(PAGE_SIZE),
       });
 
       const response = await fetch(
@@ -140,17 +150,24 @@ function DataPengguna() {
         );
       }
 
+      if (version !== requestVersion.current) return;
       setUserList(Array.isArray(result.data) ? result.data : []);
 
-      setTotalUsers(result.pagination?.total ?? 0);
+      const total = Number(result.pagination?.total) || 0;
+      setTotalUsers(total);
+      const lastPage = Math.max(1, Math.ceil(total / PAGE_SIZE));
+      if (page > lastPage) setPage(lastPage);
     } catch (err) {
+      if (version !== requestVersion.current) return;
+      setUserList([]);
+      setTotalUsers(0);
       setError(
         err.message || "Terjadi kesalahan saat mengambil data pengguna.",
       );
     } finally {
-      setLoading(false);
+      if (version === requestVersion.current) setLoading(false);
     }
-  }, [search, filterRole, filterStatus, handleUnauthorized]);
+  }, [search, filterRole, filterStatus, page, handleUnauthorized]);
 
   // Mengambil statistik pengguna.
   const fetchStatistics = useCallback(async () => {
@@ -203,6 +220,9 @@ function DataPengguna() {
   // Memuat data ketika halaman dibuka atau filter berubah.
   useEffect(() => {
     fetchUsers();
+    return () => {
+      requestVersion.current += 1;
+    };
   }, [fetchUsers]);
 
   // Memuat statistik ketika halaman dibuka.
@@ -407,23 +427,20 @@ function DataPengguna() {
 
   return (
     <div className="data-pengguna">
-      {/* HEADER */}
-      <div className="pengguna-header">
-        <div>
-          <h1>Data Pengguna</h1>
-          <p>
-            Kelola akun pengguna yang memiliki akses ke sistem Monitoring PSN
-            dan Jumantik.
-          </p>
+      {/* PAGE HEADING */}
+      <div className="data-pengguna-page-heading">
+        <div className="data-pengguna-heading-content">
+          <div className="data-pengguna-heading-icon">
+            <Users size={27} />
+          </div>
+          <div className="data-pengguna-heading-text">
+            <h1>Data Pengguna</h1>
+            <p>
+              Kelola akun pengguna yang memiliki akses ke sistem Monitoring PSN
+              dan Jumantik.
+            </p>
+          </div>
         </div>
-
-        <button
-          className="btn-tambah-pengguna"
-          onClick={() => navigate("/superadmin/pengguna/tambah")}
-        >
-          <Plus size={18} />
-          Tambah Pengguna
-        </button>
       </div>
 
       {/* STATISTIK */}
@@ -481,17 +498,32 @@ function DataPengguna() {
             <p>Daftar akun Admin Kelurahan dan Superadmin.</p>
           </div>
 
-          <button
-            className="btn-refresh-pengguna"
-            onClick={handleRefresh}
-            disabled={loading || loadingStatistics}
-            title="Muat ulang data"
-          >
-            <RefreshCw
-              size={17}
-              className={loading ? "refresh-spinning" : ""}
-            />
-          </button>
+          <div className="pengguna-table-header-actions">
+            <button
+              type="button"
+              className="btn-refresh-pengguna"
+              aria-label="Muat ulang data"
+              onClick={handleRefresh}
+              disabled={loading || loadingStatistics}
+              title="Muat ulang data"
+            >
+              <RefreshCw
+                size={17}
+                className={
+                  loading || loadingStatistics ? "refresh-spinning" : ""
+                }
+              />
+            </button>
+
+            <button
+              type="button"
+              className="btn-tambah-pengguna"
+              onClick={() => setFormModal({ id: null })}
+            >
+              <Plus size={18} />
+              Tambah Pengguna
+            </button>
+          </div>
         </div>
 
         {/* NOTIFIKASI */}
@@ -518,13 +550,19 @@ function DataPengguna() {
               type="text"
               placeholder="Cari nama, email, atau nomor telepon..."
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
             />
           </div>
 
           <select
             value={filterRole}
-            onChange={(e) => setFilterRole(e.target.value)}
+            onChange={(e) => {
+              setFilterRole(e.target.value);
+              setPage(1);
+            }}
           >
             <option value="">Semua Role</option>
             <option value="admin">Admin Kelurahan</option>
@@ -533,7 +571,10 @@ function DataPengguna() {
 
           <select
             value={filterStatus}
-            onChange={(e) => setFilterStatus(e.target.value)}
+            onChange={(e) => {
+              setFilterStatus(e.target.value);
+              setPage(1);
+            }}
           >
             <option value="">Semua Status</option>
             <option value="aktif">Aktif</option>
@@ -573,7 +614,7 @@ function DataPengguna() {
               ) : (
                 userList.map((user, index) => (
                   <tr key={user.id_pengguna}>
-                    <td>{index + 1}</td>
+                    <td>{(page - 1) * PAGE_SIZE + index + 1}</td>
 
                     {/* NAMA DAN FOTO PROFIL */}
                     <td>
@@ -624,11 +665,7 @@ function DataPengguna() {
                           className="pengguna-action-edit"
                           title="Edit pengguna"
                           disabled={processingId === user.id_pengguna}
-                          onClick={() =>
-                            navigate(
-                              `/superadmin/pengguna/${user.id_pengguna}/edit`,
-                            )
-                          }
+                          onClick={() => setFormModal({ id: user.id_pengguna })}
                         >
                           <Pencil size={16} />
                         </button>
@@ -669,10 +706,62 @@ function DataPengguna() {
         </div>
 
         {/* FOOTER */}
-        <div className="pengguna-table-footer">
-          Menampilkan {userList.length} dari {totalUsers} pengguna
+        <div className="pengguna-pagination">
+          <span aria-live="polite">
+            Menampilkan{" "}
+            {loading || !userList.length ? 0 : (page - 1) * PAGE_SIZE + 1}–
+            {loading || !userList.length
+              ? 0
+              : (page - 1) * PAGE_SIZE + userList.length}{" "}
+            dari {totalUsers} data
+          </span>
+          <nav className="pengguna-pagination-buttons" aria-label="Pagination">
+            <button
+              type="button"
+              aria-label="Halaman sebelumnya"
+              disabled={loading || processingId !== null || page <= 1}
+              onClick={() => setPage(page - 1)}
+            >
+              <ChevronLeft size={16} />
+            </button>
+            {Array.from(
+              { length: Math.min(5, totalPages) },
+              (_, i) => Math.max(1, Math.min(page - 2, totalPages - 4)) + i,
+            ).map((number) => (
+              <button
+                type="button"
+                key={number}
+                aria-current={number === page ? "page" : undefined}
+                className={number === page ? "active" : ""}
+                disabled={loading || processingId !== null}
+                onClick={() => setPage(number)}
+              >
+                {number}
+              </button>
+            ))}
+            <button
+              type="button"
+              aria-label="Halaman berikutnya"
+              disabled={loading || processingId !== null || page >= totalPages}
+              onClick={() => setPage(page + 1)}
+            >
+              <ChevronRight size={16} />
+            </button>
+          </nav>
         </div>
       </div>
+      {formModal && (
+        <FormPengguna
+          key={formModal.id ?? "tambah"}
+          id={formModal.id}
+          onClose={() => setFormModal(null)}
+          onSuccess={async (message) => {
+            setFormModal(null);
+            setNotice(message);
+            await Promise.all([fetchUsers(), fetchStatistics()]);
+          }}
+        />
+      )}
     </div>
   );
 }

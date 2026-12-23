@@ -3,18 +3,20 @@ import { NavLink, Outlet, useNavigate } from "react-router-dom";
 
 import {
   LayoutDashboard,
+  UserRound,
+  UserCog,
+  Users,
   Map,
-  Camera,
+  ClipboardList,
+  MapPinned,
+  Images,
+  Newspaper,
+  History,
   Bell,
   Menu,
   X,
   LogOut,
   ShieldCheck,
-  UserCircle,
-  UserCog,
-  Users,
-  ClipboardList,
-  Newspaper,
 } from "lucide-react";
 
 import { useAuth } from "../contexts/AuthContext";
@@ -29,7 +31,7 @@ export const superadminMenus = [
   {
     label: "Profil Saya",
     path: "/superadmin/profil",
-    icon: UserCircle,
+    icon: UserRound,
   },
   {
     label: "Data Pengguna",
@@ -54,12 +56,22 @@ export const superadminMenus = [
   {
     label: "Peta Sebaran",
     path: "/superadmin/peta-sebaran",
-    icon: Camera,
+    icon: MapPinned,
+  },
+  {
+    label: "Dokumentasi Kegiatan",
+    path: "/superadmin/dokumentasi",
+    icon: Images,
   },
   {
     label: "Kelola Konten",
     path: "/superadmin/kelola-konten",
     icon: Newspaper,
+  },
+  {
+    label: "Riwayat Aktivitas",
+    path: "/superadmin/riwayat-aktivitas",
+    icon: History,
   },
 ];
 

@@ -31,6 +31,7 @@ const googleRoutes = require("./src/routes/google.routes");
 const wilayahRoutes = require("./src/routes/wilayah.routes");
 const jumantikRoutes = require("./src/routes/jumantik.routes");
 const kontenRoutes = require("./src/routes/konten.routes");
+const riwayatAktivitasRoutes = require("./src/routes/riwayatAktivitas.routes");
 
 const { notFound, errorHandler } = require("./src/middlewares/errorHandler");
 
@@ -123,6 +124,8 @@ app.use("/api/google", googleRoutes);
 app.use("/api/wilayah", wilayahRoutes);
 app.use("/api/jumantik", jumantikRoutes);
 app.use("/api/konten", kontenRoutes);
+
+app.use("/api/riwayat-aktivitas", riwayatAktivitasRoutes);
 
 // Error handling
 app.use(notFound);

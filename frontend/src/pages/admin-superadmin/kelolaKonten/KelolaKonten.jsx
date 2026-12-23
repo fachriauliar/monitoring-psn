@@ -433,13 +433,19 @@ export default function KelolaKonten() {
       {/* HEADER HALAMAN */}
 
       <div className="kelola-konten-page-heading">
-        <div>
-          <h1>Kelola Konten Berita dan Pengumuman</h1>
+        <div className="kelola-konten-heading-content">
+          <div className="kelola-konten-heading-icon">
+            <Newspaper size={27} />
+          </div>
 
-          <p>
-            Kelola publikasi artikel berita, informasi edukasi kesehatan, dan
-            pengumuman resmi wilayah.
-          </p>
+          <div className="kelola-konten-heading-text">
+            <h1>Kelola Konten Berita dan Pengumuman</h1>
+
+            <p>
+              Kelola publikasi artikel berita, informasi edukasi kesehatan, dan
+              pengumuman resmi wilayah.
+            </p>
+          </div>
         </div>
       </div>
 

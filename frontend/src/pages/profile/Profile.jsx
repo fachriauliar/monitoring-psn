@@ -314,9 +314,16 @@ function Profile() {
   return (
     <main className="profile-page">
       <div className="profile-page-heading">
-        <div>
-          <h1>Profil Saya</h1>
-          <p>Kelola informasi akun dan informasi kontak Anda.</p>
+        <div className="profile-heading-content">
+          <div className="profile-heading-icon">
+            <UserRound size={27} />
+          </div>
+
+          <div className="profile-heading-text">
+            <h1>Profil Saya</h1>
+
+            <p>Kelola informasi akun dan informasi kontak Anda.</p>
+          </div>
         </div>
       </div>
 

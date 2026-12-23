@@ -8,6 +8,7 @@ import {
   ClipboardList,
   UserPlus,
   RefreshCw,
+  LayoutDashboard,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -531,8 +532,17 @@ function SuperadminDashboard() {
   return (
     <div className="superadmin-dashboard-page">
       <section className="superadmin-dashboard-page-heading">
-        <h1>Selamat datang, SUPERADMIN</h1>
-        <p>Pantau kondisi PSN dan tindak lanjut seluruh wilayah.</p>
+        <div className="superadmin-dashboard-heading-content">
+          <div className="superadmin-dashboard-heading-icon">
+            <LayoutDashboard size={27} />
+          </div>
+
+          <div className="superadmin-dashboard-heading-text">
+            <h1>Selamat datang, SUPERADMIN</h1>
+
+            <p>Pantau kondisi PSN dan tindak lanjut seluruh wilayah.</p>
+          </div>
+        </div>
       </section>
       <section className="superadmin-dashboard-filter">
         <label>
