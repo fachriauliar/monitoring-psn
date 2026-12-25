@@ -7,8 +7,8 @@ const dataAdministratif = [
   { label: "Kecamatan", value: "Jagakarsa" },
   { label: "Kota Administrasi", value: "Jakarta Selatan" },
   { label: "Kode Pos", value: "12640" },
-  { label: "Jumlah Rukun Warga", value: "8 RW" },
-  { label: "Jumlah Rukun Tetangga", value: "105 RT" },
+  { label: "Jumlah Rukun Warga", value: "19 RW" },
+  { label: "Jumlah Rukun Tetangga", value: "156 RT" },
 ];
 
 const batasWilayah = [
