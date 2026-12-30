@@ -1,3 +1,4 @@
+import TombolEkspor from "../../../components/common/TombolEkspor";
 import { useEffect, useMemo, useState } from "react";
 import {
   Images,
@@ -693,6 +694,7 @@ export default function Dokumentasi() {
             </p>
           </div>
         </div>
+      <TombolEkspor jenis="dokumentasi" title="Dokumentasi Kegiatan" />
       </header>
 
       {/* Ringkasan dokumentasi */}

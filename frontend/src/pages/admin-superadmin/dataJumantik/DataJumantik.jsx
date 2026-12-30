@@ -1,3 +1,4 @@
+import TombolEkspor from "../../../components/common/TombolEkspor";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { apiRequest } from "../../../services/api";
 import "./DataJumantik.css";
@@ -263,6 +264,7 @@ export default function DataJumantik() {
             </p>
           </div>
         </div>
+      <TombolEkspor jenis="jumantik" title="Data Jumantik" />
       </div>
 
       {/* RINGKASAN DATA */}

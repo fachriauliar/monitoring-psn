@@ -1,3 +1,4 @@
+import TombolEkspor from "../../../components/common/TombolEkspor";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Eye, Pencil, Trash2, FileText, MapPin } from "lucide-react";
 
@@ -409,6 +410,7 @@ export default function DataWilayah() {
             </p>
           </div>
         </div>
+      <TombolEkspor jenis="wilayah" title="Data Wilayah" />
       </div>
 
       {/* RINGKASAN DATA */}

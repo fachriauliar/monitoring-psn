@@ -1685,6 +1685,11 @@ async function getPerkembanganPublik(req, res, next) {
 // =====================================================
 
 module.exports = {
+  tanggalPublik,
+  getPeriodeLaporanPublik,
+  hitungAbjPublik,
+  getStatusZonaPublik,
+  tambahHariPublik,
   getPemantauanPublik,
   getPerkembanganPublik,
   getLaporanPsn,

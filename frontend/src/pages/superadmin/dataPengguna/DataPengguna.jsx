@@ -1,3 +1,4 @@
+import TombolEkspor from "../../../components/common/TombolEkspor";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -444,6 +445,7 @@ function DataPengguna() {
             </p>
           </div>
         </div>
+        <TombolEkspor jenis="pengguna" title="Data Pengguna" />
       </div>
 
       {/* STATISTIK */}

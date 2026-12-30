@@ -781,9 +781,66 @@ function getTanggalFile() {
 // GET /api/riwayat-aktivitas/ekspor
 // =====================================================
 
+// Filter ekspor independen; parameter berulang menggunakan nama jamak.
+function buildExportFilters(query) {
+  const base = buildFilters(query);
+  const conditions = base.where ? [base.where.slice(6)] : [];
+  for (const [key, column, allowed, max] of [
+    ["moduls", "modul", ALLOWED_MODUL, 50],
+    ["aktivitas_list", "aktivitas", null, 100],
+    ["roles", "role", ALLOWED_ROLES, 30],
+    ["statuses", "status", ALLOWED_STATUS, 20],
+  ]) {
+    if (query[key] === undefined) continue;
+    const raw = Array.isArray(query[key]) ? query[key] : [query[key]];
+    if (raw.length > 500)
+      throw validationError("Terlalu banyak pilihan filter.");
+    const list = [...new Set(raw.map((v) => normalizeQuery(v, key, max)))];
+    if (list.some((v) => !v || (allowed && !allowed.includes(v))))
+      throw validationError("Filter ekspor tidak valid.");
+    base.values.push(list);
+    conditions.push(`ra.${column} = ANY($${base.values.length}::text[])`);
+  }
+  return {
+    ...base,
+    where: conditions.length ? `WHERE ${conditions.join(" AND ")}` : "",
+  };
+}
+
+async function getMetadataEkspor(req, res, next) {
+  try {
+    const { where, values } = buildExportFilters(req.query);
+    const result = await pool.query(
+      `SELECT COUNT(*)::int AS total,
+      TO_CHAR(MIN(created_at) AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD') AS awal,
+      TO_CHAR(MAX(created_at) AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD') AS akhir
+      FROM riwayat_aktivitas ra ${where}`,
+      values,
+    );
+    const options = await pool.query(
+      "SELECT DISTINCT modul, aktivitas FROM riwayat_aktivitas WHERE aktivitas IS NOT NULL AND BTRIM(aktivitas) <> '' ORDER BY modul, aktivitas",
+    );
+    const labels = (list, map) =>
+      list.map((value) => ({ value, label: map[value] || value }));
+    res.json({
+      success: true,
+      data: {
+        ...result.rows[0],
+        limit: MAX_EXPORT,
+        modul: labels(ALLOWED_MODUL, LABEL_MODUL),
+        role: labels(ALLOWED_ROLES, LABEL_ROLE),
+        status: labels(ALLOWED_STATUS, LABEL_STATUS),
+        aktivitas: options.rows,
+      },
+    });
+  } catch (error) {
+    return handleError(error, res, next);
+  }
+}
+
 async function eksporRiwayatAktivitas(req, res, next) {
   try {
-    const { where, values, arahUrutan } = buildFilters(req.query);
+    const { where, values, arahUrutan } = buildExportFilters(req.query);
 
     // Ekspor seluruh data berdasarkan filter,
     // bukan hanya data pada halaman aktif.
@@ -826,7 +883,7 @@ async function eksporRiwayatAktivitas(req, res, next) {
       "ID Referensi",
     ];
 
-    const rows = result.rows.map((row, index) => {
+    const records = result.rows.map((row, index) => {
       const item = formatAktivitas(row);
 
       return [
@@ -840,12 +897,23 @@ async function eksporRiwayatAktivitas(req, res, next) {
         item.keterangan,
         item.label_status,
         item.id_referensi,
-      ]
-        .map(escapeCsv)
-        .join(",");
+      ];
     });
 
-    const csv = [headers.map(escapeCsv).join(","), ...rows].join("\r\n");
+    const format = req.query.format || "csv";
+    if (!["csv", "xlsx", "pdf"].includes(format))
+      throw validationError("Format ekspor tidak valid.");
+    if (format !== "csv")
+      return require("../services/formatEkspor.service").sendExport(
+        res,
+        format,
+        headers,
+        records,
+        `riwayat-aktivitas-${getTanggalFile()}`,
+      );
+    const csv = [headers, ...records]
+      .map((row) => row.map(escapeCsv).join(","))
+      .join("\r\n");
 
     const filename = `riwayat-aktivitas-${getTanggalFile()}.csv`;
 
@@ -874,4 +942,5 @@ module.exports = {
   getDetailAktivitas,
   getFilterAktivitas,
   eksporRiwayatAktivitas,
+  getMetadataEkspor,
 };

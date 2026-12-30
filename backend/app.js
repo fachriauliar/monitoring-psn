@@ -126,6 +126,7 @@ app.use("/api/jumantik", jumantikRoutes);
 app.use("/api/konten", kontenRoutes);
 
 app.use("/api/riwayat-aktivitas", riwayatAktivitasRoutes);
+app.use("/api/ekspor", require("./src/routes/ekspor.routes"));
 
 // Error handling
 app.use(notFound);

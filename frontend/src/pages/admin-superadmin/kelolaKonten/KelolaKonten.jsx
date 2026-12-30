@@ -1,3 +1,4 @@
+import TombolEkspor from "../../../components/common/TombolEkspor";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Plus,
@@ -447,6 +448,7 @@ export default function KelolaKonten() {
             </p>
           </div>
         </div>
+      <TombolEkspor jenis="konten" title="Kelola Konten" />
       </div>
 
       {/* RINGKASAN DATA */}

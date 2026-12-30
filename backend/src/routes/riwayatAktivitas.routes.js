@@ -12,6 +12,7 @@ const {
   getDetailAktivitas,
   getFilterAktivitas,
   eksporRiwayatAktivitas,
+  getMetadataEkspor,
 } = require("../controllers/riwayatAktivitas.controller");
 
 // =====================================================
@@ -46,6 +47,7 @@ router.get("/statistik", getStatistikAktivitas);
 router.get("/filter", getFilterAktivitas);
 
 // Ekspor CSV berdasarkan filter dan pengurutan.
+router.get("/ekspor/metadata", getMetadataEkspor);
 router.get("/ekspor", eksporRiwayatAktivitas);
 
 // Detail aktivitas berdasarkan ID.

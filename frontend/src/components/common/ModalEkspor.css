@@ -1,0 +1,1017 @@
+/* =====================================================
+   MODAL EKSPOR
+===================================================== */
+
+.modal-ekspor {
+  box-sizing: border-box;
+  width: min(720px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid #dce8df;
+  border-radius: 13px;
+  background: #ffffff;
+  color: #263d30;
+  font:
+    13px Arial,
+    sans-serif;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+
+.modal-ekspor[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-ekspor::backdrop {
+  background: rgba(16, 37, 27, 0.5);
+}
+
+.modal-ekspor * {
+  box-sizing: border-box;
+}
+
+/* =====================================================
+   HEADER MODAL
+===================================================== */
+
+.modal-ekspor-heading {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 13px;
+  padding: 17px 20px;
+  background: linear-gradient(110deg, #145b43, #159447);
+  color: #ffffff;
+}
+
+.modal-ekspor-heading h2 {
+  margin: 0 0 5px;
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.modal-ekspor-heading p {
+  margin: 0;
+  color: #e0f2e7;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.modal-ekspor-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.modal-ekspor-heading button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #ffffff;
+  transition: background 0.2s ease;
+}
+
+.modal-ekspor-heading button:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* =====================================================
+   BODY MODAL DAN SCROLLBAR
+===================================================== */
+
+.modal-ekspor-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: 15px;
+  min-width: 0;
+  min-height: 0;
+  margin: 5px 5px 5px 0;
+  padding: 13px 15px 13px 20px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #b8cfc0 transparent;
+}
+
+.modal-ekspor-body > * {
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.modal-ekspor-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.modal-ekspor-body::-webkit-scrollbar-track {
+  background: transparent;
+  border-radius: 10px;
+}
+
+.modal-ekspor-body::-webkit-scrollbar-thumb {
+  background: #b8cfc0;
+  border-radius: 10px;
+}
+
+.modal-ekspor-body::-webkit-scrollbar-thumb:hover {
+  background: #8eaf9a;
+}
+
+/* =====================================================
+   CAKUPAN DATA
+===================================================== */
+
+.modal-ekspor fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.modal-ekspor legend {
+  margin-bottom: 9px;
+  padding: 0;
+  color: #263d30;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.modal-ekspor-radio {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 0 0 7px;
+  padding: 10px 11px;
+  border: 1px solid #e1ebe4;
+  border-radius: 8px;
+  background: #ffffff;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.modal-ekspor-radio:last-child {
+  margin-bottom: 0;
+}
+
+.modal-ekspor-radio:hover {
+  border-color: #b8d6c2;
+  background: #f8fbf9;
+}
+
+.modal-ekspor-radio:has(input:checked) {
+  border-color: #9ac9ab;
+  background: #f2f9f4;
+}
+
+.modal-ekspor input[type="radio"],
+.modal-ekspor input[type="checkbox"] {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  margin: 1px 0 0;
+  accent-color: #168b4b;
+  cursor: pointer;
+}
+
+.modal-ekspor small {
+  display: block;
+  margin-top: 4px;
+  color: #687b70;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.modal-ekspor button {
+  font: inherit;
+  cursor: pointer;
+}
+
+/* =====================================================
+   FILTER DATA
+===================================================== */
+
+.modal-ekspor-filter-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 0 10px;
+  border-top: 1px solid #e1ebe4;
+}
+
+.modal-ekspor-filter-heading button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 29px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #258052;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.modal-ekspor-filter-heading button:hover {
+  background: #eaf5ed;
+}
+
+.modal-ekspor-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.modal-ekspor-grid > * {
+  min-width: 0;
+}
+
+.modal-ekspor-grid label {
+  display: block;
+  margin-bottom: 6px;
+  color: #344b3d;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* =====================================================
+   INPUT DAN DROPDOWN
+===================================================== */
+
+.modal-ekspor-grid input[type="date"],
+.modal-ekspor-grid select,
+.modal-ekspor-select summary {
+  width: 100%;
+  min-width: 0;
+  min-height: 37px;
+  padding: 9px 11px;
+  border: 1px solid #dce5df;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #263d30;
+  font: inherit;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.modal-ekspor-grid input[type="date"]:focus,
+.modal-ekspor-grid select:focus,
+.modal-ekspor-select summary:focus-visible {
+  outline: none;
+  border-color: #79b792;
+  box-shadow: 0 0 0 3px rgba(22, 139, 75, 0.08);
+}
+
+.modal-ekspor-grid select:disabled,
+.modal-ekspor-grid input:disabled {
+  border-color: #e1e8e3;
+  background: #f3f6f4;
+  color: #94a299;
+  cursor: not-allowed;
+}
+
+.modal-ekspor-select {
+  min-width: 0;
+}
+
+.modal-ekspor-select summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  list-style: none;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.modal-ekspor-select summary::-webkit-details-marker {
+  display: none;
+}
+
+.modal-ekspor-select summary::after {
+  content: "";
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  margin-right: 2px;
+  border-right: 1.5px solid #687b70;
+  border-bottom: 1.5px solid #687b70;
+  transform: rotate(45deg);
+  transition: transform 0.2s ease;
+}
+
+.modal-ekspor-select[open] summary {
+  border-color: #9ac9ab;
+}
+
+.modal-ekspor-select[open] summary::after {
+  transform: rotate(225deg);
+}
+
+/* =====================================================
+   PILIHAN DROPDOWN
+===================================================== */
+
+.modal-ekspor-options {
+  max-height: 170px;
+  margin-top: 5px;
+  padding: 6px;
+  border: 1px solid #dce5df;
+  border-radius: 7px;
+  background: #ffffff;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #c2d5c8 transparent;
+}
+
+.modal-ekspor-options::-webkit-scrollbar {
+  width: 5px;
+}
+
+.modal-ekspor-options::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.modal-ekspor-options::-webkit-scrollbar-thumb {
+  background: #c2d5c8;
+  border-radius: 10px;
+}
+
+.modal-ekspor-options label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 29px;
+  margin: 0;
+  padding: 6px 7px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.modal-ekspor-options label:hover {
+  background: #f0f7f2;
+}
+
+.modal-ekspor-options label:has(input:checked) {
+  background: #f3f9f5;
+}
+
+.modal-ekspor-options label:first-child {
+  margin-bottom: 4px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e1ebe4;
+  border-radius: 5px 5px 0 0;
+  font-weight: 600;
+}
+
+/* =====================================================
+   RINGKASAN EKSPOR
+===================================================== */
+
+.modal-ekspor-summary {
+  padding: 13px 14px;
+  border: 1px solid #dce8df;
+  border-radius: 9px;
+  background: #f7faf8;
+}
+
+.modal-ekspor-summary h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding-bottom: 11px;
+  border-bottom: 1px solid #dce8df;
+  color: #263d30;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.modal-ekspor-summary h3 svg {
+  flex-shrink: 0;
+  color: #258052;
+}
+
+.modal-ekspor-summary dl {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px 14px;
+  margin: 12px 0;
+  line-height: 1.5;
+}
+
+.modal-ekspor-summary-row {
+  display: contents;
+}
+
+.modal-ekspor-summary dt {
+  margin: 0;
+  color: #687b70;
+}
+
+.modal-ekspor-summary dd {
+  min-width: 0;
+  margin: 0;
+  color: #263d30;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* =====================================================
+   JUMLAH DATA
+===================================================== */
+
+.modal-ekspor-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 11px;
+  border-top: 1px solid #dce8df;
+}
+
+.modal-ekspor-total > div {
+  min-width: 0;
+}
+
+.modal-ekspor-total > div:last-child {
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.modal-ekspor-total b {
+  display: block;
+  color: #168b4b;
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.modal-ekspor-total small {
+  margin-top: 3px;
+}
+
+/* =====================================================
+   FORMAT FILE
+===================================================== */
+
+.modal-ekspor-formats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.modal-ekspor-formats button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  min-height: 100px;
+  padding: 11px 6px;
+  border: 1px solid #dce5df;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #263d30;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.modal-ekspor-formats button:hover {
+  border-color: #9ac9ab;
+  background: #f8fbf9;
+}
+
+.modal-ekspor-formats button.active {
+  border-color: #168b4b;
+  background: #eef8f1;
+  box-shadow: inset 0 0 0 1px #168b4b;
+}
+
+.modal-ekspor-formats button small {
+  margin-top: 0;
+}
+
+.modal-ekspor-formats button svg {
+  flex-shrink: 0;
+  color: #168b4b;
+}
+
+.modal-ekspor-formats button:nth-child(2) > svg:first-child {
+  color: #c94b4b;
+}
+
+.modal-ekspor-formats button:nth-child(3) > svg:first-child {
+  color: #64748b;
+}
+
+.modal-ekspor-dot {
+  flex-shrink: 0;
+  width: 13px;
+  height: 13px;
+  border: 1px solid #b8c7bd;
+  border-radius: 50%;
+}
+
+/* =====================================================
+   CATATAN DAN PESAN ERROR
+===================================================== */
+.modal-ekspor-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 11px;
+  border: 1px solid #e5ece7;
+  border-radius: 7px;
+  background: #f8faf9;
+  color: #374151 !important;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.modal-ekspor-note * {
+  color: #374151 !important;
+}
+
+.modal-ekspor-note svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: #475569 !important;
+}
+
+.modal-ekspor-error {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #f1ceca;
+  border-radius: 7px;
+  background: #fff5f4;
+  color: #b42318 !important;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.modal-ekspor-error * {
+  color: #b42318 !important;
+}
+
+/* =====================================================
+   FOOTER MODAL
+===================================================== */
+
+.modal-ekspor-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-shrink: 0;
+  gap: 9px;
+  padding: 13px 20px;
+  border-top: 1px solid #e1ebe4;
+  background: #ffffff;
+}
+
+.modal-ekspor-footer button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 9px 16px;
+  border: 1px solid #dce5df;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #263d30;
+  font-size: 13px;
+  font-weight: 600;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.modal-ekspor-footer button:hover:not(:disabled) {
+  border-color: #c3d6c9;
+  background: #f3f7f4;
+}
+
+.modal-ekspor-footer button:last-child {
+  border-color: #168b4b;
+  background: #168b4b;
+  color: #ffffff;
+}
+
+.modal-ekspor-footer button:last-child:hover:not(:disabled) {
+  border-color: #116d3b;
+  background: #116d3b;
+}
+
+.modal-ekspor button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.modal-ekspor :focus-visible {
+  outline: 2px solid #258052;
+  outline-offset: 2px;
+}
+
+/* =====================================================
+   HEADING HALAMAN DENGAN TOMBOL EKSPOR
+===================================================== */
+
+[class$="-page-heading"]:has(> .riwayat-aktivitas-export-button) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+[class$="-page-heading"]:has(> .riwayat-aktivitas-export-button)
+  > [class$="-heading-content"] {
+  flex: 1 1 240px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+[class$="-page-heading"]:has(> .riwayat-aktivitas-export-button)
+  [class$="-heading-text"] {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+[class$="-page-heading"]:has(> .riwayat-aktivitas-export-button)
+  [class$="-heading-icon"] {
+  flex-shrink: 0;
+}
+
+/* =====================================================
+   TOMBOL EKSPOR PADA HEADING HALAMAN
+===================================================== */
+
+.riwayat-aktivitas-export-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: 8px;
+  width: auto;
+  max-width: 100%;
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 10px 15px;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 8px;
+  background: #ffffff;
+  color: #145b43;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.riwayat-aktivitas-export-button svg {
+  flex-shrink: 0;
+}
+
+.riwayat-aktivitas-export-button:hover {
+  background: #e9f6ee;
+}
+
+/* =====================================================
+   RESPONSIVE TABLET
+===================================================== */
+
+@media (max-width: 768px) {
+  [class$="-page-heading"]:has(> .riwayat-aktivitas-export-button) {
+    gap: 12px;
+  }
+
+  .riwayat-aktivitas-export-button {
+    min-height: 37px;
+    padding: 9px 13px;
+    font-size: 12px;
+  }
+
+  .modal-ekspor {
+    width: min(680px, calc(100% - 28px));
+    max-height: calc(100dvh - 28px);
+    border-radius: 12px;
+  }
+
+  .modal-ekspor-heading {
+    padding: 15px 17px;
+  }
+
+  .modal-ekspor-body {
+    gap: 14px;
+    padding: 12px 12px 12px 17px;
+  }
+
+  .modal-ekspor-footer {
+    padding: 12px 17px;
+  }
+}
+
+/* =====================================================
+   RESPONSIVE MOBILE
+===================================================== */
+
+@media (max-width: 576px) {
+  [class$="-page-heading"]:has(> .riwayat-aktivitas-export-button) {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 12px;
+  }
+
+  [class$="-page-heading"]:has(> .riwayat-aktivitas-export-button)
+    > [class$="-heading-content"] {
+    flex: 0 1 auto;
+    width: 100%;
+    min-width: 0;
+  }
+
+  [class$="-page-heading"]:has(> .riwayat-aktivitas-export-button)
+    > .riwayat-aktivitas-export-button {
+    flex: 0 0 auto;
+    width: 100%;
+    margin: 0;
+  }
+
+  .modal-ekspor {
+    width: calc(100% - 20px);
+    max-height: calc(100dvh - 20px);
+    border-radius: 11px;
+  }
+
+  .modal-ekspor-heading {
+    gap: 10px;
+    padding: 13px;
+  }
+
+  .modal-ekspor-heading h2 {
+    margin-bottom: 4px;
+    font-size: 16px;
+  }
+
+  .modal-ekspor-heading p {
+    font-size: 11px;
+  }
+
+  .modal-ekspor-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+  }
+
+  .modal-ekspor-icon svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .modal-ekspor-heading button {
+    width: 28px;
+    height: 28px;
+  }
+
+  .modal-ekspor-body {
+    gap: 12px;
+    margin: 4px 4px 4px 0;
+    padding: 10px 9px 10px 13px;
+  }
+
+  .modal-ekspor-body::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .modal-ekspor-radio {
+    gap: 8px;
+    padding: 9px;
+    font-size: 12px;
+  }
+
+  .modal-ekspor-grid {
+    gap: 10px;
+  }
+
+  .modal-ekspor-grid label {
+    font-size: 11px;
+  }
+
+  .modal-ekspor-grid input[type="date"],
+  .modal-ekspor-grid select,
+  .modal-ekspor-select summary {
+    min-height: 35px;
+    padding: 8px;
+    font-size: 12px;
+  }
+
+  .modal-ekspor-summary {
+    padding: 11px;
+  }
+
+  .modal-ekspor-summary h3 {
+    padding-bottom: 10px;
+    font-size: 13px;
+  }
+
+  .modal-ekspor-summary dl {
+    grid-template-columns: 80px minmax(0, 1fr);
+    gap: 9px;
+    margin: 11px 0;
+    font-size: 12px;
+  }
+
+  .modal-ekspor-total b {
+    font-size: 23px;
+  }
+
+  .modal-ekspor-formats {
+    gap: 7px;
+  }
+
+  .modal-ekspor-formats button {
+    gap: 4px;
+    min-height: 88px;
+    padding: 9px 5px;
+    font-size: 12px;
+  }
+
+  .modal-ekspor-note {
+    padding: 9px;
+    font-size: 11px;
+  }
+
+  .modal-ekspor-footer {
+    gap: 8px;
+    padding: 11px 13px;
+  }
+
+  .modal-ekspor-footer button {
+    min-height: 36px;
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+
+  .modal-ekspor-footer button:first-child {
+    flex: 1;
+  }
+
+  .modal-ekspor-footer button:last-child {
+    flex: 2;
+  }
+
+  .riwayat-aktivitas-export-button {
+    width: 100%;
+    min-height: 37px;
+    font-size: 12px;
+  }
+}
+
+/* =====================================================
+   RESPONSIVE MOBILE KECIL
+===================================================== */
+
+@media (max-width: 360px) {
+  [class$="-page-heading"]:has(> .riwayat-aktivitas-export-button) {
+    gap: 10px;
+  }
+
+  .riwayat-aktivitas-export-button {
+    min-height: 35px;
+    padding: 8px 10px;
+    font-size: 11px;
+  }
+
+  .riwayat-aktivitas-export-button svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .modal-ekspor {
+    width: calc(100% - 16px);
+    max-height: calc(100dvh - 16px);
+  }
+
+  .modal-ekspor-heading {
+    gap: 8px;
+    padding: 11px;
+  }
+
+  .modal-ekspor-heading h2 {
+    font-size: 15px;
+  }
+
+  .modal-ekspor-body {
+    gap: 11px;
+    padding: 9px 7px 9px 11px;
+  }
+
+  .modal-ekspor-grid {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+
+  .modal-ekspor-summary {
+    padding: 10px;
+  }
+
+  .modal-ekspor-summary dl {
+    grid-template-columns: 70px minmax(0, 1fr);
+    gap: 8px;
+    font-size: 11px;
+  }
+
+  .modal-ekspor-formats {
+    gap: 5px;
+  }
+
+  .modal-ekspor-footer {
+    padding: 10px 11px;
+  }
+}
+
+/* =====================================================
+   LAYAR DENGAN TINGGI TERBATAS
+===================================================== */
+
+@media (max-height: 650px) and (min-width: 577px) {
+  .modal-ekspor {
+    max-height: calc(100dvh - 20px);
+  }
+
+  .modal-ekspor-heading {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+
+  .modal-ekspor-body {
+    gap: 12px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
+  .modal-ekspor-footer {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+}
+
+/* Pilihan isi tambahan PDF pemeriksaan */
+.modal-ekspor-pdf-options {
+  border: 1px solid #dce8df;
+  border-radius: 8px;
+  padding: 12px;
+  display: grid;
+  gap: 9px;
+}
+.modal-ekspor-pdf-options label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.modal-ekspor-pdf-options input {
+  accent-color: #145b43;
+  flex-shrink: 0;
+}

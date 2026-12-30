@@ -22,6 +22,7 @@ import {
   LoaderCircle,
 } from "lucide-react";
 import { apiRequest } from "../../../services/api";
+import ModalEkspor from "../../../components/common/ModalEkspor";
 import DetailRiwayatAktivitas from "./DetailRiwayatAktivitas";
 import "./RiwayatAktivitas.css";
 
@@ -69,6 +70,42 @@ const MODUL = {
 
 function requestApi(path = "", options = {}) {
   return apiRequest(`${API}${path}`, options);
+}
+async function loadExportMetadata(query, signal) {
+  const result = await requestApi(`/ekspor/metadata?${query}`, { signal });
+  return result.data;
+}
+async function downloadExport(query, format) {
+  const token = localStorage.getItem("token");
+  if (!token) throw new Error("Sesi login tidak tersedia.");
+  const base = (
+    import.meta.env.VITE_API_URL || "http://localhost:3000"
+  ).replace(/\/+$/, "");
+  const params = new URLSearchParams(query);
+  params.set("format", format);
+  const response = await fetch(`${base}${API}/ekspor?${params}`, {
+    headers: { Authorization: `Bearer ${token}` },
+    cache: "no-store",
+  });
+  if (!response.ok)
+    throw new Error(
+      (await response.json().catch(() => ({}))).message || "Ekspor gagal.",
+    );
+  const expected = {
+    csv: "text/csv",
+    xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    pdf: "application/pdf",
+  };
+  if (!response.headers.get("content-type")?.includes(expected[format]))
+    throw new Error("Format respons ekspor tidak sesuai.");
+  const url = URL.createObjectURL(await response.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `riwayat-aktivitas.${format}`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 function formatWaktu(value, formatter, suffix = "") {
   if (!value) return "-";
@@ -126,7 +163,6 @@ export default function RiwayatAktivitas() {
   const [error, setError] = useState("");
   const [errorRingkasan, setErrorRingkasan] = useState("");
   const [errorFilter, setErrorFilter] = useState("");
-  const [errorEkspor, setErrorEkspor] = useState("");
   const [ekspor, setEkspor] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
   const [aktivitasTerpilih, setAktivitasTerpilih] = useState(null);
@@ -236,51 +272,12 @@ export default function RiwayatAktivitas() {
       [nama]: nilai,
       ...(nama === "modul" ? { jenis: "" } : {}),
     }));
-    setErrorEkspor("");
   }
   function resetFilter() {
     setHalaman(1);
     setFilter({ ...FILTER_AWAL });
-    setErrorEkspor("");
     refresh();
   }
-  async function handleEkspor() {
-    if (ekspor || tanggalTidakValid || !total) return;
-    setEkspor(true);
-    setErrorEkspor("");
-    try {
-      const token = localStorage.getItem("token");
-      if (!token)
-        throw new Error("Sesi login tidak tersedia. Silakan login kembali.");
-      const base = (
-        import.meta.env.VITE_API_URL || "http://localhost:3000"
-      ).replace(/\/+$/, "");
-      const response = await fetch(`${base}${API}/ekspor?${query}`, {
-        headers: { Authorization: `Bearer ${token}` },
-        cache: "no-store",
-      });
-      if (!response.ok) {
-        const result = await response.json().catch(() => ({}));
-        throw new Error(result.message || `Ekspor gagal (${response.status}).`);
-      }
-      if (!response.headers.get("content-type")?.includes("text/csv"))
-        throw new Error("Respons ekspor bukan CSV.");
-      const blob = await response.blob();
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "riwayat-aktivitas.csv";
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    } catch (err) {
-      setErrorEkspor(err.message);
-    } finally {
-      setEkspor(false);
-    }
-  }
-
   const totalHalaman = Math.max(1, Math.ceil(total / LIMIT));
   const indeksAwal = (halaman - 1) * LIMIT;
   const awalNomor = Math.max(1, Math.min(halaman - 2, totalHalaman - 4));
@@ -334,12 +331,15 @@ export default function RiwayatAktivitas() {
             </p>
           </div>
         </div>
+        <button
+          type="button"
+          className="riwayat-aktivitas-export-button"
+          onClick={() => setEkspor(true)}
+        >
+          <Download size={17} /> Ekspor Data
+        </button>
       </section>
-      {errorEkspor && (
-        <p className="riwayat-aktivitas-filter-error" role="alert">
-          {errorEkspor}
-        </p>
-      )}
+
       <section className="riwayat-aktivitas-summary">
         {kartu.map(([label, key, keterangan, Icon, warna]) => (
           <article key={key} className="riwayat-aktivitas-summary-card">
@@ -569,7 +569,9 @@ export default function RiwayatAktivitas() {
                       <td data-label="Deskripsi">
                         <div className="riwayat-aktivitas-description">
                           <strong>{item.keterangan || "-"}</strong>
-                          <span>Modul : {item.label_modul || item.modul || "-"}</span>
+                          <span>
+                            Modul : {item.label_modul || item.modul || "-"}
+                          </span>
                         </div>
                       </td>
                       <td data-label="Status">
@@ -695,6 +697,15 @@ export default function RiwayatAktivitas() {
           pengawasan sistem.
         </p>
       </div>
+      {ekspor && (
+        <ModalEkspor
+          title="Ekspor Riwayat Aktivitas"
+          namaData="Aktivitas"
+          loadMetadata={loadExportMetadata}
+          onExport={downloadExport}
+          onClose={() => setEkspor(false)}
+        />
+      )}
       {aktivitasTerpilih != null && (
         <DetailRiwayatAktivitas
           idAktivitas={aktivitasTerpilih}

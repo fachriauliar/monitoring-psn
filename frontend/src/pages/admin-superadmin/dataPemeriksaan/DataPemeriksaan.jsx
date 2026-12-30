@@ -1,3 +1,4 @@
+import TombolEkspor from "../../../components/common/TombolEkspor";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import DetailPemeriksaan from "../../../components/validasi/DetailPemeriksaan";
@@ -489,6 +490,7 @@ function DataPemeriksaan() {
             </p>
           </div>
         </div>
+      <TombolEkspor jenis="pemeriksaan" title="Monitoring Pemeriksaan PSN" />
       </div>
       <div className="pemeriksaan-statistik">
         {[
