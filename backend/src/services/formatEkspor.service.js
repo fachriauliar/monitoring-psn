@@ -175,7 +175,7 @@ async function sendWilayah(res, format, sections, filename) {
   return send(await done, "pdf", "application/pdf");
 }
 // Menyusun PDF pemeriksaan dengan margin, kartu statistik, tabel dan detail dua kolom.
-async function sendPemeriksaan(res, headers, records, filename, a, options) {
+async function sendPemeriksaan(res, headers, records, filename, a) {
   const PDFDocument = require("../config/pdfkit");
   const { chart, ranking, donut, fmt, day } = require("./grafikEkspor.service");
   const { drawPeta } = require("./petaEkspor.service");
@@ -216,7 +216,7 @@ async function sendPemeriksaan(res, headers, records, filename, a, options) {
     { waktuEkspor: layout.formatWaktuEkspor(), detail: sub },
   );
   // Membuat ringkasan statistik dalam tiga kolom.
-  if (options.includes("ringkasan")) {
+  {
     title("Ringkasan pemeriksaan", "Analisis berdasarkan laporan disetujui");
     const cards = [
       ["Jumlah laporan", records.length],
@@ -246,9 +246,9 @@ async function sendPemeriksaan(res, headers, records, filename, a, options) {
     doc.x = 36;
     doc.y = top + 122;
   }
-  if (options.includes("peta")) await drawPeta(doc, a);
+  await drawPeta(doc, a);
   // Menampilkan rekap periode terakhir sebagai tabel dengan warna kategori.
-  if (options.includes("rekap")) {
+  {
     space(440);
     title(
       "Rekapitulasi ABJ per RW",
@@ -316,10 +316,10 @@ async function sendPemeriksaan(res, headers, records, filename, a, options) {
     doc.y = y + 16;
   }
   // Grafik memakai data analisis yang sama; halaman baru hanya jika ruang kurang.
-  if (options.includes("abj")) chart(doc, a, "abj", sub);
-  if (options.includes("psn")) chart(doc, a, "psn", sub);
-  if (options.includes("ranking")) ranking(doc, a, sub);
-  if (options.includes("kategori")) donut(doc, a, sub);
+  chart(doc, a, "abj", sub);
+  chart(doc, a, "psn", sub);
+  ranking(doc, a, sub);
+  donut(doc, a, sub);
   // Detail laporan tetap lengkap, disusun dua kolom dengan tinggi dinamis.
   space(170);
   title("Detail Data Pemeriksaan", "Seluruh laporan sesuai filter ekspor");

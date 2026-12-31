@@ -404,9 +404,7 @@ function formatKodeLaporan(tanggal, nomorUrut) {
 // =====================================================
 
 async function assignKodeLaporan(client, items) {
-  await client.query("SELECT pg_advisory_xact_lock($1::bigint)", [
-    KODE_LOCK_ID,
-  ]);
+  // Dipanggil setelah transaction lock diperoleh di processBatch.
 
   const tanggalList = [
     ...new Set(
@@ -555,7 +553,19 @@ function makeReportPayload(data, idSheet, idWilayahRw) {
   };
 }
 
-const UPSERT_SHEET_BATCH_SQL = `
+// Memperbarui metadata sinkronisasi tanpa mengalokasikan ID baru.
+const UPDATE_SHEET_BATCH_SQL = `
+  UPDATE laporan_psn_sheet AS s
+  SET status_sinkronisasi = 'berhasil',
+      pesan_error = NULL,
+      disinkronkan_at = NOW(),
+      updated_at = NOW()
+  FROM jsonb_to_recordset($1::jsonb) AS x(id_respons_sumber text)
+  WHERE s.id_respons_sumber = x.id_respons_sumber
+`;
+
+// Hanya respons baru yang masuk ke INSERT; data mentah lama dipertahankan.
+const INSERT_SHEET_BATCH_SQL = `
   INSERT INTO laporan_psn_sheet (
     id_respons_sumber, timestamp_sumber, data_mentah,
     status_sinkronisasi, pesan_error, disinkronkan_at, updated_at
@@ -568,16 +578,25 @@ const UPSERT_SHEET_BATCH_SQL = `
     timestamp_sumber timestamptz,
     data_mentah jsonb
   )
-  ON CONFLICT (id_respons_sumber)
-  DO UPDATE SET
-    status_sinkronisasi = 'berhasil',
-    pesan_error = NULL,
-    disinkronkan_at = NOW(),
-    updated_at = NOW()
-  RETURNING id_sheet, id_respons_sumber
+  WHERE NOT EXISTS (
+    SELECT 1
+    FROM laporan_psn_sheet AS s
+    WHERE s.id_respons_sumber = x.id_respons_sumber
+  )
+  ON CONFLICT (id_respons_sumber) DO NOTHING
 `;
 
-const UPSERT_REPORT_BATCH_SQL = `
+// Mengambil ID asli dan memeriksa apakah laporan sudah tersedia.
+const SELECT_SHEET_BATCH_SQL = `
+  SELECT s.id_sheet, s.id_respons_sumber,
+         (p.id_laporan IS NOT NULL) AS sudah_ada_laporan
+  FROM laporan_psn_sheet AS s
+  LEFT JOIN laporan_pemeriksaan AS p ON p.id_sheet = s.id_sheet
+  WHERE s.id_respons_sumber = ANY($1::text[])
+`;
+
+// Hanya membuat laporan yang belum tersedia; tidak menimpa hasil perbaikan.
+const INSERT_REPORT_BATCH_SQL = `
   INSERT INTO laporan_pemeriksaan (
     ${REPORT_COLUMNS.join(", ")}
   )
@@ -587,6 +606,11 @@ const UPSERT_REPORT_BATCH_SQL = `
     ${Object.entries(REPORT_TYPES)
       .map(([field, type]) => `${field} ${type}`)
       .join(", ")}
+  )
+  WHERE NOT EXISTS (
+    SELECT 1
+    FROM laporan_pemeriksaan AS p
+    WHERE p.id_sheet = x.id_sheet
   )
   ON CONFLICT (id_sheet) DO NOTHING
 `;
@@ -660,29 +684,49 @@ async function getLaporanPsn(req, res, next) {
 
 async function processBatch(batch, rwMap) {
   return transaksi(async (client) => {
+    // Serialisasi batch sinkronisasi, termasuk pembuatan kode laporan.
+    // Lock otomatis dilepas ketika COMMIT atau ROLLBACK.
+    await client.query("SELECT pg_advisory_xact_lock($1::bigint)", [
+      KODE_LOCK_ID,
+    ]);
+
     const sheetPayload = batch.map(({ data }) => ({
       id_respons_sumber: data.id_respons_sumber,
       timestamp_sumber: data.timestamp_sumber,
       data_mentah: data.data_mentah,
     }));
 
-    const sheetResult = await client.query(UPSERT_SHEET_BATCH_SQL, [
-      JSON.stringify(sheetPayload),
+    const sheetJson = JSON.stringify(sheetPayload);
+
+    // Data lama hanya diperbarui metadata sinkronisasinya.
+    await client.query(UPDATE_SHEET_BATCH_SQL, [sheetJson]);
+    await client.query(INSERT_SHEET_BATCH_SQL, [sheetJson]);
+
+    const sheetResult = await client.query(SELECT_SHEET_BATCH_SQL, [
+      sheetPayload.map((item) => item.id_respons_sumber),
     ]);
 
-    const idSheetBySource = new Map(
-      sheetResult.rows.map((row) => [row.id_respons_sumber, row.id_sheet]),
+    const sheetBySource = new Map(
+      sheetResult.rows.map((row) => [row.id_respons_sumber, row]),
     );
 
-    const items = batch.map(({ data }) => {
-      const idSheet = idSheetBySource.get(data.id_respons_sumber);
+    const items = [];
+
+    for (const { data } of batch) {
+      const sheet = sheetBySource.get(data.id_respons_sumber);
       const idWilayahRw = rwMap.get(data.nomor_rw);
 
-      if (!idSheet) throw new Error("ID sheet tidak ditemukan.");
+      if (!sheet?.id_sheet) throw new Error("ID sheet tidak ditemukan.");
       if (!idWilayahRw) throw new Error("Data wilayah RW tidak ditemukan.");
 
-      return { data, idSheet, idWilayahRw };
-    });
+      // Laporan lama tidak dibuat ulang dan tidak ditimpa.
+      if (sheet.sudah_ada_laporan) continue;
+
+      items.push({ data, idSheet: sheet.id_sheet, idWilayahRw });
+    }
+
+    // Tidak ada laporan baru: tidak perlu membuat kode atau INSERT laporan.
+    if (!items.length) return 0;
 
     const daftarKode = await assignKodeLaporan(client, items);
 
@@ -694,7 +738,7 @@ async function processBatch(batch, rwMap) {
       ),
     );
 
-    const result = await client.query(UPSERT_REPORT_BATCH_SQL, [
+    const result = await client.query(INSERT_REPORT_BATCH_SQL, [
       JSON.stringify(reportPayload),
     ]);
 

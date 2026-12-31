@@ -4,10 +4,7 @@ const { google } = require("googleapis");
 const http = require("http");
 const crypto = require("crypto");
 
-// =====================================================
-// KONFIGURASI GOOGLE OAUTH
-// =====================================================
-
+// Konfigurasi Google OAuth.
 const PORT = 3001;
 const HOST = "localhost";
 const REDIRECT_URI = `http://${HOST}:${PORT}/oauth2callback`;
@@ -28,10 +25,7 @@ const oauth2Client = new google.auth.OAuth2(
 
 const state = crypto.randomBytes(32).toString("hex");
 
-// =====================================================
-// GENERATE AUTHORIZATION URL
-// =====================================================
-
+// Membuat URL otorisasi Google.
 const authUrl = oauth2Client.generateAuthUrl({
   access_type: "offline",
   prompt: "consent",
@@ -42,10 +36,7 @@ const authUrl = oauth2Client.generateAuthUrl({
   ],
 });
 
-// =====================================================
-// CALLBACK SERVER
-// =====================================================
-
+// Menangani callback otorisasi Google.
 let processing = false;
 
 const server = http.createServer(async (req, res) => {
@@ -87,16 +78,11 @@ const server = http.createServer(async (req, res) => {
       throw new Error("Google tidak memberikan refresh token.");
     }
 
-    console.log("\n========================================");
-    console.log("REFRESH TOKEN BARU");
-    console.log("========================================\n");
-
+    console.log("\nRefresh token baru:");
     console.log(tokens.refresh_token);
-
-    console.log("\n========================================");
-    console.log("Salin token ke environment variable Vercel.");
-    console.log("Jangan membagikan token kepada orang lain.");
-    console.log("========================================\n");
+    console.log(
+      "\nSimpan token pada environment variable dan jaga kerahasiaannya.",
+    );
 
     res.writeHead(200);
     res.end(
@@ -104,7 +90,7 @@ const server = http.createServer(async (req, res) => {
         "Silakan tutup halaman ini.",
     );
   } catch (error) {
-    console.error("\nGagal mendapatkan refresh token:", error.message);
+    console.error("Gagal mendapatkan refresh token:", error.message);
 
     res.writeHead(500);
     res.end("Gagal mendapatkan refresh token. Periksa terminal.");
@@ -114,37 +100,27 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-// =====================================================
-// BATAS WAKTU OTORISASI
-// =====================================================
-
+// Batas waktu otorisasi selama lima menit.
 const timeout = setTimeout(
   () => {
-    console.error("\nWaktu otorisasi habis. Jalankan ulang script.");
+    console.error("Waktu otorisasi habis. Jalankan ulang script.");
     server.close();
   },
   5 * 60 * 1000,
 );
 
-// =====================================================
-// JALANKAN SERVER
-// =====================================================
-
+// Menangani kesalahan callback server.
 server.on("error", (error) => {
   clearTimeout(timeout);
+
   console.error("Gagal menjalankan callback server:", error.message);
+
   process.exitCode = 1;
 });
 
+// Menjalankan callback server.
 server.listen(PORT, HOST, () => {
-  console.log("\n========================================");
-  console.log("GENERATE GOOGLE REFRESH TOKEN");
-  console.log("========================================");
-
-  console.log("\nRedirect URI:", REDIRECT_URI);
-  console.log("\nBuka URL berikut di browser:\n");
+  console.log("Buka URL berikut untuk melakukan otorisasi Google:\n");
   console.log(authUrl);
-
-  console.log("\nMenunggu otorisasi Google...");
-  console.log("Batas waktu: 5 menit.");
+  console.log("\nBatas waktu otorisasi: 5 menit.");
 });

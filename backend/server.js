@@ -40,11 +40,8 @@ async function startServer() {
 
   await pool.query("SELECT 1");
 
-  console.log("PostgreSQL connected.");
-
   server = app.listen(PORT, HOST, () => {
     console.log(`Monitoring PSN API berjalan pada port ${PORT}.`);
-    console.log(`Environment: ${process.env.NODE_ENV || "development"}`);
   });
 
   server.on("error", (error) => {
@@ -59,10 +56,8 @@ async function shutdown(signal, exitCode = 0) {
 
   isShuttingDown = true;
 
-  console.log(`\n${signal} diterima. Menghentikan server...`);
-
   const forceShutdown = setTimeout(() => {
-    console.error("Batas waktu shutdown terlampaui.");
+    console.error(`Batas waktu shutdown terlampaui (${signal}).`);
     process.exit(1);
   }, 10000);
 
@@ -79,13 +74,9 @@ async function shutdown(signal, exitCode = 0) {
           resolve();
         });
       });
-
-      console.log("HTTP server berhasil dihentikan.");
     }
 
     await pool.end();
-
-    console.log("Koneksi PostgreSQL berhasil ditutup.");
 
     clearTimeout(forceShutdown);
 

@@ -6,6 +6,7 @@ import {
   ListChecks,
   FileText,
   FileSpreadsheet,
+  FileArchive,
   CheckCircle2,
 } from "lucide-react";
 import { apiRequest, API_URL } from "../../services/api";
@@ -17,21 +18,13 @@ function Dialog({ jenis, title, onClose }) {
     [filter, setFilter] = useState({}),
     [awal, setAwal] = useState(""),
     [akhir, setAkhir] = useState(""),
-    [format, setFormat] = useState("xlsx"),
+    [format, setFormat] = useState(jenis === "dokumentasi" ? "pdf" : "xlsx"),
     [meta, setMeta] = useState(null),
     [preview, setPreview] = useState(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
-  const pdfItems = [
-    ["ringkasan", "Ringkasan data pemeriksaan"],
-    ["peta", "Peta sebaran ABJ"],
-    ["rekap", "Tabel rekapitulasi ABJ per RW"],
-    ["abj", "Grafik perkembangan ABJ"],
-    ["psn", "Grafik pemeriksaan PSN"],
-    ["ranking", "Grafik peringkat temuan jentik per RW"],
-    ["kategori", "Grafik kategori lokasi temuan"],
-  ];
-  const [pdfOptions, setPdfOptions] = useState(() => pdfItems.map(([k]) => k));
+  const dokumentasi = jenis === "dokumentasi";
+  const batas = meta?.limit || 10000;
   const hierarchical = ["wilayah", "jumantik"].includes(jenis);
   const chosenRw = filter.rw?.length === 1 ? filter.rw[0] : null;
   const all = scope === "all",
@@ -148,9 +141,6 @@ function Dialog({ jenis, title, onClose }) {
         body: JSON.stringify({
           ...JSON.parse(body),
           format,
-          ...(jenis === "pemeriksaan" && format === "pdf"
-            ? { pdfOptions }
-            : {}),
         }),
       });
       if (!response.ok) {
@@ -371,12 +361,20 @@ function Dialog({ jenis, title, onClose }) {
         </section>
         <fieldset disabled={busy}>
           <legend>Format File</legend>
-          <div className="modal-ekspor-formats">
-            {[
-              ["xlsx", "Excel", FileSpreadsheet],
-              ["pdf", "PDF", FileText],
-              ["csv", "CSV", FileText],
-            ].map(([v, t, Icon]) => (
+          <div
+            className={`modal-ekspor-formats${dokumentasi ? " modal-ekspor-formats-dua" : ""}`}
+          >
+            {(dokumentasi
+              ? [
+                  ["pdf", "PDF", FileText],
+                  ["zip", "ZIP", FileArchive],
+                ]
+              : [
+                  ["xlsx", "Excel", FileSpreadsheet],
+                  ["pdf", "PDF", FileText],
+                  ["csv", "CSV", FileText],
+                ]
+            ).map(([v, t, Icon]) => (
               <button
                 type="button"
                 key={v}
@@ -399,50 +397,24 @@ function Dialog({ jenis, title, onClose }) {
           </div>
         </fieldset>
         {jenis === "pemeriksaan" && format === "pdf" && (
-          <fieldset disabled={busy} className="modal-ekspor-pdf-options">
-            <legend>Isi Tambahan PDF</legend>
-            <label>
-              <input
-                type="checkbox"
-                checked={pdfOptions.length === pdfItems.length}
-                onChange={(e) =>
-                  setPdfOptions(
-                    e.target.checked ? pdfItems.map(([k]) => k) : [],
-                  )
-                }
-              />
-              Pilih semua
-            </label>
-            {pdfItems.map(([k, t]) => (
-              <label key={k}>
-                <input
-                  type="checkbox"
-                  checked={pdfOptions.includes(k)}
-                  onChange={(e) =>
-                    setPdfOptions((old) =>
-                      e.target.checked
-                        ? [...old, k]
-                        : old.filter((v) => v !== k),
-                    )
-                  }
-                />
-                {t}
-              </label>
-            ))}
-            <label>
-              <input type="checkbox" checked disabled />
-              Detail data pemeriksaan
-            </label>
-            <p className="modal-ekspor-note">
-              Peta menggunakan periode terakhir yang memiliki laporan disetujui.
-              Grafik mengikuti seluruh rentang ekspor.
-            </p>
-          </fieldset>
+          <p className="modal-ekspor-note">
+            Peta menggunakan periode terakhir yang memiliki laporan disetujui.
+            Grafik mengikuti seluruh rentang ekspor.
+          </p>
+        )}
+        {dokumentasi && (
+          <p className="modal-ekspor-note">
+            {format === "pdf"
+              ? "Dokumentasi kegiatan beserta foto."
+              : "Arsip foto asli dikelompokkan berdasarkan RW dan tanggal pemeriksaan."}{" "}
+            Persempit filter apabila ukuran file terlalu besar.
+          </p>
         )}
         <p className="modal-ekspor-note">
-          Ekspor tidak dibatasi pagination. Maksimal 10.000 data per file.
+          Ekspor tidak dibatasi pagination. Maksimal{" "}
+          {batas.toLocaleString("id-ID")} data per file.
         </p>
-        {(error || invalid || count > 10000) && (
+        {(error || invalid || count > batas) && (
           <p role="alert" className="modal-ekspor-error">
             {error ||
               (invalid ? "Periksa pilihan filter." : "Persempit filter.")}
@@ -455,7 +427,7 @@ function Dialog({ jenis, title, onClose }) {
         </button>
         <button
           type="button"
-          disabled={busy || invalid || !count || count > 10000 || !!error}
+          disabled={busy || invalid || !count || count > batas || !!error}
           onClick={download}
         >
           <Download size={16} />

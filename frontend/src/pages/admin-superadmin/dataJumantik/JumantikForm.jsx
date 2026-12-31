@@ -115,8 +115,8 @@ export default function JumantikForm({
       jabatan: form.jabatan,
       nama_lengkap: form.nama_lengkap.trim(),
       jenis_kelamin: form.jenis_kelamin,
-      rw_id: Number(form.rw_id),
-      rt_id: form.rt_id ? Number(form.rt_id) : null,
+      rw_id: form.rw_id,
+      rt_id: form.rt_id || null,
       nomor_hp: form.nomor_hp.trim(),
       tanggal_bergabung: form.tanggal_bergabung,
       status: form.status,
@@ -315,7 +315,7 @@ export default function JumantikForm({
                     onChange={updateForm}
                     disabled={!form.rw_id}
                   >
-                    <option value="">Pilih RT</option>
+                    <option value="">Tidak memilih RT (opsional)</option>
 
                     {filteredRt.map((rt) => (
                       <option key={rt.id_wilayah_rt} value={rt.id_wilayah_rt}>

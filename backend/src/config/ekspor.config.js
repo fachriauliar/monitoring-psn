@@ -29,7 +29,7 @@ const configs = {
     modul: "data_pengguna",
   },
   jumantik: {
-    sql: `SELECT j.nama_lengkap,j.jenis_kelamin,j.nomor_hp,j.jabatan,j.status,j.tanggal_bergabung,j.created_at,j.updated_at,${rw} AS rw,rt.nomor_rt AS rt FROM jumantik j JOIN wilayah_rt rt ON rt.id_wilayah_rt=j.rt_id JOIN wilayah_rw rw ON rw.id_wilayah_rw=rt.id_wilayah_rw`,
+    sql: `SELECT j.nama_lengkap,j.jenis_kelamin,j.nomor_hp,j.jabatan,j.status,j.tanggal_bergabung,j.created_at,j.updated_at,${rw} AS rw,rt.nomor_rt AS rt FROM jumantik j LEFT JOIN wilayah_rt rt ON rt.id_wilayah_rt=j.rt_id AND rt.id_wilayah_rw=j.rw_id JOIN wilayah_rw rw ON rw.id_wilayah_rw=j.rw_id`,
     fields: {
       nama_lengkap: "Nama",
       jenis_kelamin: "Jenis kelamin",

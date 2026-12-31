@@ -1,14 +1,5 @@
 // Mengatur validasi permintaan, otorisasi dan pemilihan format ekspor.
 const { analisis } = require("../services/grafikEkspor.service");
-const PDF_OPTIONS = [
-  "ringkasan",
-  "peta",
-  "rekap",
-  "abj",
-  "psn",
-  "ranking",
-  "kategori",
-];
 const { configs, limit } = require("../config/ekspor.config");
 const {
   date,
@@ -21,6 +12,10 @@ const {
   sendWilayah,
   sendPemeriksaan,
 } = require("../services/formatEkspor.service");
+const {
+  sendDokumentasi,
+  BATAS_DOKUMENTASI,
+} = require("../services/dokumentasiEkspor.service");
 const { catatAktivitasAman } = require("../services/riwayatAktivitas.service");
 
 async function prosesEkspor(req, res, next, metadataOnly) {
@@ -40,13 +35,9 @@ async function prosesEkspor(req, res, next, metadataOnly) {
       filter = {},
       awal = "",
       akhir = "",
-      format = "xlsx",
-      pdfOptions = PDF_OPTIONS,
+      format = jenis === "dokumentasi" ? "pdf" : "xlsx",
     } = req.body || {};
     if (
-      !Array.isArray(pdfOptions) ||
-      pdfOptions.some((v) => !PDF_OPTIONS.includes(v)) ||
-      pdfOptions.length > 7 ||
       !filter ||
       typeof filter !== "object" ||
       Array.isArray(filter) ||
@@ -63,7 +54,9 @@ async function prosesEkspor(req, res, next, metadataOnly) {
           (v && (!/^\d{4}-\d{2}-\d{2}$/.test(v) || date(v) !== v)),
       ) ||
       (awal && akhir && awal > akhir) ||
-      !["xlsx", "pdf", "csv"].includes(format)
+      !(
+        jenis === "dokumentasi" ? ["pdf", "zip"] : ["xlsx", "pdf", "csv"]
+      ).includes(format)
     )
       return res
         .status(400)
@@ -73,11 +66,16 @@ async function prosesEkspor(req, res, next, metadataOnly) {
       awal,
       akhir,
     });
-    if (metadataOnly) return res.json({ success: true, data: metadata });
-    if (!selected.length || selected.length > limit)
+    const batas = jenis === "dokumentasi" ? BATAS_DOKUMENTASI : limit;
+    if (metadataOnly)
+      return res.json({ success: true, data: { ...metadata, limit: batas } });
+    if (!selected.length || selected.length > batas)
       return res
         .status(400)
-        .json({ success: false, message: "Jumlah data harus 1–10.000." });
+        .json({
+          success: false,
+          message: `Jumlah data harus 1–${batas.toLocaleString("id-ID")}.`,
+        });
     const { headers, records } = susunDataEkspor(c, selected);
     const filename = `ekspor-${jenis}-${new Date().toISOString().slice(0, 10)}`;
     await catatAktivitasAman({
@@ -86,6 +84,16 @@ async function prosesEkspor(req, res, next, metadataOnly) {
       aktivitas: "Permintaan Ekspor Data",
       keterangan: `${jenis}: ${selected.length} data, format ${format}`,
     });
+    if (jenis === "dokumentasi")
+      return await sendDokumentasi(
+        res,
+        format,
+        selected,
+        headers,
+        records,
+        filename,
+        { awal, akhir },
+      );
     if (jenis === "wilayah")
       return await sendWilayah(res, format, susunWilayah(selected), filename);
     // PDF pemeriksaan memiliki analisis visual; format lain tetap memakai tabel.
@@ -101,7 +109,6 @@ async function prosesEkspor(req, res, next, metadataOnly) {
           awal || metadata.awal,
           akhir || metadata.akhir,
         ),
-        pdfOptions,
       );
     return await sendExport(res, format, headers, records, filename, jenis);
   } catch (e) {

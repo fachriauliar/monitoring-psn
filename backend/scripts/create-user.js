@@ -17,18 +17,21 @@ async function main() {
 
   const allowedRoles = ["admin", "superadmin"];
 
+  // Validasi data pengguna.
   if (!nama || !email || !password || password.length < 8) {
     throw new Error(
       "Nama, email, dan password wajib diisi. Password minimal 8 karakter.",
     );
   }
 
+  // Validasi role pengguna.
   if (!allowedRoles.includes(role)) {
     throw new Error(
       "Role harus admin atau superadmin. Isi INITIAL_USER_ROLE di .env.",
     );
   }
 
+  // Memeriksa ketersediaan akun.
   const exists = await pool.query(
     `SELECT id_pengguna
      FROM pengguna
@@ -37,18 +40,21 @@ async function main() {
   );
 
   if (exists.rowCount > 0) {
-    console.log("Akun dengan email tersebut sudah ada. Tidak ada perubahan.");
+    console.log("Akun sudah tersedia. Tidak ada perubahan.");
     return;
   }
 
+  // Validasi konfigurasi bcrypt.
   const rounds = Number(process.env.BCRYPT_ROUNDS || 12);
 
   if (!Number.isInteger(rounds) || rounds < 10 || rounds > 15) {
     throw new Error("BCRYPT_ROUNDS harus berupa angka antara 10 sampai 15.");
   }
 
+  // Membuat hash password.
   const hash = await bcrypt.hash(password, rounds);
 
+  // Menyimpan akun pengguna.
   await pool.query(
     `INSERT INTO pengguna (
       nama_lengkap,
@@ -71,8 +77,6 @@ async function main() {
   );
 
   console.log(`Akun ${role} berhasil dibuat.`);
-  console.log(`Email: ${email}`);
-  console.log("Password awal harus diganti setelah login pertama.");
 }
 
 main()

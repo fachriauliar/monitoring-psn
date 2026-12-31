@@ -21,7 +21,7 @@ const baseSelect = `
     j.jenis_kelamin,
     j.nomor_hp,
     j.rt_id,
-    rt.id_wilayah_rw AS rw_id,
+    j.rw_id,
     rt.nomor_rt,
     rw.nomor_rw,
     j.tanggal_bergabung,
@@ -31,10 +31,11 @@ const baseSelect = `
     j.created_at,
     j.updated_at
   FROM jumantik j
-  JOIN wilayah_rt rt
+  LEFT JOIN wilayah_rt rt
     ON rt.id_wilayah_rt = j.rt_id
+    AND rt.id_wilayah_rw = j.rw_id
   JOIN wilayah_rw rw
-    ON rw.id_wilayah_rw = rt.id_wilayah_rw
+    ON rw.id_wilayah_rw = j.rw_id
 `;
 
 // ======================================================
@@ -251,6 +252,9 @@ const detail = async (req, res, next) => {
 // VALIDASI DATA JUMANTIK
 // ======================================================
 
+const isEmptyRt = (value) =>
+  value == null || (typeof value === "string" && value.trim() === "");
+
 const validatePayload = (body) => {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return "Data Jumantik tidak valid.";
@@ -260,7 +264,6 @@ const validatePayload = (body) => {
     "jabatan",
     "nama_lengkap",
     "jenis_kelamin",
-    "rt_id",
     "rw_id",
     "nomor_hp",
     "tanggal_bergabung",
@@ -299,8 +302,12 @@ const validatePayload = (body) => {
     return "Jenis kelamin tidak valid.";
   }
 
-  if (!isValidId(body.rt_id) || !isValidId(body.rw_id)) {
-    return "Wilayah RT atau RW tidak valid.";
+  if (!isValidId(body.rw_id)) {
+    return "Wilayah RW tidak valid.";
+  }
+
+  if (!isEmptyRt(body.rt_id) && !isValidId(body.rt_id)) {
+    return "Wilayah RT tidak valid.";
   }
 
   if (!isValidDate(body.tanggal_bergabung)) {
@@ -334,7 +341,7 @@ const validatePayload = (body) => {
 
 const normalizePayload = (body) => {
   return {
-    rt_id: String(body.rt_id).trim(),
+    rt_id: isEmptyRt(body.rt_id) ? null : String(body.rt_id).trim(),
     rw_id: String(body.rw_id).trim(),
     jabatan: body.jabatan,
     nama_lengkap: normalizeText(body.nama_lengkap),
@@ -352,6 +359,19 @@ const normalizePayload = (body) => {
 // ======================================================
 
 const ensureRtInRw = async (client, rtId, rwId) => {
+  // Jika RT kosong, cukup pastikan RW tersedia.
+  if (rtId === null) {
+    const { rows } = await client.query(
+      `SELECT id_wilayah_rw, nomor_rw, NULL AS nomor_rt
+       FROM wilayah_rw
+       WHERE id_wilayah_rw = $1
+       FOR SHARE`,
+      [rwId],
+    );
+
+    return rows[0] || null;
+  }
+
   const { rows } = await client.query(
     `
       SELECT
@@ -428,9 +448,12 @@ const create = async (req, res, next) => {
         req,
         res,
         aktivitas,
-        message: "RT tidak sesuai dengan RW yang dipilih.",
+        message:
+          rt_id === null
+            ? "Wilayah RW tidak ditemukan."
+            : "RT tidak sesuai dengan RW yang dipilih.",
         keterangan:
-          "Penambahan data Jumantik gagal karena RT tidak sesuai dengan RW.",
+          "Penambahan data Jumantik gagal karena wilayah tidak valid.",
       });
     }
 
@@ -442,6 +465,7 @@ const create = async (req, res, next) => {
           nama_lengkap,
           jenis_kelamin,
           rt_id,
+          rw_id,
           nomor_hp,
           tanggal_bergabung,
           status,
@@ -458,7 +482,8 @@ const create = async (req, res, next) => {
           $6,
           $7,
           $8,
-          $9
+          $9,
+          $10
         )
 
         RETURNING
@@ -471,6 +496,7 @@ const create = async (req, res, next) => {
         nama_lengkap,
         jenis_kelamin,
         rt_id,
+        rw_id,
         nomor_hp,
         tanggal_bergabung,
         status,
@@ -482,6 +508,10 @@ const create = async (req, res, next) => {
     const dataJumantik = result.rows[0];
 
     const kodeJumantik = formatKodeJumantik(dataJumantik.id);
+    const namaWilayah =
+      wilayah.nomor_rt == null
+        ? `RW ${wilayah.nomor_rw} (tanpa RT)`
+        : `RT ${wilayah.nomor_rt}/RW ${wilayah.nomor_rw}`;
 
     // Mencatat riwayat aktivitas dalam transaksi.
     await catatAktivitasJumantik({
@@ -490,7 +520,7 @@ const create = async (req, res, next) => {
       keterangan:
         `Menambahkan data Jumantik ${kodeJumantik} ` +
         `dengan jabatan ${dataJumantik.jabatan} ` +
-        `di RT ${wilayah.nomor_rt}/RW ${wilayah.nomor_rw} ` +
+        `di ${namaWilayah} ` +
         `dengan status ${dataJumantik.status}.`,
       status: STATUS_AKTIVITAS.BERHASIL,
       idReferensi: dataJumantik.id,
@@ -601,10 +631,13 @@ const update = async (req, res, next) => {
         req,
         res,
         aktivitas,
-        message: "RT tidak sesuai dengan RW yang dipilih.",
+        message:
+          rt_id === null
+            ? "Wilayah RW tidak ditemukan."
+            : "RT tidak sesuai dengan RW yang dipilih.",
         keterangan:
           `Perubahan data Jumantik ${formatKodeJumantik(id)} ` +
-          "gagal karena RT tidak sesuai dengan RW.",
+          "gagal karena wilayah tidak valid.",
         idReferensi: id,
       });
     }
@@ -618,6 +651,7 @@ const update = async (req, res, next) => {
           nama_lengkap,
           jenis_kelamin,
           rt_id,
+          rw_id,
           nomor_hp,
           tanggal_bergabung::text AS tanggal_bergabung,
           status,
@@ -663,14 +697,15 @@ const update = async (req, res, next) => {
           nama_lengkap = $2,
           jenis_kelamin = $3,
           rt_id = $4,
-          nomor_hp = $5,
-          tanggal_bergabung = $6,
-          status = $7,
-          alamat_lengkap = $8,
-          keterangan = $9,
+          rw_id = $5,
+          nomor_hp = $6,
+          tanggal_bergabung = $7,
+          status = $8,
+          alamat_lengkap = $9,
+          keterangan = $10,
           updated_at = NOW()
 
-        WHERE id = $10
+        WHERE id = $11
 
         RETURNING
           id,
@@ -678,6 +713,7 @@ const update = async (req, res, next) => {
           nama_lengkap,
           jenis_kelamin,
           rt_id,
+          rw_id,
           nomor_hp,
           tanggal_bergabung::text AS tanggal_bergabung,
           status,
@@ -689,6 +725,7 @@ const update = async (req, res, next) => {
         nama_lengkap,
         jenis_kelamin,
         rt_id,
+        rw_id,
         nomor_hp,
         tanggal_bergabung,
         status,
@@ -705,7 +742,8 @@ const update = async (req, res, next) => {
       jabatan: "jabatan",
       nama_lengkap: "nama lengkap",
       jenis_kelamin: "jenis kelamin",
-      rt_id: "wilayah RT/RW",
+      rt_id: "wilayah RT",
+      rw_id: "wilayah RW",
       nomor_hp: "nomor HP",
       tanggal_bergabung: "tanggal bergabung",
       status: "status",
@@ -745,9 +783,16 @@ const update = async (req, res, next) => {
     }
 
     // Menambahkan informasi perpindahan wilayah.
-    if (String(dataSebelum.rt_id) !== String(dataSesudah.rt_id)) {
-      deskripsiAktivitas +=
-        ` Wilayah baru: RT ${wilayah.nomor_rt}` + `/RW ${wilayah.nomor_rw}.`;
+    if (
+      String(dataSebelum.rt_id ?? "") !== String(dataSesudah.rt_id ?? "") ||
+      String(dataSebelum.rw_id ?? "") !== String(dataSesudah.rw_id ?? "")
+    ) {
+      const namaWilayah =
+        wilayah.nomor_rt == null
+          ? `RW ${wilayah.nomor_rw} (tanpa RT)`
+          : `RT ${wilayah.nomor_rt}/RW ${wilayah.nomor_rw}`;
+
+      deskripsiAktivitas += ` Wilayah baru: ${namaWilayah}.`;
     }
 
     // Mencatat riwayat aktivitas dalam transaksi.

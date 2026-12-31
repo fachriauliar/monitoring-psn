@@ -5,19 +5,6 @@ const cors = require("cors");
 const helmet = require("helmet");
 const path = require("path");
 
-// Database configuration
-const dbUrl = process.env.DATABASE_URL;
-
-console.log("DATABASE_URL tersedia:", Boolean(dbUrl));
-
-if (dbUrl) {
-  try {
-    console.log("Database hostname:", new URL(dbUrl).hostname);
-  } catch {
-    console.error("Format DATABASE_URL tidak valid.");
-  }
-}
-
 // Routes
 const authRoutes = require("./src/routes/auth.routes");
 const dashboardRoutes = require("./src/routes/dashboard.routes");
@@ -32,6 +19,7 @@ const wilayahRoutes = require("./src/routes/wilayah.routes");
 const jumantikRoutes = require("./src/routes/jumantik.routes");
 const kontenRoutes = require("./src/routes/konten.routes");
 const riwayatAktivitasRoutes = require("./src/routes/riwayatAktivitas.routes");
+const eksporRoutes = require("./src/routes/ekspor.routes");
 
 const { notFound, errorHandler } = require("./src/middlewares/errorHandler");
 
@@ -126,7 +114,7 @@ app.use("/api/jumantik", jumantikRoutes);
 app.use("/api/konten", kontenRoutes);
 
 app.use("/api/riwayat-aktivitas", riwayatAktivitasRoutes);
-app.use("/api/ekspor", require("./src/routes/ekspor.routes"));
+app.use("/api/ekspor", eksporRoutes);
 
 // Error handling
 app.use(notFound);
