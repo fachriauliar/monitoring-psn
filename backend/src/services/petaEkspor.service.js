@@ -11,45 +11,88 @@ const URL =
 // MENGAMBIL DATA BATAS RW
 // =====================================================
 
+const URL =
+  "https://gis-dpmptsp.jakarta.go.id/arcgis/rest/services/Hosted/ADMINISTRASI_AR_RW/FeatureServer/18/query?where=UPPER(wadmkd)%20LIKE%20%27%25SRENGSENG%20SAWAH%25%27&outFields=*&returnGeometry=true&outSR=4326&f=geojson";
+
+// Cache dalam memory untuk instance backend yang sama.
+let cachedFeatures = null;
+let cacheTime = 0;
+
+const CACHE_DURATION = 24 * 60 * 60 * 1000;
+
+// =====================================================
+// AMBIL DATA GIS DENGAN RETRY
+// =====================================================
+
 async function getPeta() {
-  const start = Date.now();
+  const now = Date.now();
 
-  try {
-    console.log("[PETA PDF] Memulai request GIS...");
-
-    const res = await fetch(URL, {
-      signal: AbortSignal.timeout(20000),
-    });
-
-    console.log("[PETA PDF] HTTP Status:", res.status);
-
-    if (!res.ok) {
-      throw new Error(`GIS HTTP Error: ${res.status}`);
-    }
-
-    const data = await res.json();
-
-    console.log("[PETA PDF] Jumlah fitur:", data.features?.length);
-    console.log("[PETA PDF] Durasi:", Date.now() - start, "ms");
-
-    if (data.error) {
-      throw new Error(data.error.message);
-    }
-
-    if (!data.features?.length) {
-      throw new Error("Data GIS kosong.");
-    }
-
-    return data.features;
-  } catch (error) {
-    console.error("[PETA PDF] ERROR:", {
-      message: error.message,
-      code: error.cause?.code,
-      elapsed: Date.now() - start,
-    });
-
-    throw error;
+  // Gunakan cache jika masih berlaku.
+  if (cachedFeatures && now - cacheTime < CACHE_DURATION) {
+    console.log("[PETA PDF] Menggunakan cache GIS.");
+    return cachedFeatures;
   }
+
+  let lastError;
+
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      console.log(`[PETA PDF] Request GIS percobaan ${attempt}/3`);
+
+      const response = await fetch(URL, {
+        signal: AbortSignal.timeout(25000),
+        headers: {
+          Accept: "application/geo+json, application/json",
+          "User-Agent": "Monitoring-PSN/1.0",
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error(`GIS HTTP Error: ${response.status}`);
+      }
+
+      const data = await response.json();
+
+      if (data.error) {
+        throw new Error(data.error.message || "GIS API Error");
+      }
+
+      if (!data.features?.length) {
+        throw new Error("Data GIS kosong.");
+      }
+
+      // Simpan hasil berhasil.
+      cachedFeatures = data.features;
+      cacheTime = Date.now();
+
+      console.log(
+        `[PETA PDF] GIS berhasil. Jumlah fitur: ${data.features.length}`,
+      );
+
+      return cachedFeatures;
+    } catch (error) {
+      lastError = error;
+
+      console.error(
+        `[PETA PDF] Percobaan ${attempt} gagal:`,
+        error.message,
+        error.cause?.code || "",
+      );
+
+      if (attempt < 3) {
+        await new Promise((resolve) => setTimeout(resolve, attempt * 1500));
+      }
+    }
+  }
+
+  // Jika request gagal, gunakan cache lama jika tersedia.
+  if (cachedFeatures) {
+    console.warn("[PETA PDF] GIS gagal. Menggunakan cache lama.");
+
+    return cachedFeatures;
+  }
+
+  throw lastError || new Error("GIS tidak tersedia.");
 }
 
 // =====================================================
