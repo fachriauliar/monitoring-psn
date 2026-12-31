@@ -2,12 +2,13 @@ const { Pool } = require("pg");
 
 const isNeon = Boolean(process.env.DATABASE_URL);
 
+// Konfigurasi koneksi PostgreSQL.
 const pool = new Pool(
   isNeon
     ? {
         connectionString: process.env.DATABASE_URL,
         ssl: {
-          rejectUnauthorized: false,
+          rejectUnauthorized: true,
         },
         max: 3,
         idleTimeoutMillis: 10000,
@@ -27,10 +28,12 @@ const pool = new Pool(
       },
 );
 
+// Menangani kesalahan koneksi pada connection pool.
 pool.on("error", (error) => {
   console.error("Unexpected PostgreSQL pool error:", error.message);
 });
 
+// Menjalankan query PostgreSQL.
 async function query(text, params) {
   return pool.query(text, params);
 }

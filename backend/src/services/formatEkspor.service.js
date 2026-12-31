@@ -1,4 +1,5 @@
 const layout = require("./layoutPdf.service");
+
 async function sendExport(
   res,
   format,
@@ -53,7 +54,7 @@ async function sendExport(
     return res.send(Buffer.from(buffer));
   }
   if (format !== "pdf") throw new Error("Format ekspor tidak valid.");
-  const PDFDocument = require("pdfkit");
+  const PDFDocument = require("../config/pdfkit");
   const doc = new PDFDocument({ size: "A4", margin: 36, bufferPages: true });
   const chunks = [];
   const done = new Promise((resolve, reject) => {
@@ -84,8 +85,6 @@ async function sendExport(
   });
   return res.send(buffer);
 }
-module.exports = { sendExport };
-
 async function sendWilayah(res, format, sections, filename) {
   const send = (buffer, ext, type) => {
     res.set({
@@ -148,7 +147,7 @@ async function sendWilayah(res, format, sections, filename) {
     );
   }
   if (format !== "pdf") throw new Error("Format ekspor tidak valid.");
-  const PDFDocument = require("pdfkit");
+  const PDFDocument = require("../config/pdfkit");
   const doc = new PDFDocument({ size: "A4", margin: 36, bufferPages: true });
   const chunks = [];
   const done = new Promise((resolve, reject) => {
@@ -175,20 +174,10 @@ async function sendWilayah(res, format, sections, filename) {
   doc.end();
   return send(await done, "pdf", "application/pdf");
 }
-module.exports.sendWilayah = sendWilayah;
-
 // Menyusun PDF pemeriksaan dengan margin, kartu statistik, tabel dan detail dua kolom.
 async function sendPemeriksaan(res, headers, records, filename, a, options) {
-  const PDFDocument = require("pdfkit");
-  const {
-    heading,
-    chart,
-    ranking,
-    donut,
-    colors,
-    fmt,
-    day,
-  } = require("./grafikEkspor.service");
+  const PDFDocument = require("../config/pdfkit");
+  const { chart, ranking, donut, fmt, day } = require("./grafikEkspor.service");
   const { drawPeta } = require("./petaEkspor.service");
   const doc = new PDFDocument({ size: "A4", margin: 36, bufferPages: true });
   const chunks = [];
@@ -344,4 +333,8 @@ async function sendPemeriksaan(res, headers, records, filename, a, options) {
   });
   return res.send(buffer);
 }
-module.exports.sendPemeriksaan = sendPemeriksaan;
+module.exports = {
+  sendExport,
+  sendWilayah,
+  sendPemeriksaan,
+};
