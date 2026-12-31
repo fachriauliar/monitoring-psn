@@ -31,8 +31,8 @@ const authUrl = oauth2Client.generateAuthUrl({
   prompt: "consent",
   state,
   scope: [
-    "https://www.googleapis.com/auth/spreadsheets",
-    "https://www.googleapis.com/auth/drive",
+    "https://www.googleapis.com/auth/spreadsheets.readonly",
+    "https://www.googleapis.com/auth/drive.readonly",
   ],
 });
 
