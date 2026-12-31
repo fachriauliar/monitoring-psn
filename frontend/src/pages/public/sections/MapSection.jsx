@@ -4,8 +4,9 @@ import "leaflet/dist/leaflet.css";
 import SectionTitle from "./SectionTitle";
 import { apiRequest } from "../../../services/api";
 
-const URL =
-  "https://gis-dpmptsp.jakarta.go.id/arcgis/rest/services/Hosted/ADMINISTRASI_AR_RW/FeatureServer/18/query?where=UPPER(wadmkd)%20LIKE%20%27%25SRENGSENG%20SAWAH%25%27&outFields=*&returnGeometry=true&outSR=4326&f=geojson";
+/* Endpoint GeoJSON dari backend */
+
+const GEOJSON_ENDPOINT = "/api/wilayah/geojson";
 
 /* Pengaturan warna zona ABJ */
 
@@ -145,6 +146,8 @@ function friday() {
   return date.toISOString().slice(0, 10);
 }
 
+/* Format periode */
+
 function formatPeriod(period) {
   const start = new Date(`${period}T00:00:00Z`);
   const end = new Date(start);
@@ -172,6 +175,8 @@ function formatNumber(value) {
   });
 }
 
+/* Format persentase */
+
 function formatPercentage(value) {
   if (zone(value).className === "kosong") {
     return "—";
@@ -183,7 +188,7 @@ function formatPercentage(value) {
   })}%`;
 }
 
-/* Style polygon */
+/* Style polygon berdasarkan status ABJ */
 
 function getPolygonStyle(feature, rows, selectedRW, hoveredRW) {
   const rw = normalize(feature?.properties?.wadmrw);
@@ -249,14 +254,12 @@ export default function MapSection() {
     const timer = setInterval(tick, 1000);
 
     window.addEventListener("focus", tick);
-
     document.addEventListener("visibilitychange", tick);
 
     return () => {
       clearInterval(timer);
 
       window.removeEventListener("focus", tick);
-
       document.removeEventListener("visibilitychange", tick);
     };
   }, []);
@@ -327,7 +330,6 @@ export default function MapSection() {
     };
 
     window.addEventListener("focus", refresh);
-
     document.addEventListener("visibilitychange", refresh);
 
     return () => {
@@ -336,12 +338,11 @@ export default function MapSection() {
       clearInterval(timer);
 
       window.removeEventListener("focus", refresh);
-
       document.removeEventListener("visibilitychange", refresh);
     };
   }, [period]);
 
-  /* Memperbarui warna ketika data berubah */
+  /* Memperbarui warna ketika data atau wilayah terpilih berubah */
 
   useEffect(() => {
     dataRef.current = rows;
@@ -376,8 +377,6 @@ export default function MapSection() {
       return;
     }
 
-    const controller = new AbortController();
-
     let active = true;
 
     setLoading(true);
@@ -394,11 +393,15 @@ export default function MapSection() {
 
     mapRef.current = map;
 
+    /* Basemap OpenStreetMap */
+
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: "&copy; OpenStreetMap contributors",
       maxZoom: 19,
       noWrap: true,
     }).addTo(map);
+
+    /* Memantau perubahan ukuran container */
 
     const observer = new ResizeObserver(() => {
       map.invalidateSize({
@@ -407,6 +410,8 @@ export default function MapSection() {
     });
 
     observer.observe(mapContainerRef.current);
+
+    /* Memperbarui style polygon */
 
     const updatePolygonStyles = () => {
       if (!layerRef.current) {
@@ -425,25 +430,28 @@ export default function MapSection() {
       });
     };
 
+    /* Mengambil GeoJSON dari backend */
+
     async function loadMap() {
       try {
-        const response = await fetch(URL, {
-          signal: controller.signal,
+        const data = await apiRequest(GEOJSON_ENDPOINT, {
+          method: "GET",
         });
-
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
-        }
-
-        const data = await response.json();
-
-        if (!data.features?.length) {
-          throw new Error("Data batas RW tidak ditemukan.");
-        }
 
         if (!active) {
           return;
         }
+
+        if (
+          !data ||
+          data.type !== "FeatureCollection" ||
+          !Array.isArray(data.features) ||
+          data.features.length === 0
+        ) {
+          throw new Error("Data batas RW tidak ditemukan atau tidak valid.");
+        }
+
+        /* Membuat layer GeoJSON */
 
         const layer = L.geoJSON(data, {
           style: (feature) =>
@@ -505,7 +513,14 @@ export default function MapSection() {
           },
         }).addTo(map);
 
+        if (!active) {
+          map.removeLayer(layer);
+          return;
+        }
+
         layerRef.current = layer;
+
+        /* Menyesuaikan tampilan peta dengan batas wilayah */
 
         const bounds = layer.getBounds();
 
@@ -518,9 +533,11 @@ export default function MapSection() {
           map.setMinZoom(map.getZoom());
 
           map.setMaxBounds(bounds.pad(0.2));
+        } else {
+          throw new Error("Batas koordinat wilayah tidak valid.");
         }
       } catch (err) {
-        if (active && err.name !== "AbortError") {
+        if (active) {
           setError(err.message || "Gagal memuat peta wilayah.");
         }
       } finally {
@@ -532,14 +549,16 @@ export default function MapSection() {
 
     loadMap();
 
+    /* Membersihkan instance Leaflet */
+
     return () => {
       active = false;
 
-      controller.abort();
       observer.disconnect();
 
       layerRef.current = null;
       mapRef.current = null;
+
       hoveredRef.current = null;
 
       map.remove();

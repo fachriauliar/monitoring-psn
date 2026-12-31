@@ -1,3 +1,6 @@
+const fs = require("fs");
+const path = require("path");
+
 const { query, pool } = require("../config/database");
 
 const {
@@ -12,6 +15,11 @@ const {
 // ======================================================
 
 const MODUL = MODUL_AKTIVITAS.DATA_WILAYAH;
+
+const GEOJSON_PATH = path.resolve(
+  __dirname,
+  "../../data/batas-rw-srengseng-sawah.geojson",
+);
 
 const FIELD_RW = [
   "nomor_rw",
@@ -43,6 +51,7 @@ const RT_COLUMNS = [
 ];
 
 const RW_SELECT = RW_COLUMNS.map((field) => `rw.${field}`).join(", ");
+
 const RT_SELECT = RT_COLUMNS.map((field) => `rt.${field}`).join(", ");
 
 const RT_JSON = RT_COLUMNS.filter(
@@ -355,6 +364,7 @@ async function handleError(
   idReferensi = null,
 ) {
   let statusCode = error.statusCode || 500;
+
   let message = error.statusCode
     ? error.message
     : "Terjadi kesalahan pada sistem.";
@@ -401,6 +411,50 @@ async function handleError(
   return statusCode !== 500 || error.statusCode
     ? sendError(res, statusCode, message)
     : next(error);
+}
+
+// ======================================================
+// GET GEOJSON BATAS WILAYAH RW
+// GET /api/wilayah/geojson
+// ======================================================
+
+function getGeoJSONWilayah(req, res, next) {
+  try {
+    if (!fs.existsSync(GEOJSON_PATH)) {
+      return sendError(res, 404, "File GeoJSON batas wilayah tidak ditemukan.");
+    }
+
+    const fileContent = fs.readFileSync(GEOJSON_PATH, "utf8");
+
+    const geoJSON = JSON.parse(fileContent);
+
+    if (
+      !geoJSON ||
+      geoJSON.type !== "FeatureCollection" ||
+      !Array.isArray(geoJSON.features) ||
+      geoJSON.features.length === 0
+    ) {
+      return sendError(
+        res,
+        500,
+        "Data GeoJSON batas wilayah tidak valid atau kosong.",
+      );
+    }
+
+    // Mengirim FeatureCollection secara langsung
+    // agar dapat digunakan oleh Leaflet L.geoJSON().
+    res.set("Cache-Control", "public, max-age=86400");
+
+    return res.status(200).json(geoJSON);
+  } catch (error) {
+    console.error("[GEOJSON WILAYAH]", error.message);
+
+    if (error instanceof SyntaxError) {
+      return sendError(res, 500, "Format file GeoJSON tidak dapat dibaca.");
+    }
+
+    return next(error);
+  }
 }
 
 // ======================================================
@@ -821,4 +875,5 @@ module.exports = {
   createRt,
   updateRt,
   deleteRt,
+  getGeoJSONWilayah,
 };

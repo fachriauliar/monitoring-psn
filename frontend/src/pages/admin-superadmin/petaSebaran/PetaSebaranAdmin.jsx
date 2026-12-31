@@ -72,9 +72,7 @@ import "./PetaSebaranAdmin.css";
    KONFIGURASI PETA
 ========================================================== */
 
-const URL =
-  "https://gis-dpmptsp.jakarta.go.id/arcgis/rest/services/Hosted/ADMINISTRASI_AR_RW/FeatureServer/18/query?where=UPPER(wadmkd)%20LIKE%20%27%25SRENGSENG%20SAWAH%25%27&outFields=*&returnGeometry=true&outSR=4326&f=geojson";
-
+const GEOJSON_ENDPOINT = "/api/wilayah/geojson";
 const MAP_CENTER = [-6.35, 106.82];
 
 const MAP_ZOOM = 14.5;
@@ -689,15 +687,13 @@ export default function PetaSebaranAdmin() {
   }, [daftarRW, dataByRW, filterKondisi, perkembangan]);
 
   /* ========================================================
-     INISIALISASI PETA LEAFLET
-  ======================================================== */
+   INISIALISASI PETA LEAFLET
+======================================================== */
 
   useEffect(() => {
     if (!mapContainerRef.current) {
       return;
     }
-
-    const controller = new AbortController();
 
     let active = true;
     let observer = null;
@@ -760,33 +756,29 @@ export default function PetaSebaranAdmin() {
     }
 
     /* ======================================================
-       MEMUAT GEOJSON WILAYAH RW
-    ====================================================== */
+     MEMUAT GEOJSON WILAYAH RW DARI BACKEND
+  ====================================================== */
 
     async function loadGeoJSON() {
       try {
-        const response = await fetch(URL, {
-          signal: controller.signal,
+        const data = await apiRequest(GEOJSON_ENDPOINT, {
+          method: "GET",
         });
-
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
-        }
-
-        const data = await response.json();
-
-        if (data.error) {
-          throw new Error(
-            data.error.message || "Gagal mengambil data wilayah.",
-          );
-        }
-
-        if (!data.features?.length) {
-          throw new Error("Data batas wilayah RW tidak ditemukan.");
-        }
 
         if (!active) {
           return;
+        }
+
+        if (
+          !data ||
+          data.type !== "FeatureCollection" ||
+          !Array.isArray(data.features) ||
+          data.features.length === 0
+        ) {
+          throw new Error(
+            data?.message ||
+              "Data batas wilayah RW tidak ditemukan atau tidak valid.",
+          );
         }
 
         const daftarWilayah = new Set();
@@ -819,15 +811,21 @@ export default function PetaSebaranAdmin() {
             /* Memilih wilayah tanpa membuka popup */
 
             polygon.on("click", () => {
-              if (polygon.psnVisible === false) return;
+              if (polygon.psnVisible === false) {
+                return;
+              }
+
               setSelectedRW(rw);
             });
 
             polygon.on("mouseover", () => {
-              if (!polygon.psnStyle || polygon.psnVisible === false) return;
+              if (!polygon.psnStyle || polygon.psnVisible === false) {
+                return;
+              }
 
               polygon.setStyle({
                 weight: Math.max(polygon.psnStyle.weight, 3.5),
+
                 fillOpacity: Math.max(
                   polygon.psnStyle.fillOpacity,
                   MAP_OPACITY.hover,
@@ -843,19 +841,26 @@ export default function PetaSebaranAdmin() {
           },
         }).addTo(map);
 
+        if (!active) {
+          map.removeLayer(layer);
+          return;
+        }
+
         geoJsonRef.current = layer;
 
         const wilayah = [...daftarWilayah].sort(
           (a, b) => Number(a) - Number(b),
         );
 
-        if (wilayah.length) {
-          setDaftarRW(wilayah);
-
-          setSelectedRW((current) =>
-            wilayah.includes(current) ? current : wilayah[0],
-          );
+        if (!wilayah.length) {
+          throw new Error("Tidak ditemukan informasi nomor RW pada GeoJSON.");
         }
+
+        setDaftarRW(wilayah);
+
+        setSelectedRW((current) =>
+          wilayah.includes(current) ? current : wilayah[0],
+        );
 
         const bounds = layer.getBounds();
 
@@ -876,14 +881,17 @@ export default function PetaSebaranAdmin() {
           map.setMinZoom(Math.max(13, map.getZoom() - 1));
 
           /* Simpan posisi dan zoom awal peta */
+
           initialViewRef.current = {
             center: map.getCenter(),
             zoom: map.getZoom(),
           };
         }
       } catch (err) {
-        if (active && err.name !== "AbortError") {
-          setError(err.message || "Gagal memuat peta wilayah RW.");
+        if (active) {
+          console.error("[PETA SEBARAN] Gagal memuat GeoJSON:", err);
+
+          setError(err.message || "Gagal memuat batas wilayah RW dari server.");
         }
       } finally {
         if (active) {
@@ -898,8 +906,6 @@ export default function PetaSebaranAdmin() {
 
     return () => {
       active = false;
-
-      controller.abort();
 
       observer?.disconnect();
 
