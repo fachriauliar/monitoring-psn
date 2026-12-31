@@ -1,106 +1,61 @@
+const fs = require("fs");
+const path = require("path");
+
 const { heading, colors, day } = require("./grafikEkspor.service");
 
 // =====================================================
-// SUMBER DATA GIS BATAS RW
+// KONFIGURASI GEOJSON LOKAL
 // =====================================================
 
-const URL =
-  "https://gis-dpmptsp.jakarta.go.id/arcgis/rest/services/Hosted/ADMINISTRASI_AR_RW/FeatureServer/18/query?where=UPPER(wadmkd)%20LIKE%20%27%25SRENGSENG%20SAWAH%25%27&outFields=*&returnGeometry=true&outSR=4326&f=geojson";
+// Lokasi file:
+// backend/data/batas-rw-srengseng-sawah.geojson
+
+const GEOJSON_PATH = path.resolve(
+  __dirname,
+  "../../data/batas-rw-srengseng-sawah.geojson",
+);
 
 // =====================================================
-// MENGAMBIL DATA BATAS RW
+// MEMBACA DATA BATAS RW DARI FILE LOKAL
 // =====================================================
 
-const URL =
-  "https://gis-dpmptsp.jakarta.go.id/arcgis/rest/services/Hosted/ADMINISTRASI_AR_RW/FeatureServer/18/query?where=UPPER(wadmkd)%20LIKE%20%27%25SRENGSENG%20SAWAH%25%27&outFields=*&returnGeometry=true&outSR=4326&f=geojson";
-
-// Cache dalam memory untuk instance backend yang sama.
-let cachedFeatures = null;
-let cacheTime = 0;
-
-const CACHE_DURATION = 24 * 60 * 60 * 1000;
-
-// =====================================================
-// AMBIL DATA GIS DENGAN RETRY
-// =====================================================
-
-async function getPeta() {
-  const now = Date.now();
-
-  // Gunakan cache jika masih berlaku.
-  if (cachedFeatures && now - cacheTime < CACHE_DURATION) {
-    console.log("[PETA PDF] Menggunakan cache GIS.");
-    return cachedFeatures;
-  }
-
-  let lastError;
-
-  for (let attempt = 1; attempt <= 3; attempt++) {
-    try {
-      console.log(`[PETA PDF] Request GIS percobaan ${attempt}/3`);
-
-      const response = await fetch(URL, {
-        signal: AbortSignal.timeout(25000),
-        headers: {
-          Accept: "application/geo+json, application/json",
-          "User-Agent": "Monitoring-PSN/1.0",
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error(`GIS HTTP Error: ${response.status}`);
-      }
-
-      const data = await response.json();
-
-      if (data.error) {
-        throw new Error(data.error.message || "GIS API Error");
-      }
-
-      if (!data.features?.length) {
-        throw new Error("Data GIS kosong.");
-      }
-
-      // Simpan hasil berhasil.
-      cachedFeatures = data.features;
-      cacheTime = Date.now();
-
-      console.log(
-        `[PETA PDF] GIS berhasil. Jumlah fitur: ${data.features.length}`,
-      );
-
-      return cachedFeatures;
-    } catch (error) {
-      lastError = error;
-
-      console.error(
-        `[PETA PDF] Percobaan ${attempt} gagal:`,
-        error.message,
-        error.cause?.code || "",
-      );
-
-      if (attempt < 3) {
-        await new Promise((resolve) => setTimeout(resolve, attempt * 1500));
-      }
+function getPeta() {
+  try {
+    if (!fs.existsSync(GEOJSON_PATH)) {
+      throw new Error(`File GeoJSON tidak ditemukan: ${GEOJSON_PATH}`);
     }
+
+    const rawData = fs.readFileSync(GEOJSON_PATH, "utf8");
+
+    const data = JSON.parse(rawData);
+
+    if (
+      data.type !== "FeatureCollection" ||
+      !Array.isArray(data.features) ||
+      data.features.length === 0
+    ) {
+      throw new Error("Format GeoJSON tidak valid atau tidak memiliki fitur.");
+    }
+
+    console.log(
+      `[PETA PDF] GeoJSON lokal berhasil dibaca: ${data.features.length} fitur.`,
+    );
+
+    return data.features;
+  } catch (error) {
+    console.error("[PETA PDF] Gagal membaca GeoJSON:", error.message);
+
+    throw error;
   }
-
-  // Jika request gagal, gunakan cache lama jika tersedia.
-  if (cachedFeatures) {
-    console.warn("[PETA PDF] GIS gagal. Menggunakan cache lama.");
-
-    return cachedFeatures;
-  }
-
-  throw lastError || new Error("GIS tidak tersedia.");
 }
 
 // =====================================================
 // NORMALISASI GEOMETRI
+// Mendukung Polygon dan MultiPolygon
 // =====================================================
 
 function getPolygons(geometry) {
-  if (!geometry || !geometry.coordinates) {
+  if (!geometry || !Array.isArray(geometry.coordinates)) {
     return [];
   }
 
@@ -116,15 +71,69 @@ function getPolygons(geometry) {
 }
 
 // =====================================================
+// NORMALISASI NOMOR RW
+// =====================================================
+
+function normalizeRW(value) {
+  const number = Number(String(value ?? "").replace(/[^0-9]/g, ""));
+
+  if (!Number.isFinite(number) || number <= 0) {
+    return null;
+  }
+
+  return `RW ${String(number).padStart(2, "0")}`;
+}
+
+// =====================================================
+// VALIDASI DAN PENGAMBILAN KOORDINAT
+// =====================================================
+
+function getValidPoints(shapes) {
+  const points = [];
+
+  for (const shape of shapes) {
+    for (const polygon of shape.polygons) {
+      if (!Array.isArray(polygon)) continue;
+
+      for (const ring of polygon) {
+        if (!Array.isArray(ring)) continue;
+
+        for (const point of ring) {
+          if (
+            Array.isArray(point) &&
+            Number.isFinite(point[0]) &&
+            Number.isFinite(point[1]) &&
+            point[0] >= -180 &&
+            point[0] <= 180 &&
+            point[1] >= -90 &&
+            point[1] <= 90
+          ) {
+            points.push(point);
+          }
+        }
+      }
+    }
+  }
+
+  return points;
+}
+
+// =====================================================
 // PROYEKSI KOORDINAT GEOGRAFIS KE PDF
+// Mempertahankan rasio peta
 // =====================================================
 
 function createProjection(points, area) {
-  const xs = points.map((p) => p[0]);
-  const ys = points.map((p) => p[1]);
+  if (!points.length) {
+    throw new Error("Koordinat peta tidak tersedia.");
+  }
+
+  const xs = points.map((point) => point[0]);
+  const ys = points.map((point) => point[1]);
 
   const minX = Math.min(...xs);
   const maxX = Math.max(...xs);
+
   const minY = Math.min(...ys);
   const maxY = Math.max(...ys);
 
@@ -134,22 +143,27 @@ function createProjection(points, area) {
   const cos = Math.cos((centerY * Math.PI) / 180);
 
   const geoWidth = Math.max((maxX - minX) * cos, 0.000001);
+
   const geoHeight = Math.max(maxY - minY, 0.000001);
 
-  // Mempertahankan rasio geografis peta.
+  // Skala disesuaikan dengan area gambar.
   const scale = Math.min(area.width / geoWidth, area.height / geoHeight);
 
   const mapWidth = geoWidth * scale;
   const mapHeight = geoHeight * scale;
 
+  // Pusatkan peta secara horizontal dan vertikal.
   const offsetX = area.x + (area.width - mapWidth) / 2;
 
   const offsetY = area.y + (area.height - mapHeight) / 2;
 
-  return (point) => [
-    offsetX + (point[0] - minX) * cos * scale,
-    offsetY + (maxY - point[1]) * scale,
-  ];
+  return (point) => {
+    return [
+      offsetX + (point[0] - minX) * cos * scale,
+
+      offsetY + (maxY - point[1]) * scale,
+    ];
+  };
 }
 
 // =====================================================
@@ -161,12 +175,23 @@ function drawPolygon(doc, polygon, project, fillColor) {
 
   doc.save();
 
+  let hasPath = false;
+
   for (const ring of polygon) {
     if (!Array.isArray(ring) || ring.length < 3) {
       continue;
     }
 
-    ring.forEach((point, index) => {
+    const validRing = ring.filter(
+      (point) =>
+        Array.isArray(point) &&
+        Number.isFinite(point[0]) &&
+        Number.isFinite(point[1]),
+    );
+
+    if (validRing.length < 3) continue;
+
+    validRing.forEach((point, index) => {
       const [x, y] = project(point);
 
       if (index === 0) {
@@ -177,42 +202,50 @@ function drawPolygon(doc, polygon, project, fillColor) {
     });
 
     doc.closePath();
+
+    hasPath = true;
   }
 
-  doc.lineWidth(0.6).fillAndStroke(fillColor, "#ffffff", "even-odd");
+  if (hasPath) {
+    doc.lineWidth(0.6).fillAndStroke(fillColor, "#ffffff", "even-odd");
+  }
 
   doc.restore();
 }
 
 // =====================================================
-// MENGAMBIL TITIK TENGAH RW UNTUK LABEL
+// MENGAMBIL TITIK TENGAH POLYGON UNTUK LABEL RW
 // =====================================================
 
 function getCenter(polygons) {
   const points = [];
 
   for (const polygon of polygons) {
-    const outerRing = polygon[0];
+    const outerRing = polygon?.[0];
 
-    if (!outerRing) continue;
+    if (!Array.isArray(outerRing)) continue;
 
     for (const point of outerRing) {
-      points.push(point);
+      if (
+        Array.isArray(point) &&
+        Number.isFinite(point[0]) &&
+        Number.isFinite(point[1])
+      ) {
+        points.push(point);
+      }
     }
   }
 
   if (!points.length) return null;
 
-  const total = points.reduce(
-    (result, point) => {
-      result.x += point[0];
-      result.y += point[1];
-      return result;
-    },
-    { x: 0, y: 0 },
-  );
+  const xs = points.map((point) => point[0]);
+  const ys = points.map((point) => point[1]);
 
-  return [total.x / points.length, total.y / points.length];
+  // Titik tengah bounding box.
+  return [
+    (Math.min(...xs) + Math.max(...xs)) / 2,
+    (Math.min(...ys) + Math.max(...ys)) / 2,
+  ];
 }
 
 // =====================================================
@@ -236,7 +269,7 @@ function drawLabel(doc, text, x, y) {
 }
 
 // =====================================================
-// MENGGAMBAR LEGENDA
+// MENGGAMBAR LEGENDA PETA
 // =====================================================
 
 function drawLegend(doc, startY) {
@@ -289,11 +322,51 @@ function drawLegend(doc, startY) {
 }
 
 // =====================================================
+// PERSIAPAN DATA RW
+// =====================================================
+
+function prepareShapes(features) {
+  return features
+    .map((feature) => {
+      const properties = feature.properties || {};
+
+      const rw = normalizeRW(properties.wadmrw);
+
+      const polygons = getPolygons(feature.geometry);
+
+      if (!rw || !polygons.length) {
+        return null;
+      }
+
+      return {
+        rw,
+        polygons,
+      };
+    })
+    .filter(Boolean);
+}
+
+// =====================================================
+// MENENTUKAN KATEGORI WARNA ABJ
+// =====================================================
+
+function getCategory(shape, a) {
+  const isOutside = a.filter?.rw && !a.filter.rw.includes(shape.rw);
+
+  if (isOutside) {
+    return "luar";
+  }
+
+  const report = a.latest?.find((item) => normalizeRW(item.name) === shape.rw);
+
+  return report?.kategori || "kosong";
+}
+
+// =====================================================
 // FUNGSI UTAMA: MENGGAMBAR PETA KE PDF
 // =====================================================
 
 async function drawPeta(doc, a) {
-  // Area halaman A4 portrait.
   const pageWidth = doc.page.width;
   const pageHeight = doc.page.height;
 
@@ -301,10 +374,19 @@ async function drawPeta(doc, a) {
 
   const availableWidth = pageWidth - margin * 2;
 
-  // Pastikan judul dan peta tidak terpotong halaman.
-  if (doc.y > pageHeight - 390) {
+  // ===================================================
+  // CEK RUANG HALAMAN
+  // ===================================================
+
+  const requiredHeight = 390;
+
+  if (doc.y > pageHeight - requiredHeight) {
     doc.addPage();
   }
+
+  // ===================================================
+  // JUDUL PETA
+  // ===================================================
 
   heading(
     doc,
@@ -314,25 +396,30 @@ async function drawPeta(doc, a) {
       : "Tidak ada periode dengan laporan disetujui.",
   );
 
-  if (!a.last) return;
+  if (!a.last) {
+    return;
+  }
 
   // ===================================================
-  // AMBIL DATA GIS
+  // MEMBACA GEOJSON LOKAL
   // ===================================================
 
   let features;
 
   try {
-    features = await getPeta();
+    features = getPeta();
   } catch (error) {
     doc
+      .font("Helvetica")
       .fontSize(10)
       .fillColor("#cc3333")
       .text(
-        "Peta tidak tersedia karena sumber GIS gagal diakses.",
+        "Peta tidak tersedia karena data GeoJSON lokal gagal dibaca.",
         margin,
         doc.y + 10,
-        { width: availableWidth },
+        {
+          width: availableWidth,
+        },
       );
 
     doc
@@ -349,65 +436,38 @@ async function drawPeta(doc, a) {
   // PERSIAPAN DATA RW
   // ===================================================
 
-  const shapes = features
-    .map((feature) => {
-      const properties = feature.properties || {};
-
-      const nomorRW = Number(
-        String(properties.wadmrw || "").replace(/[^0-9]/g, ""),
-      );
-
-      const polygons = getPolygons(feature.geometry);
-
-      if (!nomorRW || !polygons.length) {
-        return null;
-      }
-
-      return {
-        rw: `RW ${String(nomorRW).padStart(2, "0")}`,
-        polygons,
-      };
-    })
-    .filter(Boolean);
+  const shapes = prepareShapes(features);
 
   if (!shapes.length) {
     doc
       .fontSize(10)
       .fillColor("#cc3333")
       .text(
-        "Geometri batas RW tidak tersedia atau format GIS tidak sesuai.",
+        "Geometri batas RW tidak tersedia atau format GeoJSON tidak sesuai.",
         margin,
         doc.y + 10,
-        { width: availableWidth },
+        {
+          width: availableWidth,
+        },
       );
 
     return;
   }
 
   // ===================================================
-  // KUMPULKAN KOORDINAT
+  // KUMPULKAN KOORDINAT VALID
   // ===================================================
 
-  const points = [];
-
-  for (const shape of shapes) {
-    for (const polygon of shape.polygons) {
-      for (const ring of polygon) {
-        for (const point of ring) {
-          if (
-            Array.isArray(point) &&
-            Number.isFinite(point[0]) &&
-            Number.isFinite(point[1])
-          ) {
-            points.push(point);
-          }
-        }
-      }
-    }
-  }
+  const points = getValidPoints(shapes);
 
   if (!points.length) {
-    doc.text("Koordinat batas RW tidak tersedia.");
+    doc
+      .fontSize(10)
+      .fillColor("#cc3333")
+      .text("Koordinat batas RW tidak tersedia.", margin, doc.y + 10, {
+        width: availableWidth,
+      });
+
     return;
   }
 
@@ -427,19 +487,15 @@ async function drawPeta(doc, a) {
   const project = createProjection(points, mapArea);
 
   // ===================================================
-  // GAMBAR SETIAP RW
+  // MENGGAMBAR SETIAP RW
   // ===================================================
 
   for (const shape of shapes) {
-    const isOutside = a.filter?.rw && !a.filter.rw.includes(shape.rw);
-
-    const report = a.latest?.find((item) => item.name === shape.rw);
-
-    const category = isOutside ? "luar" : report?.kategori || "kosong";
+    const category = getCategory(shape, a);
 
     const fillColor = colors[category] || colors.kosong || "#cccccc";
 
-    // Gambar seluruh polygon termasuk multipolygon.
+    // Gambar seluruh polygon RW.
     for (const polygon of shape.polygons) {
       drawPolygon(doc, polygon, project, fillColor);
     }
@@ -455,7 +511,7 @@ async function drawPeta(doc, a) {
   }
 
   // ===================================================
-  // LEGENDA DAN SUMBER
+  // MENGGAMBAR LEGENDA
   // ===================================================
 
   doc.x = margin;
@@ -463,28 +519,46 @@ async function drawPeta(doc, a) {
 
   const legendBottom = drawLegend(doc, doc.y);
 
-  doc.font("Helvetica").fontSize(8).fillColor("#666666");
+  // ===================================================
+  // INFORMASI SUMBER DATA
+  // ===================================================
 
-  const sourceText = "Sumber batas wilayah: GIS DPMPTSP DKI Jakarta.";
+  const sourceText =
+    "Sumber batas wilayah: GIS DPMPTSP DKI Jakarta. Data GeoJSON tersimpan secara lokal pada backend Monitoring PSN.";
 
-  // Jika legenda terlalu dekat dengan batas halaman,
-  // pindahkan sumber ke halaman baru.
-  if (legendBottom + 25 > pageHeight - margin) {
+  // Periksa apakah sumber masih muat.
+  if (legendBottom + 35 > pageHeight - margin) {
     doc.addPage();
     doc.y = margin;
   } else {
     doc.y = legendBottom + 5;
   }
 
-  doc.text(sourceText, margin, doc.y, {
-    width: availableWidth,
-  });
+  doc
+    .font("Helvetica")
+    .fontSize(8)
+    .fillColor("#666666")
+    .text(sourceText, margin, doc.y, {
+      width: availableWidth,
+    });
 
   doc.x = margin;
   doc.y += 15;
 
-  console.log(`[PETA PDF] Peta berhasil digambar: ${shapes.length} RW.`);
+  // ===================================================
+  // LOG HASIL
+  // ===================================================
+
+  console.log(`[PETA PDF] Peta berhasil digambar menggunakan GeoJSON lokal.`);
+
+  console.log(`[PETA PDF] Jumlah RW: ${shapes.length}`);
+
+  console.log(`[PETA PDF] Jumlah koordinat: ${points.length}`);
 }
+
+// =====================================================
+// EXPORT MODULE
+// =====================================================
 
 module.exports = {
   drawPeta,
